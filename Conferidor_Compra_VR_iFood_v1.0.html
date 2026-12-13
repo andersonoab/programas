@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferidor de Compra VR — iFood | Sonova</title>
+<link href="https://fonts.googleapis.com/css2?family=Rufina:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script>if(!window.XLSX){document.write('<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>');}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--az:#0083CA;--esc:#003C64;--cla:#6EB4DC;--vin:#7D0041;--fer:#8C321E;--tx:#333;--tx2:#646464;--bd:#CCC;--th:#E8F3FA;--ok:#2E7D32;--am:#F2C200}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;font-weight:300;color:var(--tx);background:#fff;font-size:13px}
+h1,h2,h3{font-family:Rufina,Georgia,serif;font-weight:700;margin:0}
+header.top{background:var(--az);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:21px} header.top .sub{font-size:12px;opacity:.95} header.top .sp{flex:1}
+.btn{border:0;border-radius:4px;padding:7px 12px;font:500 12px Roboto,Arial;cursor:pointer;color:#fff;background:var(--az);white-space:nowrap}
+.btn:hover{filter:brightness(1.08)} .btn:focus-visible{outline:2px solid var(--esc);outline-offset:2px}
+.btn.g{background:var(--ok)} .btn.s{background:var(--cla);color:var(--esc)} .btn.x{background:#8a8a8a} .btn.r{background:var(--vin)} .btn.w{background:#fff;color:var(--az)}
+.btn.big{padding:12px 22px;font-size:14px} .btn[disabled]{opacity:.45;cursor:not-allowed}
+.genbox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--bd);border-left:4px solid var(--ok);border-radius:6px;padding:12px;margin:12px 0}
+.genbox.stale{border-left-color:var(--am)} .genbox.wait{border-left-color:var(--bd)} .genbox.pend{border-left-color:var(--vin)}
+.genst{font-size:13px;font-weight:400;flex:1;min-width:240px} .genst b{color:var(--esc)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--cla);border-top-color:var(--az);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.prog{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:6px;max-width:420px} .prog i{display:block;height:100%;background:var(--ok);width:0}
+nav.tabs{display:flex;gap:2px;border-bottom:2px solid var(--az);padding:0 16px;background:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+nav.tabs button{background:#fff;border:1px solid var(--bd);border-bottom:0;border-radius:6px 6px 0 0;padding:8px 14px;font:400 13px Roboto;color:var(--esc);cursor:pointer;margin-top:6px}
+nav.tabs button.on{background:var(--az);color:#fff;border-color:var(--az);font-weight:500}
+nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--vin);color:#fff;font-size:11px;margin-left:4px}
+main{padding:14px 18px 40px} .tab{display:none} .tab.on{display:block}
+.card{border:1px solid var(--bd);border-radius:6px;padding:12px;background:#fff} .grid{display:grid;gap:12px}
+.slots{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.slot{border:1px dashed var(--bd);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:160px;min-width:0;overflow:hidden}
+.slot.ok{border-style:solid;border-color:var(--ok)} .slot.err{border-color:var(--vin)} .slot.warn{border-style:solid;border-color:var(--am)} .slot.drag{background:var(--th)}
+.slot h3{font-size:15px;color:var(--esc)}
+.slot .req,.slot .st,.slot .fn{font-size:12px;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.slot .req{font-size:11px;color:var(--tx2)} .slot .st.ok{color:var(--ok);font-weight:500} .slot .st.err{color:var(--vin);font-weight:500} .slot .st.warn{color:#8a6d00;font-weight:500}
+.slot .fn{font-weight:400;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.kpi{border:1px solid var(--bd);border-left:4px solid var(--az);border-radius:6px;padding:10px;cursor:pointer}
+.kpi .v{font:700 22px Rufina,Georgia;color:var(--esc)} .kpi .l{font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.3px}
+.kpi.div{border-left-color:var(--vin)} .kpi.ver{border-left-color:var(--am)} .kpi.ok{border-left-color:var(--ok)} .kpi.ne{border-left-color:#8a8a8a}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bar input[type=search],.bar select{border:1px solid var(--bd);border-radius:4px;padding:6px 8px;font:300 13px Roboto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--bd);border-radius:14px;padding:4px 10px;background:#fff;cursor:pointer;font-size:12px}
+.chip.on{background:var(--esc);color:#fff;border-color:var(--esc)} .chip.pt{background:var(--vin);color:#fff;border-color:var(--vin)}
+.mass{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#F4F9FC;border:1px solid var(--bd);border-radius:6px;padding:8px 10px;margin:8px 0} .mass b{color:var(--esc);font-weight:500}
+.tw{border:1px solid var(--bd);border-radius:6px;overflow:auto;max-height:68vh;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{background:var(--th);color:var(--esc);font-weight:500;text-align:left;padding:7px 6px;position:sticky;top:0;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--bd);z-index:1}
+th .ar{color:var(--az);font-size:10px;margin-left:3px}
+th.buy{background:#DDEFE0;color:var(--ok)} td.buy{font-weight:500;color:var(--ok)}
+th.ref,td.ref{color:var(--tx2)}
+td{padding:5px 6px;border-bottom:1px solid #eee;white-space:nowrap;vertical-align:middle}
+td.n,th.n{text-align:right} td.wrap{white-space:normal;min-width:260px} td .af{display:block;color:var(--esc);font-size:11.5px}
+tbody tr:nth-child(even){background:#fafcfd} tbody tr:hover{background:#eef6fb}
+tr.sel{background:#FFF6C7!important} tr.conf{background:#e9e9e9!important;color:#888}
+.pill{display:inline-block;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:500;color:#fff}
+.pill.ok{background:var(--ok)} .pill.div{background:var(--vin)} .pill.ver{background:var(--am);color:#333} .pill.ne{background:#8a8a8a} .pill.rg{background:var(--cla);color:var(--esc)}
+.crit{display:inline-block;border-radius:3px;padding:1px 6px;font-size:11px;background:var(--th);color:var(--esc)} .crit.p{background:#FFF1D6;color:var(--fer)} .crit.m{background:#E6F4EA;color:var(--ok)}
+.flag{display:inline-block;border:1px solid var(--fer);color:var(--fer);border-radius:3px;padding:0 4px;font-size:10px;margin-right:3px}
+td input.dias{width:52px;border:1px solid var(--ok);border-radius:3px;padding:2px 4px;text-align:right;font:500 12px Roboto;color:var(--ok)}
+td input.dias.ov{border-color:var(--vin);background:#fbeef3;color:var(--vin)}
+.note{background:#F4F9FC;border:1px solid var(--bd);border-left:4px solid var(--az);padding:10px 12px;border-radius:4px;margin:10px 0;font-size:12.5px} .note.warn{border-left-color:var(--vin)}
+.live{font-size:12px;color:var(--esc);font-weight:500;min-height:18px}
+.rules{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.rules label{display:block;margin:6px 0 2px;font-size:12px;color:var(--tx2)}
+.rules input[type=number],.rules input[type=text],.rules select,.rules input[type=month],.rules textarea{width:100%;border:1px solid var(--bd);border-radius:4px;padding:6px 8px;font:300 13px Roboto}
+.rules label.chk{display:flex;color:var(--tx)} .chk{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:12.5px}
+.modal{position:fixed;inset:0;background:rgba(0,40,70,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px} .modal.on{display:flex}
+.modal .box{background:#fff;border-radius:8px;max-width:1040px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--bd)}
+.modal .hd{background:var(--az);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2} .modal .hd h3{flex:1;font-size:17px} .modal .bd{padding:14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;margin-bottom:12px}
+.kv div{font-size:12px;overflow-wrap:anywhere} .kv b{display:block;font-weight:500;color:var(--esc);font-size:11px;text-transform:uppercase}
+.charts{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))} .charts .card{height:300px} .scat{height:430px;margin-top:12px}
+.buybox{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;margin:8px 0}
+.buybox .main{flex:2;min-width:260px;border:2px solid var(--ok);border-radius:6px;padding:10px 14px;background:#F2FAF3}
+.buybox .main .big{font:700 26px Rufina,Georgia;color:var(--ok)} .buybox .main .lb{font-size:11px;text-transform:uppercase;color:var(--ok);font-weight:500}
+.buybox .refx{flex:1;min-width:220px;border:1px dashed var(--bd);border-radius:6px;padding:10px 14px;color:var(--tx2);font-size:12px}
+.buybox .refx .big{font:700 20px Rufina,Georgia;color:var(--tx2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:520px;margin:6px 0}
+.cal .h{font-size:10px;text-align:center;color:var(--tx2);font-weight:500}
+.cal .d{border-radius:4px;padding:5px 0;text-align:center;font-size:12px;border:1px solid transparent}
+.cal .T{background:#2E7D32;color:#fff;font-weight:500} .cal .A{background:#FBE3EC;color:var(--vin);border-color:#E8B6C9} .cal .F{background:#FFF1D6;color:var(--fer)} .cal .S{background:#f1f1f1;color:#999} .cal .e{background:transparent}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--tx2)} .leg span{display:inline-flex;gap:4px;align-items:center} .leg i{display:inline-block;width:12px;height:12px;border-radius:3px}
+footer{color:var(--tx2);font-size:11px;text-align:center;padding:14px;border-top:1px solid var(--bd)} .mini{font-size:11px;color:var(--tx2)}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--esc);color:#fff;padding:10px 14px;border-radius:6px;display:none;z-index:60;max-width:440px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Conferidor de Compra VR — iFood</h1><div class="sub">Compra = dias úteis efetivamente trabalhados · ADP só como referência · v1.5</div></div>
+  <div class="sp"></div><div class="sub" id="hdrComp"></div>
+  <button class="btn w" type="button" id="btnImportTop">Importar arquivos</button>
+  <button class="btn g" type="button" id="btnGenTop">Gerar conferidor</button>
+  <button class="btn s" type="button" id="btnIfoodTop" disabled>Gerar layout iFood</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button type="button" data-t="imp" class="on">1. Importação</button><button type="button" data-t="pan">2. Painel</button>
+  <button type="button" data-t="con">3. Conferência <span class="badge" id="bdgDiv" style="display:none"></span></button>
+  <button type="button" data-t="grp">4. Por estabelecimento / gestor</button><button type="button" data-t="ifd">5. Layout iFood</button>
+  <button type="button" data-t="for">6. Fora da base <span class="badge" id="bdgFora" style="display:none"></span></button>
+  <button type="button" data-t="reg">7. Regras</button><button type="button" data-t="pre">8. Premissas</button>
+</nav>
+<main>
+<section class="tab on" id="t-imp">
+  <div class="bar"><button class="btn" type="button" id="btnMulti">Selecionar todos os arquivos de uma vez</button><input type="file" id="fMulti" multiple accept=".csv,.txt,.xls,.xlsx,.xml" hidden>
+    <span class="mini">O tipo de cada arquivo é identificado pelo cabeçalho. Também é possível arrastar os arquivos para cada quadro.</span><span style="flex:1"></span><button class="btn r" type="button" id="btnReset">Limpar arquivos importados</button><button class="btn r" type="button" id="btnResetAll" style="background:#5a0030">Resetar tudo</button></div>
+  <div class="grid slots" id="slots"></div>
+  <div class="genbox wait" id="genBox"><button class="btn g big" type="button" id="btnGen">Gerar conferidor</button><div class="genst" id="genSt" aria-live="polite"></div></div>
+  <div class="note">Obrigatórios: <b>Base iFood ADP</b>, <b>Concessão VR/VA</b>, <b>Não elegíveis VR/VA</b> e <b>Empregados afastados</b>. <b>Base SRA</b> opcional (desligamentos). Cada quadro mostra <b>registros aproveitados de linhas lidas</b>.</div>
+  <div class="live" id="impLive" aria-live="polite"></div>
+</section>
+<section class="tab" id="t-pan">
+  <div id="panEmpty" class="note">Importe os arquivos e clique em <b>Gerar conferidor</b>.</div>
+  <div id="panBody" style="display:none">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="note warn" id="panAlert" style="display:none"></div>
+    <div class="card scat"><div class="bar" style="margin:0 0 6px"><h3 style="color:var(--esc);font-size:16px">Dispersão — outliers</h3>
+      <select id="scView" aria-label="Visão da dispersão"><option value="ra">Dias de compra × Dias ADP (diagonal = iguais)</option><option value="ac">Dias úteis afastados × Crédito iFood (R$) — resíduo 2σ</option></select>
+      <span class="mini">Bolha maior = mais pessoas · vinho = outlier · clique no ponto para abrir as pessoas</span></div>
+      <div style="height:360px"><canvas id="chScat"></canvas></div></div>
+    <div class="grid charts" style="margin-top:12px"><div class="card"><canvas id="chStatus"></canvas></div><div class="card"><canvas id="chValor"></canvas></div></div>
+    <h3 style="margin:16px 0 6px;color:var(--esc)">Resumo por empresa (raiz CNPJ) e valor diário</h3><div class="tw" style="max-height:none"><table id="tbResumo"></table></div>
+  </div>
+</section>
+<section class="tab" id="t-con">
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar nome, matrícula, CPF, loja, gestor, afastamento…" style="min-width:280px" aria-label="Buscar">
+    <select id="fEmp" aria-label="Empresa"></select><select id="fCnpj" aria-label="Estabelecimento" style="max-width:260px"></select><select id="fChefia" aria-label="Gestor" style="max-width:240px"></select>
+    <select id="fFlag" aria-label="Alerta"></select><select id="fTipo" aria-label="Tipo de afastamento"></select>
+    <select id="fCrit" aria-label="Critério"><option value="">Todos os critérios</option><option value="Fixo">Fixo (sem afastamento)</option><option value="Mês cheio">Mês cheio (afastamento sem dia útil no mês)</option><option value="Proporcional">Proporcional (dias úteis trabalhados)</option><option value="Fixo − afastamento">Fixo − afastamento</option><option value="Sem dia útil trabalhado">Sem dia útil trabalhado</option></select>
+    <select id="fConf" aria-label="Conferência"><option value="">Conferidos e não conferidos</option><option value="nao">Só não conferidos</option><option value="sim">Só conferidos</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="mass"><span id="massInfo"></span><span style="flex:1"></span>
+    <button class="btn g" type="button" id="btnConfFilt">✔ Marcar todos os filtrados como conferidos</button><button class="btn x" type="button" id="btnUnconfFilt">Desmarcar conferidos filtrados</button>
+    <button class="btn s" type="button" id="btnSelFilt">☐ Selecionar todos os filtrados</button><button class="btn s" type="button" id="btnMarkConf">Marcar selecionados como conferidos</button><button class="btn x" type="button" id="btnClearSel">Limpar seleção</button></div>
+  <div class="bar"><span class="live" id="conLive" aria-live="polite"></span><span style="flex:1"></span><button class="btn s" type="button" id="btnCopySel">Copiar selecionados</button><button class="btn" type="button" id="btnExpConf">Exportar conferência (Excel)</button></div>
+  <div class="mini">Coluna verde <b>Compra (dias)</b> = o que vai para o iFood. Coluna cinza <b>ADP (ref.)</b> = só comparação; não entra na compra. Duplo clique abre o calendário dia a dia da pessoa.</div>
+  <div class="tw" style="margin-top:6px"><table id="tbCon"></table></div>
+</section>
+<section class="tab" id="t-grp">
+  <div class="bar"><select id="gBy" aria-label="Agrupar por"><option value="estab">Por estabelecimento (CNPJ)</option><option value="chefia">Por gestor (Chefia imediata)</option><option value="cc">Por centro de resultado</option></select>
+    <span class="mini">Duplo clique em uma linha abre a Conferência filtrada.</span><span style="flex:1"></span><button class="btn" type="button" id="btnExpGrp">Exportar agrupamento (Excel)</button></div>
+  <div class="tw"><table id="tbGrp"></table></div>
+</section>
+<section class="tab" id="t-ifd">
+  <div class="genbox wait" id="ifdBox"><div class="genst" id="ifdSt"></div><button class="btn r" type="button" id="btnGoPend">Ver pendências não conferidas</button></div>
+  <div class="note">Layout idêntico à <b>Importação - Modelo.xlsx</b> do iFood (16 colunas, aba "Planilha Modelo"). Crédito = <b>dias de compra × valor diário</b>. <b>CPF só com números</b> (ex.: 12345678900), gravado como texto.</div>
+  <div class="bar"><button class="btn g" type="button" id="btnIfoodAll">Exportar layout iFood — todas as empresas</button><button class="btn" type="button" id="btnIfoodSplit">Exportar um arquivo por empresa (raiz CNPJ)</button><button class="btn s" type="button" id="btnIfoodCsv">Exportar CSV (;)</button><span class="live" id="ifdLive"></span></div>
+  <div class="tw"><table id="tbIfd"></table></div>
+</section>
+<section class="tab" id="t-for"><div class="note">Pessoas na Concessão ou nos Não elegíveis que <b>não</b> estão na Base iFood ADP. Desligados são informativos.</div><div class="tw"><table id="tbFora"></table></div></section>
+<section class="tab" id="t-reg">
+  <div class="bar"><button class="btn g" type="button" id="btnSaveRules">Salvar regras e recalcular</button><button class="btn s" type="button" id="btnExpRules">Exportar regras (JSON)</button><button class="btn s" type="button" id="btnImpRules">Importar regras (JSON)</button><input type="file" id="fRules" accept=".json" hidden>
+    <button class="btn r" type="button" id="btnDefRules">Restaurar regras padrão</button><span class="live" id="regLive"></span></div>
+  <div class="grid rules">
+    <div class="card">
+      <h3 style="color:var(--esc);font-size:16px">Competência e dias</h3>
+      <label for="rComp">Competência da compra</label><input type="month" id="rComp">
+      <label for="rDias">Dias fixos por mês (sem afastamento)</label><input type="number" id="rDias" min="0" max="31" step="1">
+      <label for="rModo">Regra de dias</label>
+      <select id="rModo"><option value="hibrida">Híbrida (padrão): com afastamento = dias úteis efetivamente trabalhados</option><option value="fixo">Fixa: dias fixos − dias de afastamento</option></select>
+      <div class="mini">Com afastamento, a compra é a <b>contagem dos dias úteis em que a pessoa trabalha</b> no mês (calendário do estabelecimento). Sem afastamento ou com afastamento que não ocupa dia útil: dias fixos.</div>
+      <label for="rBase">Contagem dos dias de afastamento (só na regra Fixa)</label>
+      <select id="rBase"><option value="uteis">Dias úteis</option><option value="corridos">Dias corridos (critério ADP)</option></select>
+      <label class="chk"><input type="checkbox" id="rSab"> Sábado é dia útil</label>
+      <label class="chk"><input type="checkbox" id="rRet"> Dia do retorno também conta como afastado</label>
+      <div class="mini">No ADP, a "Data de Retorno" é o 1º dia trabalhado.</div>
+      <label for="rFer">Feriados nacionais (dd/mm/aaaa, separados por vírgula)</label><textarea id="rFer" rows="3"></textarea>
+      <label for="rFerLoc">Feriados locais — um por linha: <b>dd/mm[/aaaa] | chave | descrição</b>. Chave = CNPJ do estabelecimento, UF (2 letras) ou trecho do nome do estabelecimento/município/centro de resultado.</label>
+      <textarea id="rFerLoc" rows="4" placeholder="25/01 | 92.792.530/0001-38 | Aniversário de São Paulo"></textarea>
+      <label class="chk"><input type="checkbox" id="rNao"> Zerar quem está nos Não elegíveis</label>
+      <label class="chk"><input type="checkbox" id="rAdm"> Admissão no mês: só dias a partir da admissão</label>
+      <label class="chk"><input type="checkbox" id="rDes"> Desligamento (Base SRA): só dias até o desligamento</label>
+      <label for="rSemConc">Empresas sem concessão ADP (código, separado por vírgula)</label><input type="text" id="rSemConc">
+    </div>
+    <div class="card">
+      <h3 style="color:var(--esc);font-size:16px">Valor diário por CNPJ</h3>
+      <div class="tw" style="max-height:none;margin-top:8px"><table id="tbVal"></table></div>
+      <div class="bar"><button class="btn s" type="button" id="btnAddVal">+ Adicionar CNPJ</button></div>
+      <label for="rDemais">Valor diário — demais estabelecimentos (lojas)</label><input type="number" id="rDemais" min="0" step="0.01">
+      <label for="rDescDemais">Descrição</label><input type="text" id="rDescDemais">
+    </div>
+    <div class="card">
+      <h3 style="color:var(--esc);font-size:16px">Afastamentos que descontam</h3><div id="rTipos"></div>
+      <label class="chk"><input type="checkbox" id="rNovos"> Descontar também tipos não listados</label>
+      <h3 style="color:var(--esc);font-size:16px;margin-top:12px">Layout iFood</h3>
+      <label for="rCol">Coluna do crédito</label><select id="rCol"><option value="P">P — Alimentação + Refeição (Não aderente ao PAT)</option><option value="L">L — Refeição (PAT)</option><option value="M">M — Alimentação (PAT)</option><option value="N">N — Mobilidade</option><option value="O">O — Livre</option></select>
+      <label for="rCpf">CPF na exportação</label><select id="rCpf"><option value="numeros">Somente números — 12345678900</option><option value="mascara">Com máscara — 123.456.789-00</option></select>
+      <label class="chk"><input type="checkbox" id="rZero"> Exportar também linhas com crédito zero</label>
+      <label class="chk"><input type="checkbox" id="rBloq"> Exigir pendências conferidas antes de exportar</label>
+    </div>
+  </div>
+</section>
+<section class="tab" id="t-pre"><div class="card" id="preBody"></div></section>
+</main>
+<footer>Conferidor de Compra VR — iFood · Sonova Brasil · Anderson Souza</footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><div class="hd"><h3 id="mTitle"></h3><button class="btn w" type="button" id="mConf"></button><button class="btn w" type="button" id="mClose">Fechar</button></div><div class="bd" id="mBody"></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+/* ===================== MOTOR DO CONFERIDOR VR v1.5 (sem DOM) ===================== */
+var VR = (function () {
+  'use strict';
+  var E = {};
+  E.norm = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u0080-\u009f]/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  E.digits = function (s) { return String(s == null ? '' : s).replace(/\D/g, ''); };
+  E.matKey = function (m) { var d = E.digits(m).replace(/^0+/, ''); return d || '0'; };
+  E.empKey = function (e) { var d = E.digits(e).replace(/^0+/, ''); return d || '0'; };
+  E.cpfKey = function (c) { var d = E.digits(c); return d ? d.padStart(11, '0') : ''; };
+  E.fmtCPF = function (c) { var d = E.cpfKey(c); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : String(c || '').trim(); };
+  E.fmtCNPJ = function (c) { var d = E.digits(c); if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5'); return String(c || '').trim(); };
+  E.num = function (v) { if (v == null) return 0; if (typeof v === 'number') return isFinite(v) ? v : 0; var s = String(v).trim(); if (!s) return 0; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s.replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; };
+  E.toISO = function (v) {
+    if (v == null) return ''; if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+    var s = String(v).trim(); if (!s) return '';
+    var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (m) { var y = +m[3]; if (m[3].length === 2) y += 2000; return y + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'); }
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    if (/^\d{5}(\.\d+)?$/.test(s)) { var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 86400000); return d.toISOString().slice(0, 10); }
+    return '';
+  };
+  E.br = function (iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  E.addDays = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  E.dow = function (iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); };
+  E.monthRange = function (comp) { var y = +comp.slice(0, 4), m = +comp.slice(5, 7); var last = new Date(Date.UTC(y, m, 0)).getUTCDate(); return { ini: comp + '-01', fim: comp + '-' + String(last).padStart(2, '0'), dias: last }; };
+
+  E.decode = function (buf) {
+    var u8 = new Uint8Array(buf);
+    if (u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) return new TextDecoder('utf-8').decode(u8.subarray(3));
+    var head = new TextDecoder('latin1').decode(u8.subarray(0, 300)); var enc = head.match(/encoding="([^"]+)"/i);
+    if (enc && /utf-?8/i.test(enc[1])) return new TextDecoder('utf-8').decode(u8);
+    if (enc) return new TextDecoder('windows-1252').decode(u8);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { return new TextDecoder('windows-1252').decode(u8); }
+  };
+  E.parseCSV = function (text, sep) {
+    text = String(text).replace(/\r\n?/g, '\n');
+    if (!sep) { var nl = text.indexOf('\n'), first = text.slice(0, nl > 0 ? nl : 2000); var sc = (first.match(/;/g) || []).length, cc = (first.match(/,/g) || []).length, tc = (first.match(/\t/g) || []).length, pc = (first.match(/\|/g) || []).length; sep = ';'; var mx = sc; if (tc > mx) { sep = '\t'; mx = tc; } if (pc > mx) { sep = '|'; mx = pc; } if (cc > mx) { sep = ','; } }
+    var lines = text.split('\n'), rows = [], i = 0;
+    while (i < lines.length) {
+      var line = lines[i++];
+      if (line.indexOf('"') < 0) { rows.push(line.split(sep)); continue; }
+      var buf = line, guard = 0;
+      while (((buf.match(/"/g) || []).length % 2) && i < lines.length && guard < 20) { buf += '\n' + lines[i++]; guard++; }
+      var row = [], f = '', q = false;
+      for (var k = 0; k < buf.length; k++) { var ch = buf[k];
+        if (q) { if (ch === '"') { if (buf[k + 1] === '"') { f += '"'; k++; } else q = false; } else f += ch; continue; }
+        if (ch === '"' && f === '') { q = true; continue; } if (ch === sep) { row.push(f); f = ''; continue; } f += ch; }
+      row.push(f); rows.push(row);
+    }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  };
+  E.parseSpreadsheetML = function (text) {
+    var out = [], rre = /<(?:ss:)?Row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:ss:)?Row>)/g, rm;
+    var ent = function (s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); }).replace(/&amp;/g, '&'); };
+    while ((rm = rre.exec(text))) {
+      var body = rm[1] || '', cells = [], cre = /<(?:ss:)?Cell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:ss:)?Cell>)/g, cm;
+      while ((cm = cre.exec(body))) { var idx = (cm[1] || '').match(/ss:Index="(\d+)"/); if (idx) { while (cells.length < +idx[1] - 1) cells.push(''); }
+        var d = (cm[2] || '').match(/<(?:ss:)?Data\b[^>]*>([\s\S]*?)<\/(?:ss:)?Data>/); cells.push(d ? ent(d[1].replace(/<[^>]+>/g, '')).trim() : ''); }
+      out.push(cells);
+    }
+    return out.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+  };
+  E.col = function (headers, aliases) {
+    var H = headers.map(E.norm), i, j;
+    for (j = 0; j < aliases.length; j++) { i = H.indexOf(E.norm(aliases[j])); if (i >= 0) return i; }
+    for (j = 0; j < aliases.length; j++) { var a = E.norm(aliases[j]); if (a.length < 5) continue; for (i = 0; i < H.length; i++) if (H[i].indexOf(a) === 0) return i; }
+    return -1;
+  };
+  E.detect = function (headers) {
+    var H = headers.map(E.norm).join('|');
+    if (H.indexOf('valor_vr') >= 0 || H.indexOf('grupo_de_entrega') >= 0) return 'base';
+    if (H.indexOf('motivo nao elegibilidade') >= 0) return 'nao';
+    if (H.indexOf('numero de vales') >= 0) return 'conc';
+    if (H.indexOf('tipo de afastamento') >= 0) return 'afast';
+    if (H.indexOf('nome empregado') >= 0 && H.indexOf('data de desligamento') >= 0) return 'sra';
+    return null;
+  };
+  E.headerRow = function (rows) { for (var i = 0; i < Math.min(rows.length, 15); i++) if (rows[i].filter(function (c) { return String(c).trim(); }).length >= 4) return i; return 0; };
+  function g(r, i) { return i >= 0 && r[i] != null ? String(r[i]).trim() : ''; }
+  var MUN = ['Estabelecimento - Munícipio (Código IBGE - Nome)', 'Estabelecimento - Município (Código IBGE - Nome)', 'Estabelecimento - Munícipio', 'Estabelecimento - Município'];
+  E.extract = {
+    base: function (h, rows) {
+      var c = { cnpj: E.col(h, ['CNPJ']), nome: E.col(h, ['Nome']), cpf: E.col(h, ['CPF']), nasc: E.col(h, ['Data de Nascimento']), email: E.col(h, ['E-Mail', 'Email']), tel: E.col(h, ['Telefone', 'Celular']), cc: E.col(h, ['Centro de Resultado - Nome', 'Centro de custo']),
+        conv: E.col(h, ['Convencao_Coletiva', 'Convenção Coletiva']), grupo: E.col(h, ['Grupo_de_entrega', 'Grupo de entrega']), mat: E.col(h, ['Matrícula', 'Matricula']), id: E.col(h, ['ID SONOVA', 'Filtro para relatorio de recarga']),
+        emp: E.col(h, ['Empresa - Código']), estab: E.col(h, ['Código', 'Código - Filial']), adm: E.col(h, ['Data da Admissão']), sit: E.col(h, ['Situação do Empregado']), chefia: E.col(h, ['Chefia Imediata - Nome']), funcao: E.col(h, ['Função - Nome']), vr: E.col(h, ['Valor_VR']) };
+      return rows.map(function (r) { return { cnpj: E.fmtCNPJ(g(r, c.cnpj)), nome: g(r, c.nome), cpf: E.cpfKey(g(r, c.cpf)), cpfFmt: E.fmtCPF(g(r, c.cpf)), nasc: E.toISO(g(r, c.nasc)), email: g(r, c.email), tel: g(r, c.tel), cc: g(r, c.cc), conv: E.num(g(r, c.conv)), grupo: E.num(g(r, c.grupo)),
+        mat: E.matKey(g(r, c.mat)), id: g(r, c.id), emp: E.empKey(g(r, c.emp)), estab: g(r, c.estab), adm: E.toISO(g(r, c.adm)), sit: g(r, c.sit), chefia: g(r, c.chefia), funcao: g(r, c.funcao), vrBase: E.num(g(r, c.vr)) }; })
+        .filter(function (x) { return x.nome || x.cpf; });
+    },
+    conc: function (h, rows) {
+      var c = { emp: E.col(h, ['Empresa - Código']), cnpj: E.col(h, ['Estabelecimento - CNPJ']), estabNome: E.col(h, ['Estabelecimento - Nome']), uf: E.col(h, ['Estabelecimento - UF']), mun: E.col(h, MUN), mat: E.col(h, ['Matrícula']), nome: E.col(h, ['Nome']), cpf: E.col(h, ['CPF']), adm: E.col(h, ['Data da Admissão']),
+        benef: E.col(h, ['Descrição Benefício', 'Denominação Benefício']), sitBen: E.col(h, ['Situação do Colaborador no benefício (Ativo/Inativo)']), vu: E.col(h, ['Valor Unitário']), vales: E.col(h, ['Número de Vales']), extras: E.col(h, ['Número de Vales Extras']), abat: E.col(h, ['Vales Abatidos']),
+        motAbat: E.col(h, ['Motivo do Abatimento']), sit: E.col(h, ['Situação do Empregado']), af: E.col(h, ['Data de Afastamento']), ret: E.col(h, ['Data de Retorno']), fer: E.col(h, ['Férias']) };
+      return rows.map(function (r) { return { emp: E.empKey(g(r, c.emp)), estabCnpj: E.fmtCNPJ(g(r, c.cnpj)), estabNome: g(r, c.estabNome), uf: g(r, c.uf), mun: g(r, c.mun), mat: E.matKey(g(r, c.mat)), nome: g(r, c.nome), cpf: E.cpfKey(g(r, c.cpf)), adm: E.toISO(g(r, c.adm)), benef: g(r, c.benef), sitBen: g(r, c.sitBen),
+        vu: E.num(g(r, c.vu)), vales: E.num(g(r, c.vales)), extras: E.num(g(r, c.extras)), abat: E.num(g(r, c.abat)), motAbat: g(r, c.motAbat), sit: g(r, c.sit), af: E.toISO(g(r, c.af)), ret: E.toISO(g(r, c.ret)), fer: g(r, c.fer) }; })
+        .filter(function (x) { return x.nome || x.cpf; });
+    },
+    nao: function (h, rows) {
+      var c = { emp: E.col(h, ['Empresa - Código']), cnpj: E.col(h, ['Estabelecimento - CNPJ']), estabNome: E.col(h, ['Estabelecimento - Nome']), uf: E.col(h, ['Estabelecimento - UF']), mun: E.col(h, MUN), mat: E.col(h, ['Matrícula']), nome: E.col(h, ['Nome']), cpf: E.col(h, ['CPF']), benef: E.col(h, ['Denominação Benefício', 'Descrição Benefício']),
+        sit: E.col(h, ['Situação do Empregado']), af: E.col(h, ['Data de Afastamento']), ret: E.col(h, ['Data de Retorno']), fer: E.col(h, ['Férias']), mot: E.col(h, ['Motivo Não Elegibilidade']) };
+      return rows.map(function (r) { return { emp: E.empKey(g(r, c.emp)), estabCnpj: E.fmtCNPJ(g(r, c.cnpj)), estabNome: g(r, c.estabNome), uf: g(r, c.uf), mun: g(r, c.mun), mat: E.matKey(g(r, c.mat)), nome: g(r, c.nome), cpf: E.cpfKey(g(r, c.cpf)), benef: g(r, c.benef), sit: g(r, c.sit), af: E.toISO(g(r, c.af)), ret: E.toISO(g(r, c.ret)), fer: g(r, c.fer), motivo: g(r, c.mot) }; })
+        .filter(function (x) { return x.nome || x.cpf; });
+    },
+    afast: function (h, rows) {
+      var c = { emp: E.col(h, ['Empresa']), mat: E.col(h, ['Matrícula']), nome: E.col(h, ['Nome']), dias: E.col(h, ['Número de Dias']), ini: E.col(h, ['Data de Afastamento']), ret: E.col(h, ['Data de Retorno']), tipo: E.col(h, ['Tipo de Afastamento']), estabNome: E.col(h, ['Descrição do Estabelecimento']) };
+      return rows.map(function (r) { var t = g(r, c.tipo), code = (t.match(/^([A-Z0-9]{1,4})\s*-/) || [])[1] || t.slice(0, 2).toUpperCase();
+        return { emp: E.empKey(g(r, c.emp)), mat: E.matKey(g(r, c.mat)), nome: g(r, c.nome), ini: E.toISO(g(r, c.ini)), ret: E.toISO(g(r, c.ret)), tipo: code, tipoDesc: t, dias: E.num(g(r, c.dias)), estabNome: g(r, c.estabNome) }; }).filter(function (x) { return x.ini; });
+    },
+    sra: function (h, rows) {
+      var c = { emp: E.col(h, ['Empresa - Código']), mat: E.col(h, ['Matrícula']), cpf: E.col(h, ['CPF Empregado']), nome: E.col(h, ['Nome Empregado']), desl: E.col(h, ['Data de Desligamento']), sit: E.col(h, ['Situação do Empregado']), aviso: E.col(h, ['Data do Aviso']) };
+      return rows.map(function (r) { return { emp: E.empKey(g(r, c.emp)), mat: E.matKey(g(r, c.mat)), cpf: E.cpfKey(g(r, c.cpf)), nome: g(r, c.nome), desl: E.toISO(g(r, c.desl)), sit: g(r, c.sit), aviso: E.toISO(g(r, c.aviso)) }; }).filter(function (x) { return x.nome || x.cpf; });
+    }
+  };
+  E.load = function (rows, forcedType) {
+    var hi = E.headerRow(rows), h = rows[hi] || [], body = rows.slice(hi + 1);
+    var t = forcedType || E.detect(h);
+    if (!t) throw new Error('Layout não reconhecido (cabeçalho: ' + h.slice(0, 6).join(' | ') + ' ...)');
+    var det = E.detect(h);
+    if (forcedType && det && det !== forcedType) throw new Error('Este arquivo parece ser "' + E.TIPOS[det] + '", não "' + E.TIPOS[forcedType] + '".');
+    return { tipo: t, recs: E.extract[t](h, body), linhas: body.length };
+  };
+  E.TIPOS = { base: 'Base iFood ADP', conc: 'Concessão VR/VA', nao: 'Não elegíveis VR/VA', afast: 'Empregados afastados', sra: 'Base SRA (opcional)' };
+  E.compFromName = function (name) { var m = String(name).match(/_(\d{2})(\d{4})_/); return m && +m[1] >= 1 && +m[1] <= 12 ? m[2] + '-' + m[1] : ''; };
+
+  E.TIPOS_AFAST = { FE: 'Férias', AT: 'Atestado Médico', LM: 'Licença Maternidade', BE: 'Auxílio Doença', SC: 'Suspensão Contrato de Trabalho', LR: 'Licença Remunerada', LN: 'Licença Não Remunerada', SE: 'Seguro Acidente de Trabalho', NJ: 'Licença Nojo', LG: 'Licença Gala', ADM: 'Antes da admissão', DES: 'Após o desligamento' };
+  E.FERIADOS_PADRAO = ['2026-12-25', '2027-01-01', '2027-03-26', '2027-04-21', '2027-05-01', '2027-09-07', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20', '2027-12-25', '2028-01-01'];
+  E.FERIADOS_LOCAIS_PADRAO = '25/01 | 92.792.530/0001-38 | Aniversário de São Paulo (Matriz SP)';
+  E.MODOS = { hibrida: 'Híbrida: sem dia útil afastado = dias fixos; com dia útil afastado = dias úteis efetivamente trabalhados', fixo: 'Fixa: dias fixos − dias de afastamento' };
+  E.defaultRules = function () {
+    return { versao: 5, comp: '', diasFixos: 22, modoDias: 'hibrida',
+      valores: [{ cnpj: '92.792.530/0001-38', valor: 40, desc: 'Sonova Matriz' }, { cnpj: '13.059.106/0001-02', valor: 40, desc: 'Advanced Bionics (AB)' }],
+      valorDemais: 38, descDemais: 'Lojas e demais estabelecimentos',
+      tiposDesconto: ['FE', 'AT', 'LM', 'BE', 'SC', 'LR', 'LN', 'SE', 'NJ', 'LG'], descontaTiposNovos: true,
+      baseDias: 'uteis', sabadoUtil: false, feriados: E.FERIADOS_PADRAO.slice(), feriadosLocais: E.FERIADOS_LOCAIS_PADRAO, retornoConta: false,
+      fonteDias: 'regra', respeitarNaoElegiveis: true, empresasSemConcessao: ['3'],
+      proporcionalAdmissao: true, usarDesligamentoSRA: true, exportarZerados: false, colunaCredito: 'P', cpfFormato: 'numeros', bloquearPend: false };
+  };
+  E.migrateRules = function (r) {
+    var d = E.defaultRules(); for (var k in d) if (!(k in r)) r[k] = d[k];
+    if ((r.versao || 1) < 2) r.tiposDesconto = (r.tiposDesconto || []).filter(function (t) { return t !== 'ADM' && t !== 'DES'; });
+    if ((r.versao || 1) < 3) r.cpfFormato = 'numeros';
+    if ((r.versao || 1) < 4) { r.modoDias = 'hibrida'; r.baseDias = 'uteis'; }
+    r.fonteDias = 'regra'; /* compra sempre pelos dias úteis trabalhados; ADP é só referência */
+    r.versao = 5; return r;
+  };
+  E.parseLocais = function (txt) {
+    var out = [], erros = [];
+    String(txt || '').split(/\n/).forEach(function (ln, i) {
+      ln = ln.trim(); if (!ln) return; var p = ln.split('|').map(function (x) { return x.trim(); });
+      var dm = (p[0] || '').match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/);
+      if (!dm || !p[1]) { erros.push('linha ' + (i + 1) + ': ' + ln); return; }
+      var md = String(dm[2]).padStart(2, '0') + '-' + String(dm[1]).padStart(2, '0'), ch = p[1], dg = E.digits(ch), tipo, chave;
+      if (dg.length === 14) { tipo = 'cnpj'; chave = dg; } else if (/^[A-Za-z]{2}$/.test(ch)) { tipo = 'uf'; chave = ch.toUpperCase(); } else { tipo = 'texto'; chave = E.norm(ch); }
+      out.push({ md: md, ano: dm[3] || '', tipo: tipo, chave: chave, chaveTxt: ch, desc: p[2] || 'Feriado local' });
+    });
+    return { lista: out, erros: erros };
+  };
+  E.makeCal = function (R, locais) {
+    var fer = {}; (R.feriados || []).forEach(function (f) { var i = E.toISO(f); if (i) fer[i] = 'Feriado nacional'; });
+    var loc = locais || [], uteis = R.modoDias === 'hibrida' || R.baseDias === 'uteis';
+    function feriado(iso) { if (fer[iso]) return fer[iso]; for (var i = 0; i < loc.length; i++) { var l = loc[i]; if (l.md === iso.slice(5) && (!l.ano || l.ano === iso.slice(0, 4))) return l.desc; } return ''; }
+    function fds(iso) { var w = E.dow(iso); return w === 0 || (w === 6 && !R.sabadoUtil); }
+    return { feriado: feriado, fds: fds,
+      conta: function (iso) { if (!uteis) return true; return !fds(iso) && !feriado(iso); },
+      label: uteis ? (R.sabadoUtil ? 'dia(s) úteis seg–sáb' : 'dia(s) úteis') : 'dia(s) corridos' };
+  };
+  E.diasNoMes = function (mr, cal) { var n = 0; for (var d = mr.ini; d <= mr.fim; d = E.addDays(d, 1)) if (cal.conta(d)) n++; return n; };
+  E.valorDia = function (cnpj, R) { var d = E.digits(cnpj); for (var i = 0; i < R.valores.length; i++) if (E.digits(R.valores[i].cnpj) === d && d) return { valor: +R.valores[i].valor || 0, regra: R.valores[i].desc || R.valores[i].cnpj }; return { valor: +R.valorDemais || 0, regra: R.descDemais || 'Demais' }; };
+  function idx(list, keyFn) { var m = {}; (list || []).forEach(function (x) { var k = keyFn(x); if (!k) return; (m[k] = m[k] || []).push(x); }); return m; }
+  function tipoConc(c) { var s = E.norm(c.sit), f = E.norm(c.fer);
+    if (s.indexOf('ferias') >= 0 || f === 'confirmada') return 'FE'; if (s.indexOf('doenca') >= 0) return 'BE'; if (s.indexOf('maternidade') >= 0) return 'LM'; if (s.indexOf('acidente') >= 0) return 'SE';
+    if (s.indexOf('suspensao') >= 0) return 'SC'; if (s.indexOf('nao remunerada') >= 0) return 'LN'; if (s.indexOf('atestado') >= 0) return 'AT'; return 'CO'; }
+  E.descontaTipo = function (t, R) { if (t === 'ADM' || t === 'DES') return true; if (R.tiposDesconto.indexOf(t) >= 0) return true; return !E.TIPOS_AFAST[t] && !!R.descontaTiposNovos; };
+  E.nomeTipo = function (t, desc) { return E.TIPOS_AFAST[t] || String(desc || '').replace(/^[A-Z0-9]{1,4}\s*-\s*/, '') || t; };
+
+  E.compute = function (D, R, overrides) {
+    overrides = overrides || {};
+    var comp = R.comp, mr = E.monthRange(comp), fixos = +R.diasFixos || 0, hib = R.modoDias === 'hibrida';
+    var calNac = E.makeCal(R, []), uteisNac = E.diasNoMes(mr, calNac), LOC = E.parseLocais(R.feriadosLocais).lista;
+    var cK = idx(D.conc, function (x) { return x.emp + '|' + x.mat; }), cC = idx(D.conc, function (x) { return x.cpf; });
+    var nK = idx(D.nao, function (x) { return x.emp + '|' + x.mat; }), nC = idx(D.nao, function (x) { return x.cpf; });
+    var aK = idx(D.afast, function (x) { return x.emp + '|' + x.mat; });
+    var sK = idx(D.sra, function (x) { return x.emp + '|' + x.mat; }), sC = idx(D.sra, function (x) { return x.cpf; });
+    var cpfCount = {}; (D.base || []).forEach(function (b) { if (b.cpf) cpfCount[b.cpf] = (cpfCount[b.cpf] || 0) + 1; });
+    var usedC = {}, usedN = {};
+    var out = (D.base || []).map(function (b, i) {
+      var key = b.emp + '|' + b.mat;
+      var c = (cK[key] || [])[0] || (b.cpf && (cC[b.cpf] || [])[0]) || null;
+      var n = (nK[key] || [])[0] || (b.cpf && (nC[b.cpf] || [])[0]) || null;
+      var s = (sK[key] || [])[0] || (b.cpf && (sC[b.cpf] || [])[0]) || null;
+      if (c) usedC[c.emp + '|' + c.mat] = 1; if (n) usedN[n.emp + '|' + n.mat] = 1;
+      var cn = E.digits(b.cnpj), uf = String((c && c.uf) || (n && n.uf) || '').toUpperCase(), af0 = (aK[key] || [])[0];
+      var txt = E.norm([(c && c.estabNome) || '', (c && c.mun) || '', (n && n.estabNome) || '', (n && n.mun) || '', (af0 && af0.estabNome) || '', b.cc].join(' '));
+      var locs = LOC.filter(function (l) { return l.tipo === 'cnpj' ? l.chave === cn : l.tipo === 'uf' ? l.chave === uf : (l.chave && txt.indexOf(l.chave) >= 0); });
+      var cal = locs.length ? E.makeCal(R, locs) : calNac, uteisMes = locs.length ? E.diasNoMes(mr, cal) : uteisNac;
+      var ferLocMes = []; for (var dd = mr.ini; dd <= mr.fim; dd = E.addDays(dd, 1)) { var fl = locs.length && !calNac.feriado(dd) && cal.feriado(dd); if (fl && !cal.fds(dd)) ferLocMes.push(E.br(dd) + ' ' + fl); }
+      var ivs = [];
+      (aK[key] || []).forEach(function (a) { ivs.push({ ini: a.ini, ret: a.ret, tipo: a.tipo, desc: a.tipoDesc, fonte: 'Afastados' }); });
+      if (c && c.af) ivs.push({ ini: c.af, ret: c.ret, tipo: tipoConc(c), desc: (c.sit || '') + (c.fer ? ' / Férias ' + c.fer : ''), fonte: 'Concessão' });
+      if (n && n.af) ivs.push({ ini: n.af, ret: n.ret, tipo: tipoConc(n), desc: (n.sit || '') + (n.fer ? ' / Férias ' + n.fer : ''), fonte: 'Não elegíveis' });
+      if (R.proporcionalAdmissao && b.adm && b.adm > mr.ini) ivs.push({ ini: mr.ini, ret: b.adm, tipo: 'ADM', desc: 'Admissão em ' + E.br(b.adm), fonte: 'Admissão', forceRetExcl: true });
+      if (R.usarDesligamentoSRA && s && s.desl && s.desl <= mr.fim) ivs.push({ ini: E.addDays(s.desl, 1), ret: '', tipo: 'DES', desc: 'Desligamento em ' + E.br(s.desl), fonte: 'Base SRA' });
+      var off = {}, memo = [];
+      ivs.forEach(function (v) {
+        var ultimo = v.ret ? ((R.retornoConta && !v.forceRetExcl) ? v.ret : E.addDays(v.ret, -1)) : mr.fim;
+        var a = v.ini > mr.ini ? v.ini : mr.ini, z = ultimo < mr.fim ? ultimo : mr.fim;
+        var conta = E.descontaTipo(v.tipo, R), corr = 0, ut = 0, novos = 0;
+        for (var d = a; d <= z; d = E.addDays(d, 1)) { corr++; if (!cal.conta(d)) continue; ut++; if (conta) { if (!off[d]) novos++; off[d] = v.tipo; } }
+        if (corr > 0) memo.push({ fonte: v.fonte, tipo: v.tipo, desc: v.desc, ini: v.ini, ret: v.ret, ultimo: ultimo, corridos: corr, uteis: ut, descontados: conta ? novos : 0, sobreposto: conta && ut > 0 && novos === 0, conta: conta });
+      });
+      /* calendário dia a dia: T trabalhado, A afastado, F feriado, S fim de semana */
+      var dia = [], trabList = [];
+      for (var x = mr.ini; x <= mr.fim; x = E.addDays(x, 1)) {
+        var st = cal.fds(x) ? 'S' : cal.feriado(x) ? 'F' : off[x] ? 'A' : 'T';
+        dia.push({ d: x, st: st, info: st === 'F' ? cal.feriado(x) : st === 'A' ? off[x] : '' }); if (st === 'T') trabList.push(+x.slice(8));
+      }
+      var flags = [];
+      if (memo.some(function (m) { return m.tipo === 'ADM'; })) flags.push('Admissão no mês');
+      if (memo.some(function (m) { return m.tipo === 'DES'; })) flags.push('Desligado (SRA)');
+      var temAfast = memo.some(function (m) { return m.conta; });
+      var diasOff = Object.keys(off).length, trabalhados = trabList.length, regra, criterio;
+      if (trabalhados <= 0) { regra = 0; criterio = 'Sem dia útil trabalhado'; }
+      else if (diasOff === 0) { regra = fixos; criterio = temAfast ? 'Mês cheio' : 'Fixo'; }
+      else if (hib) { regra = Math.min(fixos, trabalhados); criterio = 'Proporcional'; }
+      else { regra = Math.max(0, fixos - diasOff); criterio = 'Fixo − afastamento'; }
+      var seen = {}, afTxt = [];
+      memo.forEach(function (m) { var k = m.tipo + '|' + m.ini; if (seen[k]) return; seen[k] = 1;
+        afTxt.push(m.tipo === 'ADM' ? 'Admissão em ' + E.br(m.ret) + ' — ' + m.uteis + ' ' + cal.label + ' antes'
+          : m.tipo === 'DES' ? 'Desligamento em ' + E.br(E.addDays(m.ini, -1)) + ' — ' + m.uteis + ' ' + cal.label + ' depois'
+          : m.tipo + ' ' + E.nomeTipo(m.tipo, m.desc) + ' ' + E.br(m.ini) + ' a ' + (m.ret ? E.br(m.ultimo) + ' (retorno ' + E.br(m.ret) + ')' : 'sem retorno') + ' — ' + m.uteis + ' ' + cal.label + ' no mês' + (m.conta ? '' : ' (não desconta)')); });
+      var corrAf = 0; memo.forEach(function (m) { if (m.conta && m.tipo !== 'ADM' && m.tipo !== 'DES' && !m.sobreposto) corrAf = Math.max(corrAf, m.corridos); });
+      var adp = c ? Math.max(0, c.vales + c.extras - c.abat) : null, vd = E.valorDia(b.cnpj, R), status, sub = '';
+      var semConcEmp = R.empresasSemConcessao.map(E.empKey).indexOf(b.emp) >= 0;
+      if (n) { status = 'NAO_ELEG'; sub = n.motivo; if (regra > 0 && /sem vales/i.test(n.motivo) && !/5610/.test(n.motivo)) flags.push('Regra indica ' + regra + ' dias'); }
+      else if (c) { if (adp === regra) status = 'OK'; else if (adp > regra) { status = 'DIV_MAIS'; sub = 'ADP daria ' + adp + ', ' + (adp - regra) + ' a mais que os dias trabalhados'; } else { status = 'DIV_MENOS'; sub = 'ADP daria ' + adp + ', ' + (regra - adp) + ' a menos que os dias trabalhados'; }
+        if (status !== 'OK' && temAfast && fixos - corrAf === adp) sub += ' (ADP = ' + fixos + ' − ' + corrAf + ' dias corridos de afastamento)'; }
+      else if (semConcEmp) { status = 'REGRA'; sub = 'Empresa sem concessão ADP — compra pela regra'; }
+      else { status = 'SEM_CONC'; sub = 'Não está na Concessão nem nos Não elegíveis'; }
+      if (trabalhados <= 0) flags.push('Afastado o mês todo');
+      if (ferLocMes.length) flags.push('Feriado local');
+      var vrDif = !!(b.vrBase && Math.abs(b.vrBase - vd.valor) > 0.001);
+      if (b.cpf && cpfCount[b.cpf] > 1) flags.push('CPF duplicado na base');
+      var sugerido = (n && R.respeitarNaoElegiveis) ? 0 : regra;
+      var ov = overrides[comp + '|' + key], dias = (ov != null && ov !== '') ? Math.max(0, Math.round(+ov)) : sugerido;
+      if (ov != null && ov !== '') flags.push('Ajuste manual');
+      return { i: i, key: key, base: b, conc: c, nao: n, sra: s, memo: memo, dia: dia, trabList: trabList, afTxt: afTxt.join(' | '), uteisMes: uteisMes, ferLoc: ferLocMes, diasOff: diasOff, trabalhados: trabalhados, criterio: criterio, regra: regra, adp: adp, dif: adp == null ? null : adp - regra,
+        sugerido: sugerido, dias: dias, override: (ov != null && ov !== ''), valorDia: vd.valor, regraValor: vd.regra, total: Math.round(dias * vd.valor * 100) / 100, status: status, sub: sub, flags: flags, vrDif: vrDif, pend: /^DIV|SEM_CONC/.test(status) };
+    });
+    var fora = [];
+    (D.conc || []).forEach(function (c) { if (!usedC[c.emp + '|' + c.mat]) fora.push({ origem: 'Concessão', emp: c.emp, mat: c.mat, nome: c.nome, cpf: c.cpf, sit: c.sit, info: 'Vales ADP: ' + (c.vales + c.extras - c.abat), critico: true }); });
+    (D.nao || []).forEach(function (n) { if (!usedN[n.emp + '|' + n.mat]) fora.push({ origem: 'Não elegíveis', emp: n.emp, mat: n.mat, nome: n.nome, cpf: n.cpf, sit: n.sit, info: n.motivo, critico: !/deslig/i.test(n.sit) }); });
+    return { rows: out, fora: fora, mes: mr, uteisMes: uteisNac, calLabel: calNac.label };
+  };
+  E.STATUS = { OK: { t: 'ADP igual à compra', c: 'ok' }, DIV_MAIS: { t: 'ADP acima da compra', c: 'div' }, DIV_MENOS: { t: 'ADP abaixo da compra', c: 'div' }, NAO_ELEG: { t: 'Não elegível', c: 'ne' }, REGRA: { t: 'Sem concessão — pela regra', c: 'rg' }, SEM_CONC: { t: 'Sem concessão — verificar', c: 'ver' } };
+  E.IFOOD_HEAD = ['CNPJ\n(obrigatório)', 'Nome\n(obrigatório)', 'CPF\n(obrigatório)', 'Data de nascimento\n(obrigatório)', 'Email\n(opcional)', 'Celular\n(opcional)', 'Centro de custo\n(opcional)', 'Convenção Coletiva\n(opcional)', 'Grupo de entrega\n(opcional)', 'Matricula\n(opcional)', 'Filtro para relatorio de recarga\n(opcional)', 'Refeição (Aderente ao PAT)\n(opcional)', 'Alimentação (Aderente ao PAT)\n(opcional)', 'Mobilidade\n(opcional)', 'Livre\n(opcional)', 'Alimentação + Refeição (Não aderente ao PAT)\n(opcional)'];
+  E.cpfExport = function (cpf, R) { return (R && R.cpfFormato === 'mascara') ? E.fmtCPF(cpf) : E.cpfKey(cpf); };
+  E.ifoodRows = function (rows, R, filtroRaiz) {
+    var colIdx = { L: 11, M: 12, N: 13, O: 14, P: 15 }[R.colunaCredito || 'P'];
+    return rows.filter(function (r) { return (R.exportarZerados || r.total > 0) && (!filtroRaiz || E.digits(r.base.cnpj).slice(0, 8) === filtroRaiz); })
+      .map(function (r) { var b = r.base, n = function (v) { var x = +E.digits(v); return String(v).trim() === '' ? '' : (isFinite(x) ? x : v); };
+        var line = [b.cnpj, b.nome, E.cpfExport(b.cpf, R), E.br(b.nasc), b.email, b.tel, b.cc, b.conv, b.grupo, n(b.mat), n(b.id), '', '', '', '', '']; line[colIdx] = r.total; return line; });
+  };
+  E.regressao = function (pts) { var n = pts.length; if (n < 2) return null; var sx = 0, sy = 0, sxx = 0, sxy = 0; pts.forEach(function (p) { sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y; }); var den = n * sxx - sx * sx; if (!den) return null; var a = (n * sxy - sx * sy) / den; return { a: a, b: (sy - a * sx) / n }; };
+  return E;
+})();
+if (typeof module !== 'undefined') module.exports = VR;
+
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s);},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var LS_RULES='vrConf.rules.v1',LS_DATA='vrConf.data.v1',LS_UI='vrConf.ui.v1';
+var S={D:{base:null,conc:null,nao:null,afast:null,sra:null},files:{},R:loadRules(),ui:loadUI(),res:null,gen:null,stale:false,sort:{k:'status',d:1},gsort:{k:'total',d:-1},chip:'',pt:null,charts:{},cur:[]};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function brl(v){return (+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function int(v){return (+v||0).toLocaleString('pt-BR');}
+function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){e.style.display='none';},3800);}
+function loadRules(){try{var r=JSON.parse(localStorage.getItem(LS_RULES)||'null');if(r&&r.versao)return VR.migrateRules(r);}catch(e){}return VR.defaultRules();}
+function saveRules(){try{localStorage.setItem(LS_RULES,JSON.stringify(S.R));}catch(e){}}
+function loadUI(){try{var u=JSON.parse(localStorage.getItem(LS_UI)||'null');if(u)return {ov:u.ov||{},conf:u.conf||{},sel:{}};}catch(e){}return {ov:{},conf:{},sel:{}};}
+function saveUI(){try{localStorage.setItem(LS_UI,JSON.stringify({ov:S.ui.ov,conf:S.ui.conf}));}catch(e){}}
+function saveData(){try{localStorage.setItem(LS_DATA,JSON.stringify({D:S.D,files:S.files}));}catch(e){try{var cut=new Date();cut.setMonth(cut.getMonth()-24);var c=cut.toISOString().slice(0,10);localStorage.setItem(LS_DATA,JSON.stringify({D:Object.assign({},S.D,{afast:(S.D.afast||[]).filter(function(a){return !a.ret||a.ret>=c;})}),files:S.files}));}catch(e2){toast('Arquivos não salvos no navegador (limite). Reimporte ao reabrir.');}}}
+function restoreData(){try{var p=JSON.parse(localStorage.getItem(LS_DATA)||'null');if(p&&p.D){S.D=Object.assign(S.D,p.D);S.files=p.files||{};return true;}}catch(e){}return false;}
+function hhmm(ts){var d=new Date(ts);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function ck(r){return S.R.comp+'|'+r.key;} function isConf(r){return !!S.ui.conf[ck(r)];}
+function critCls(c){return c==='Proporcional'?' p':(c==='Mês cheio'?' m':'');}
+
+/* IMPORTAÇÃO */
+var SLOTS=[{t:'base',req:true,d:'Base de compra (sempre). Ex.: Base Ifood ADP.csv'},{t:'conc',req:true,d:'Concessao_VR_VA_MMAAAA_....csv'},{t:'nao',req:true,d:'Empregados_nao_elegiveis_VR_VA_....csv'},{t:'afast',req:true,d:'Empregados-Afastados-....xls (ADP)'},{t:'sra',req:false,d:'BaseSraDDMMAAAA.csv — desligamentos'}];
+function renderSlots(){
+  $('#slots').innerHTML=SLOTS.map(function(s){var f=S.files[s.t],D=S.D[s.t],lin=f&&f.linhas!=null?f.linhas:null,warn=D&&lin!=null&&lin!==D.length,cls=D?(warn?'warn':'ok'):(f&&f.err?'err':'');
+    var st=D?'<div class="st '+(warn?'warn':'ok')+'">'+(warn?'⚠ ':'✔ ')+int(D.length)+' registros'+(lin!=null?' de '+int(lin)+' linhas lidas':'')+(f.comp?' · competência '+esc(f.comp.slice(5)+'/'+f.comp.slice(0,4)):'')+'</div><div class="fn" title="'+esc(f.nome)+'">'+esc(f.nome)+'</div>'
+      :(f&&f.err?'<div class="st err">✖ '+esc(f.err)+'</div><div class="fn">'+esc(f.nome)+'</div>':'<div class="st">Nenhum arquivo</div>');
+    return '<div class="slot '+cls+'" data-t="'+s.t+'"><h3>'+esc(VR.TIPOS[s.t])+'</h3><div class="req">'+(s.req?'Obrigatório':'Opcional')+' · '+esc(s.d)+'</div>'+st+'<div style="flex:1"></div><div class="bar" style="margin:0"><button class="btn" type="button" data-pick="'+s.t+'">Importar</button>'+(D?'<button class="btn x" type="button" data-clear="'+s.t+'">Remover</button>':'')+'</div><input type="file" hidden data-in="'+s.t+'" accept=".csv,.txt,.xls,.xlsx,.xml"></div>';}).join('');
+  $$('#slots [data-pick]').forEach(function(b){b.addEventListener('click',function(){$('#slots [data-in="'+b.dataset.pick+'"]').click();});});
+  $$('#slots [data-in]').forEach(function(i){i.addEventListener('change',function(){if(i.files[0])readFiles([i.files[0]],i.dataset.in);i.value='';});});
+  $$('#slots [data-clear]').forEach(function(b){b.addEventListener('click',function(){S.D[b.dataset.clear]=null;delete S.files[b.dataset.clear];saveData();renderSlots();markStale();});});
+  $$('#slots .slot').forEach(function(el){el.addEventListener('dragover',function(e){e.preventDefault();el.classList.add('drag');});el.addEventListener('dragleave',function(){el.classList.remove('drag');});
+    el.addEventListener('drop',function(e){e.preventDefault();el.classList.remove('drag');if(e.dataTransfer.files.length)readFiles(Array.prototype.slice.call(e.dataTransfer.files),e.dataTransfer.files.length===1?el.dataset.t:null);});});
+}
+function fileToRows(file,buf){
+  var u8=new Uint8Array(buf);
+  if((u8[0]===0x50&&u8[1]===0x4B)||(u8[0]===0xD0&&u8[1]===0xCF)){if(!window.XLSX)throw new Error('Biblioteca Excel não carregou (sem internet?). Salve como CSV.');var wb=XLSX.read(u8,{type:'array',raw:false});var best=null;wb.SheetNames.forEach(function(n){var rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});if(!best||rows.length>best.length)best=rows;});return best||[];}
+  var txt=VR.decode(buf);
+  if(/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/i.test(txt.slice(0,3000)))return VR.parseSpreadsheetML(txt);
+  if(/<table/i.test(txt.slice(0,5000))&&window.XLSX){var wb2=XLSX.read(txt,{type:'string'});return XLSX.utils.sheet_to_json(wb2.Sheets[wb2.SheetNames[0]],{header:1,raw:false,defval:''});}
+  return VR.parseCSV(txt);
+}
+function readFiles(files,forced){
+  $('#impLive').textContent='Lendo '+files.length+' arquivo(s)…';var pend=files.length,msgs=[];
+  files.forEach(function(file){var fr=new FileReader();
+    fr.onload=function(){try{var r=VR.load(fileToRows(file,fr.result),forced||null);S.D[r.tipo]=r.recs;S.files[r.tipo]={nome:file.name,linhas:r.linhas,comp:r.tipo==='conc'?VR.compFromName(file.name):''};
+        if(r.tipo==='conc'&&S.files.conc.comp){S.R.comp=S.files.conc.comp;saveRules();}msgs.push('✔ '+file.name+' → '+VR.TIPOS[r.tipo]+' ('+r.recs.length+')');}
+      catch(e){if(forced)S.files[forced]={nome:file.name,err:e.message};msgs.push('✖ '+file.name+': '+e.message);}
+      if(--pend===0){saveData();renderSlots();$('#impLive').textContent=msgs.join('  |  ');markStale();}};
+    fr.onerror=function(){msgs.push('✖ '+file.name+': falha de leitura');if(--pend===0){renderSlots();$('#impLive').textContent=msgs.join('  |  ');}};
+    fr.readAsArrayBuffer(file);});
+}
+function missing(){return SLOTS.filter(function(s){return s.req&&!S.D[s.t];}).map(function(s){return VR.TIPOS[s.t];});}
+
+/* GERAÇÃO */
+function pendInfo(){if(!S.res)return {tot:0,conf:0,falta:0};var P=S.res.rows.filter(function(r){return r.pend;}),c=P.filter(isConf).length;return {tot:P.length,conf:c,falta:P.length-c};}
+function markStale(){if(S.gen)S.stale=true;renderGenBox();}
+function renderGenBox(){
+  var st=$('#genSt'),miss=missing(),nfiles=SLOTS.filter(function(s){return S.D[s.t];}).length;
+  $('#genBox').className='genbox '+(S.gen&&!S.stale?'':(S.stale?'stale':'wait'));
+  if(S.gen&&!S.stale){var p=pendInfo();st.innerHTML='✔ <b>Conferidor gerado em '+esc(hhmm(S.gen.ts))+'</b> — competência '+esc(S.gen.comp)+' · '+int(S.gen.n)+' pessoas · '+int(S.gen.compra)+' na compra · <b>'+brl(S.gen.total)+'</b> · diferenças com ADP conferidas: <b>'+p.conf+' de '+p.tot+'</b>';}
+  else if(S.stale)st.innerHTML='⚠ Arquivos ou regras alterados depois da última geração ('+esc(hhmm(S.gen.ts))+'). Clique em <b>Gerar conferidor</b> para atualizar.';
+  else if(!nfiles)st.innerHTML='Importe os arquivos e clique em <b>Gerar conferidor</b>.';
+  else st.innerHTML=(miss.length?'Faltam: <b>'+esc(miss.join(', '))+'</b>. ':'Arquivos prontos. ')+'Clique em <b>Gerar conferidor</b>.';
+  $('#btnGen').disabled=!S.D.base;$('#btnGenTop').disabled=!S.D.base;
+  $('#hdrComp').textContent=(S.R.comp?'Competência '+S.R.comp.slice(5)+'/'+S.R.comp.slice(0,4)+' · ':'')+'Regra '+(S.R.modoDias==='hibrida'?'híbrida':'fixa')+' · '+S.R.diasFixos+' dias fixos'+(S.gen?' · gerado '+hhmm(S.gen.ts)+(S.stale?' (desatualizado)':''):' · não gerado');
+  renderIfdBox();
+}
+function compute(){if(!S.R.comp){var d=new Date();d.setMonth(d.getMonth()+1);S.R.comp=d.toISOString().slice(0,7);}
+  S.res=VR.compute({base:S.D.base,conc:S.D.conc||[],nao:S.D.nao||[],afast:S.D.afast||[],sra:S.D.sra||[]},S.R,S.ui.ov);S.res.missing=missing();
+  var c=S.res.rows.filter(function(r){return r.total>0;});S.gen=Object.assign(S.gen||{},{comp:S.R.comp.slice(5)+'/'+S.R.comp.slice(0,4),n:S.res.rows.length,compra:c.length,total:c.reduce(function(s,r){return s+r.total;},0)});}
+function generate(){
+  if(!S.D.base){toast('Importe a Base iFood ADP antes de gerar.');showTab('imp');return;}
+  var miss=missing();if(miss.length&&!confirm('Faltam arquivos obrigatórios: '+miss.join(', ')+'.\nGerar mesmo assim?'))return;
+  $('#btnGen').disabled=true;$('#btnGenTop').disabled=true;$('#genSt').innerHTML='<span class="spin"></span>Gerando conferidor… cruzando '+int(S.D.base.length)+' pessoas.';
+  setTimeout(function(){try{S.gen={ts:Date.now()};compute();S.stale=false;renderAll();showTab('pan');var p=pendInfo();toast('✔ Conferidor gerado: '+int(S.gen.n)+' pessoas · '+brl(S.gen.total)+' · '+p.falta+' diferença(s) com ADP a conferir.');}
+    catch(e){$('#genSt').innerHTML='✖ Erro ao gerar: '+esc(e.message);}renderGenBox();},60);
+}
+$('#btnGen').addEventListener('click',generate);$('#btnGenTop').addEventListener('click',generate);
+function recalc(){if(!S.gen||!S.D.base){renderGenBox();return;}compute();renderAll();renderGenBox();}
+function renderBadges(){var has=!!S.res;$('#btnIfoodTop').disabled=!has;var nd=has?pendInfo().falta:0;$('#bdgDiv').style.display=nd?'inline-block':'none';$('#bdgDiv').textContent=nd;
+  var nf=has?S.res.fora.filter(function(f){return f.critico;}).length:0;$('#bdgFora').style.display=nf?'inline-block':'none';$('#bdgFora').textContent=nf;}
+function renderAll(){renderFilters();renderPainel();renderCon();renderGrp();renderIfood();renderFora();renderPremissas();renderBadges();renderIfdBox();}
+function confChanged(){saveUI();renderCon();renderBadges();renderGenBox();if(S.res)renderKpis();}
+
+/* PAINEL */
+function renderKpis(){
+  var R=S.res.rows,cnt={};R.forEach(function(r){cnt[r.status]=(cnt[r.status]||0)+1;});
+  var compra=R.filter(function(r){return r.total>0;}),tot=compra.reduce(function(s,r){return s+r.total;},0),dias=compra.reduce(function(s,r){return s+r.dias;},0);
+  var cmp=R.filter(function(r){return r.adp!=null&&!r.nao;}),totAdp=cmp.reduce(function(s,r){return s+r.adp*r.valorDia;},0),totCmp=cmp.reduce(function(s,r){return s+r.total;},0),p=pendInfo();
+  var prop=R.filter(function(r){return r.criterio==='Proporcional';}).length,cheio=R.filter(function(r){return r.criterio==='Mês cheio';}).length;
+  var k=[['Pessoas na base iFood',int(R.length),'',''],['Na compra (crédito > 0)',int(compra.length),'ok','COMPRA'],['Valor total da compra',brl(tot),'ok',''],['Dias comprados',int(dias),'',''],
+    ['Diferenças com ADP a conferir',int(p.falta)+' de '+int(p.tot),p.falta?'div':'ok','PENDNC'],['ADP igual à compra',int(cnt.OK||0),'ok','OK'],['ADP diferente da compra',int((cnt.DIV_MAIS||0)+(cnt.DIV_MENOS||0)),'div','DIV'],
+    ['Sem concessão — verificar',int(cnt.SEM_CONC||0),'ver','SEM_CONC'],['Sem concessão — pela regra',int(cnt.REGRA||0),'','REGRA'],['Não elegíveis',int(cnt.NAO_ELEG||0),'ne','NAO_ELEG'],
+    ['Proporcionais (dias úteis trabalhados)',int(prop),'','CRIT:Proporcional'],['Mês cheio (afast. sem dia útil)',int(cheio),'ok','CRIT:Mês cheio'],['Ajustes manuais',int(R.filter(function(r){return r.override;}).length),'div','OV'],
+    ['Compra − ADP (R$, quem tem concessão)',brl(totCmp-totAdp),'div','DIV'],['Fora da base (verificar)',int(S.res.fora.filter(function(f){return f.critico;}).length),'ver','FORA'],['Dias úteis no mês (nacional)',int(S.res.uteisMes),'','']];
+  $('#kpis').innerHTML=k.map(function(x){return '<div class="kpi '+x[2]+'" data-go="'+esc(x[3])+'" tabindex="0"><div class="v">'+x[1]+'</div><div class="l">'+esc(x[0])+'</div></div>';}).join('');
+  $$('#kpis .kpi').forEach(function(el){var go=function(){var g=el.dataset.go;if(!g)return;if(g==='FORA'){showTab('for');return;}S.pt=null;if(g.indexOf('CRIT:')===0){S.chip='';$('#fCrit').value=g.slice(5);}else S.chip=g;showTab('con');renderCon();};el.addEventListener('click',go);el.addEventListener('keydown',function(e){if(e.key==='Enter')go();});});
+}
+function renderPainel(){
+  if(!S.res){$('#panEmpty').style.display='block';$('#panBody').style.display='none';return;}
+  $('#panEmpty').style.display='none';$('#panBody').style.display='block';renderKpis();
+  var R=S.res.rows,cnt={};R.forEach(function(r){cnt[r.status]=(cnt[r.status]||0)+1;});
+  var compra=R.filter(function(r){return r.total>0;}),tot=compra.reduce(function(s,r){return s+r.total;},0),dias=compra.reduce(function(s,r){return s+r.dias;},0);
+  var al=[];if(S.res.missing.length)al.push('Faltam arquivos obrigatórios: <b>'+esc(S.res.missing.join(', '))+'</b>.');
+  SLOTS.forEach(function(s){var f=S.files[s.t];if(S.D[s.t]&&f&&f.linhas!=null&&f.linhas!==S.D[s.t].length)al.push('<b>'+esc(VR.TIPOS[s.t])+'</b>: '+int(S.D[s.t].length)+' registros de '+int(f.linhas)+' linhas lidas — confira o arquivo.');});
+  if(S.D.nao&&S.D.conc&&S.D.nao.length<5&&S.D.conc.length>100)al.push('<b>Não elegíveis com só '+S.D.nao.length+' registro(s)</b> para '+int(S.D.conc.length)+' concessões. Confira se é o arquivo completo: quem tem lançamento fixo no código 5610 só é zerado se estiver nele.');
+  var nvd=R.filter(function(r){return r.vrDif;}).length;if(nvd)al.push('<b>'+nvd+'</b> linha(s) com Valor_VR da Base iFood diferente do valor diário das Regras (a compra usa as Regras).');
+  var nfl=R.filter(function(r){return r.ferLoc.length;}).length;if(nfl)al.push('<b>'+nfl+'</b> pessoa(s) com feriado local em dia útil da competência.');
+  var lerr=VR.parseLocais(S.R.feriadosLocais).erros;if(lerr.length)al.push('Feriados locais ignorados por formato inválido: '+esc(lerr.join('; ')));
+  $('#panAlert').style.display=al.length?'block':'none';$('#panAlert').innerHTML=al.join('<br>');
+  renderScatter();
+  if(window.Chart){var lab=Object.keys(VR.STATUS),cor={OK:'#2E7D32',DIV_MAIS:'#7D0041',DIV_MENOS:'#8C321E',NAO_ELEG:'#8a8a8a',REGRA:'#6EB4DC',SEM_CONC:'#F2C200'};
+    mk('chStatus',{type:'bar',data:{labels:lab.map(function(l){return VR.STATUS[l].t;}),datasets:[{data:lab.map(function(l){return cnt[l]||0;}),backgroundColor:lab.map(function(l){return cor[l];})}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Pessoas por status'}},onClick:function(e,els){if(els.length){S.chip=lab[els[0].index];S.pt=null;showTab('con');renderCon();}}}});
+    var g={};compra.forEach(function(r){var key=brl(r.valorDia)+'/dia';g[key]=(g[key]||0)+r.total;});
+    mk('chValor',{type:'doughnut',data:{labels:Object.keys(g),datasets:[{data:Object.values(g),backgroundColor:['#0083CA','#003C64','#6EB4DC','#005A64','#7D0041']}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Valor da compra por valor diário'},tooltip:{callbacks:{label:function(c){return c.label+': '+brl(c.raw);}}}}}});}
+  var rs={};R.forEach(function(r){var raiz=VR.digits(r.base.cnpj).slice(0,8),k2=raiz+'|'+r.valorDia;var o=rs[k2]=rs[k2]||{raiz:raiz,vd:r.valorDia,regra:r.regraValor,p:0,c:0,d:0,t:0,div:0};o.p++;if(r.total>0){o.c++;o.d+=r.dias;o.t+=r.total;}if(r.pend)o.div++;});
+  var L=Object.values(rs).sort(function(a,b){return a.raiz<b.raiz?-1:a.raiz>b.raiz?1:b.vd-a.vd;});
+  $('#tbResumo').innerHTML='<thead><tr><th>Raiz CNPJ</th><th>Regra de valor</th><th class="n">Valor/dia</th><th class="n">Pessoas</th><th class="n">Na compra</th><th class="n">Dias</th><th class="n">Valor compra</th><th class="n">Dif. com ADP</th></tr></thead><tbody>'+
+    L.map(function(o){return '<tr><td>'+esc(o.raiz.replace(/(\d{2})(\d{3})(\d{3})/,'$1.$2.$3'))+'</td><td>'+esc(o.regra)+'</td><td class="n">'+brl(o.vd)+'</td><td class="n">'+int(o.p)+'</td><td class="n">'+int(o.c)+'</td><td class="n">'+int(o.d)+'</td><td class="n">'+brl(o.t)+'</td><td class="n">'+int(o.div)+'</td></tr>';}).join('')+
+    '<tr style="font-weight:500;background:var(--th)"><td colspan="3">Total</td><td class="n">'+int(R.length)+'</td><td class="n">'+int(compra.length)+'</td><td class="n">'+int(dias)+'</td><td class="n">'+brl(tot)+'</td><td class="n">'+int(L.reduce(function(s,o){return s+o.div;},0))+'</td></tr></tbody>';
+}
+function mk(id,cfg){if(S.charts[id])S.charts[id].destroy();S.charts[id]=new Chart(document.getElementById(id),cfg);}
+function scatterData(view){
+  var R=S.res.rows,m={};
+  if(view==='ra'){R.forEach(function(r){if(r.adp==null||r.nao)return;var k=r.dias+'|'+r.adp;var o=m[k]=m[k]||{x:r.dias,y:r.adp,keys:[],nomes:[],out:r.dias!==r.adp};o.keys.push(r.key);o.nomes.push(r.base.mat+' '+r.base.nome);});return {pts:Object.values(m),xl:'Dias de compra (trabalhados)',yl:'Dias ADP (referência)',ref:'diag'};}
+  var base=R.filter(function(r){return !r.nao;}).map(function(r){return {r:r,x:r.diasOff,y:r.total};}),reg=VR.regressao(base),res=base.map(function(p){return reg?p.y-(reg.a*p.x+reg.b):0;});
+  var mu=res.reduce(function(s,v){return s+v;},0)/(res.length||1),sd=Math.sqrt(res.reduce(function(s,v){return s+(v-mu)*(v-mu);},0)/(res.length||1))||1;
+  base.forEach(function(p,i){var z=(res[i]-mu)/sd,k=p.x+'|'+p.y;var o=m[k]=m[k]||{x:p.x,y:p.y,keys:[],nomes:[],out:false,z:z};o.keys.push(p.r.key);o.nomes.push(p.r.base.mat+' '+p.r.base.nome);if(Math.abs(z)>2)o.out=true;});
+  return {pts:Object.values(m),xl:'Dias úteis afastados no mês',yl:'Crédito iFood (R$)',reg:reg,money:true};
+}
+function renderScatter(){
+  if(!window.Chart||!S.res)return;var view=$('#scView').value,d=scatterData(view),pts=d.pts,rad=function(n){return Math.min(22,4+Math.sqrt(n)*1.6);};
+  var norm=pts.filter(function(p){return !p.out;}),out=pts.filter(function(p){return p.out;}),xs=pts.map(function(p){return p.x;}),xmin=Math.min.apply(null,xs.concat([0])),xmax=Math.max.apply(null,xs.concat([1]));
+  var ds=[{type:'scatter',label:'Dentro do esperado',data:norm,backgroundColor:'rgba(0,131,202,.55)',borderColor:'#0083CA',pointRadius:norm.map(function(p){return rad(p.keys.length);})},
+    {type:'scatter',label:'Outlier',data:out,backgroundColor:'rgba(125,0,65,.75)',borderColor:'#7D0041',pointRadius:out.map(function(p){return rad(p.keys.length);})}];
+  if(d.ref==='diag'){var mx=Math.max(xmax,Math.max.apply(null,pts.map(function(p){return p.y;}).concat([1])));ds.push({type:'line',label:'ADP = compra',data:[{x:0,y:0},{x:mx,y:mx}],borderColor:'#6EB4DC',borderDash:[6,4],pointRadius:0,borderWidth:2});}
+  var all=[];pts.forEach(function(p){for(var i=0;i<p.keys.length;i++)all.push({x:p.x,y:p.y});});var reg=d.reg||VR.regressao(all);
+  if(reg)ds.push({type:'line',label:'Tendência',data:[{x:xmin,y:reg.a*xmin+reg.b},{x:xmax,y:reg.a*xmax+reg.b}],borderColor:'#003C64',pointRadius:0,borderWidth:1.5});
+  mk('chScat',{data:{datasets:ds},options:{maintainAspectRatio:false,animation:false,scales:{x:{type:'linear',title:{display:true,text:d.xl}},y:{title:{display:true,text:d.yl},ticks:{callback:function(v){return d.money?brl(v):v;}}}},
+    plugins:{tooltip:{callbacks:{label:function(c){var p=c.raw;if(!p.keys)return c.dataset.label;var l=[p.keys.length+' pessoa(s) · x='+p.x+' · y='+(d.money?brl(p.y):p.y)];p.nomes.slice(0,6).forEach(function(n){l.push(n);});if(p.nomes.length>6)l.push('… +'+(p.nomes.length-6));return l;}}}},
+    onClick:function(e,els){if(!els.length)return;var p=S.charts.chScat.data.datasets[els[0].datasetIndex].data[els[0].index];if(!p||!p.keys)return;var map={};p.keys.forEach(function(k){map[k]=1;});
+      S.pt={keys:map,label:(view==='ra'?'Compra '+p.x+' × ADP '+p.y:'Afast. '+p.x+' × '+brl(p.y))+' ('+p.keys.length+')'};S.chip='';showTab('con');renderCon();}}});
+}
+$('#scView').addEventListener('change',renderScatter);
+
+/* CONFERÊNCIA */
+var COLS=[{k:'sel',nos:1},{k:'conf',nos:1},
+  {k:'status',t:'Status',v:function(r){return r.status;}},{k:'mat',t:'Matrícula',n:1,v:function(r){return +r.base.mat;}},{k:'nome',t:'Nome',v:function(r){return r.base.nome;}},
+  {k:'crit',t:'Critério',v:function(r){return r.criterio;}},{k:'um',t:'Úteis mês',n:1,v:function(r){return r.uteisMes;}},{k:'off',t:'Úteis afast.',n:1,v:function(r){return r.diasOff;}},{k:'trab',t:'Úteis trab.',n:1,v:function(r){return r.trabalhados;}},
+  {k:'dias',t:'Compra (dias)',n:1,cls:'buy',v:function(r){return r.dias;}},{k:'vd',t:'Valor/dia',n:1,v:function(r){return r.valorDia;}},{k:'total',t:'Crédito iFood',n:1,cls:'buy',v:function(r){return r.total;}},
+  {k:'adp',t:'ADP (ref.)',n:1,cls:'ref',v:function(r){return r.adp==null?-1:r.adp;}},{k:'dif',t:'ADP − compra',n:1,cls:'ref',v:function(r){return r.dif==null?-999:r.dif;}},
+  {k:'cnpj',t:'CNPJ estab.',v:function(r){return r.base.cnpj;}},{k:'funcao',t:'Função',v:function(r){return r.base.funcao;}},{k:'chefia',t:'Gestor',v:function(r){return r.base.chefia;}},
+  {k:'obs',t:'Observação (tipo e datas)',v:function(r){return r.afTxt+' '+r.sub;}}];
+function obsText(r){return [r.sub,r.afTxt,r.ferLoc.length?'Feriado local: '+r.ferLoc.join(', '):'',r.flags.join('; ')].filter(Boolean).join(' · ');}
+function opts(sel,first,list,keep){$(sel).innerHTML='<option value="">'+first+'</option>'+list.map(function(v){var val=Array.isArray(v)?v[0]:v,lab=Array.isArray(v)?v[1]:v;return '<option value="'+esc(val)+'"'+(val===keep?' selected':'')+'>'+esc(lab)+'</option>';}).join('');}
+function renderFilters(){
+  if(!S.res)return;var u=function(fn){var m={};S.res.rows.forEach(function(r){var v=fn(r);if(v)m[v]=1;});return Object.keys(m).sort();};
+  opts('#fEmp','Todas as empresas',u(function(r){return r.base.emp;}),$('#fEmp').value);opts('#fCnpj','Todos os estabelecimentos',u(function(r){return r.base.cnpj;}),$('#fCnpj').value);
+  opts('#fChefia','Todos os gestores',u(function(r){return r.base.chefia;}),$('#fChefia').value);
+  var fl={};S.res.rows.forEach(function(r){r.flags.forEach(function(f){fl[f.replace(/\d+ dias/,'N dias')]=1;});if(r.vrDif)fl['Valor_VR base ≠ regra']=1;});opts('#fFlag','Todos os alertas',Object.keys(fl).sort(),$('#fFlag').value);
+  var tp={};S.res.rows.forEach(function(r){r.memo.forEach(function(m){tp[m.tipo]=VR.nomeTipo(m.tipo,m.desc);});});
+  opts('#fTipo','Todos os afastamentos',[['__any','Com qualquer afastamento no mês']].concat(Object.keys(tp).sort().map(function(t){return [t,t+' — '+tp[t]];})),$('#fTipo').value);
+}
+function filtered(){
+  if(!S.res)return [];var q=VR.norm($('#q').value),e=$('#fEmp').value,c=$('#fCnpj').value,h=$('#fChefia').value,f=$('#fFlag').value,tp=$('#fTipo').value,cr=$('#fCrit').value,fc=$('#fConf').value,ch=S.chip;
+  return S.res.rows.filter(function(r){
+    if(S.pt&&!S.pt.keys[r.key])return false;if(e&&r.base.emp!==e)return false;if(c&&r.base.cnpj!==c)return false;if(h&&r.base.chefia!==h)return false;
+    if(cr&&r.criterio!==cr)return false;
+    if(tp){if(tp==='__any'){if(!r.memo.length)return false;}else if(!r.memo.some(function(m){return m.tipo===tp;}))return false;}
+    if(f){if(f==='Valor_VR base ≠ regra'){if(!r.vrDif)return false;}else if(!r.flags.some(function(x){return x.replace(/\d+ dias/,'N dias')===f;}))return false;}
+    if(fc==='nao'&&isConf(r))return false;if(fc==='sim'&&!isConf(r))return false;
+    if(ch){if(ch==='DIV'){if(!/^DIV/.test(r.status))return false;}else if(ch==='PEND'){if(!r.pend)return false;}else if(ch==='PENDNC'){if(!r.pend||isConf(r))return false;}else if(ch==='OV'){if(!r.override)return false;}else if(ch==='COMPRA'){if(!(r.total>0))return false;}else if(r.status!==ch)return false;}
+    if(q){var hay=VR.norm([r.base.nome,r.base.mat,r.base.cpf,r.base.cnpj,r.base.chefia,r.base.cc,r.base.funcao,r.sub,r.afTxt,r.criterio].join(' '));if(hay.indexOf(q)<0)return false;}
+    return true;});
+}
+function sortRows(L,sort,cols){var c=cols.filter(function(x){return x.k===sort.k;})[0];if(!c||!c.v)return L;return L.slice().sort(function(a,b){var x=c.v(a),y=c.v(b);if(typeof x==='number'&&typeof y==='number')return (x-y)*sort.d;return String(x).localeCompare(String(y),'pt-BR',{numeric:true})*sort.d;});}
+function renderCon(){
+  var chips=[['','Todos'],['PENDNC','Diferenças com ADP não conferidas'],['PEND','Diferenças (todas)'],['DIV','ADP diferente da compra'],['SEM_CONC','Sem concessão — verificar'],['REGRA','Pela regra (sem concessão)'],['NAO_ELEG','Não elegíveis'],['OK','ADP igual à compra'],['COMPRA','Na compra'],['OV','Ajuste manual']];
+  $('#chips').innerHTML=chips.map(function(c){return '<button type="button" class="chip'+(S.chip===c[0]&&!S.pt?' on':'')+'" data-c="'+c[0]+'">'+c[1]+'</button>';}).join('')+(S.pt?'<button type="button" class="chip pt" data-c="__pt">Ponto do gráfico: '+esc(S.pt.label)+' ✕</button>':'');
+  $$('#chips .chip').forEach(function(b){b.addEventListener('click',function(){S.pt=null;if(b.dataset.c!=='__pt')S.chip=b.dataset.c;renderCon();});});
+  if(!S.res){$('#tbCon').innerHTML='<tbody><tr><td>Importe os arquivos e clique em Gerar conferidor.</td></tr></tbody>';$('#conLive').textContent='';$('#massInfo').textContent='';return;}
+  var L=sortRows(filtered(),S.sort,COLS);S.cur=L;var allSel=L.length&&L.every(function(r){return S.ui.sel[ck(r)];}),allConf=L.length&&L.every(isConf);
+  var head='<thead><tr>'+COLS.map(function(c){
+    if(c.k==='sel')return '<th data-k="sel" title="Selecionar todas as linhas visíveis"><input type="checkbox" id="hSel" aria-label="Selecionar filtrados" '+(allSel?'checked':'')+'> ☐</th>';
+    if(c.k==='conf')return '<th data-k="conf" title="Conferir todas as linhas visíveis"><input type="checkbox" id="hConf" aria-label="Conferir filtrados" '+(allConf?'checked':'')+'> ✔</th>';
+    return '<th class="'+(c.n?'n ':'')+(c.cls||'')+'" data-k="'+c.k+'">'+c.t+(S.sort.k===c.k?'<span class="ar">'+(S.sort.d>0?'^':'v')+'</span>':'')+'</th>';}).join('')+'</tr></thead>';
+  var body=L.map(function(r){var st=VR.STATUS[r.status],k=ck(r),sel=!!S.ui.sel[k],cf=!!S.ui.conf[k];
+    return '<tr data-key="'+esc(r.key)+'" class="'+(cf?'conf':sel?'sel':'')+'"><td><input type="checkbox" class="cs" aria-label="Selecionar" '+(sel?'checked':'')+'></td><td><input type="checkbox" class="cc" aria-label="Conferido" '+(cf?'checked':'')+'></td>'+
+      '<td><span class="pill '+st.c+'">'+esc(st.t)+'</span></td><td class="n">'+esc(r.base.mat)+'</td><td>'+esc(r.base.nome)+'</td>'+
+      '<td><span class="crit'+critCls(r.criterio)+'">'+esc(r.criterio)+'</span></td><td class="n">'+r.uteisMes+'</td><td class="n">'+r.diasOff+'</td><td class="n">'+r.trabalhados+'</td>'+
+      '<td class="n buy"><input type="number" min="0" max="31" class="dias'+(r.override?' ov':'')+'" value="'+r.dias+'" aria-label="Dias de compra" title="Calculado: '+r.sugerido+'"></td><td class="n">'+brl(r.valorDia)+'</td><td class="n buy">'+brl(r.total)+'</td>'+
+      '<td class="n ref">'+(r.adp==null?'—':r.adp)+'</td><td class="n ref">'+(r.dif==null?'—':(r.dif>0?'+':'')+r.dif)+'</td>'+
+      '<td>'+esc(r.base.cnpj)+'</td><td>'+esc(r.base.funcao)+'</td><td>'+esc(r.base.chefia)+'</td>'+
+      '<td class="wrap">'+esc(r.sub)+(r.afTxt?r.afTxt.split(' | ').map(function(a){return '<span class="af">'+esc(a)+'</span>';}).join(''):'')+(r.ferLoc.length?'<span class="af">Feriado local: '+esc(r.ferLoc.join(', '))+'</span>':'')+(r.flags.length?' '+r.flags.map(function(f){return '<span class="flag">'+esc(f)+'</span>';}).join(''):'')+'</td></tr>';}).join('');
+  $('#tbCon').innerHTML=head+'<tbody>'+(body||'<tr><td colspan="'+COLS.length+'">Nenhum registro com os filtros atuais.</td></tr>')+'</tbody>';renderConLive();
+}
+function renderConLive(){if(!S.res)return;var L=S.cur||[],t=L.reduce(function(s,r){return s+r.total;},0),d=L.reduce(function(s,r){return s+r.dias;},0),ns=Object.keys(S.ui.sel).filter(function(k){return S.ui.sel[k];}).length;
+  $('#conLive').textContent=L.length+' de '+S.res.rows.length+' pessoas · compra: '+int(d)+' dias · '+brl(t)+(ns?' · '+ns+' selecionada(s)':'');
+  var p=pendInfo(),cf=L.filter(isConf).length,pct=p.tot?Math.round(p.conf/p.tot*100):100;
+  $('#massInfo').innerHTML='Filtrados: <b>'+int(L.length)+'</b> (conferidos '+int(cf)+') · Diferenças com ADP conferidas: <b>'+int(p.conf)+' de '+int(p.tot)+'</b> ('+pct+'%)<div class="prog"><i style="width:'+pct+'%"></i></div>';}
+function findRow(key){for(var i=0;i<S.res.rows.length;i++)if(S.res.rows[i].key===key)return S.res.rows[i];return null;}
+function setConfRows(L,on){var n=0;L.forEach(function(r){var k=ck(r);if(on){if(!S.ui.conf[k]){S.ui.conf[k]=1;n++;}}else if(S.ui.conf[k]){delete S.ui.conf[k];n++;}});confChanged();return n;}
+$('#tbCon').addEventListener('click',function(e){
+  if(e.target.id==='hSel'){var on=e.target.checked;S.cur.forEach(function(r){S.ui.sel[ck(r)]=on;});renderCon();return;}
+  if(e.target.id==='hConf'){if(e.target.checked&&S.cur.length>50&&!confirm('Marcar '+S.cur.length+' linha(s) visíveis como conferidas?')){e.target.checked=false;return;}toast(setConfRows(S.cur,e.target.checked)+' linha(s) atualizadas.');return;}
+  var th=e.target.closest('th');if(th){var k=th.dataset.k;if(k==='sel'||k==='conf')return;S.sort=S.sort.k===k?{k:k,d:-S.sort.d}:{k:k,d:1};renderCon();return;}
+  var tr=e.target.closest('tr[data-key]');if(!tr)return;var kk=S.R.comp+'|'+tr.dataset.key;
+  if(e.target.classList.contains('cs')){S.ui.sel[kk]=e.target.checked;tr.className=S.ui.conf[kk]?'conf':(e.target.checked?'sel':'');renderConLive();}
+  if(e.target.classList.contains('cc')){if(e.target.checked)S.ui.conf[kk]=1;else delete S.ui.conf[kk];tr.className=e.target.checked?'conf':(S.ui.sel[kk]?'sel':'');saveUI();renderConLive();renderBadges();renderGenBox();}
+});
+$('#tbCon').addEventListener('change',function(e){if(!e.target.classList.contains('dias'))return;var tr=e.target.closest('tr[data-key]'),r=findRow(tr.dataset.key),k=S.R.comp+'|'+tr.dataset.key,v=e.target.value.trim();
+  if(v===''||+v===r.sugerido)delete S.ui.ov[k];else{var n=Math.round(+v);if(!isFinite(n)||n<0||n>31){toast('Informe dias entre 0 e 31.');e.target.value=r.dias;return;}S.ui.ov[k]=n;S.ui.conf[k]=1;}saveUI();recalc();});
+$('#tbCon').addEventListener('dblclick',function(e){if(e.target.closest('input'))return;var tr=e.target.closest('tr[data-key]');if(tr)openDetail(findRow(tr.dataset.key));});
+['#q','#fEmp','#fCnpj','#fChefia','#fFlag','#fTipo','#fCrit','#fConf'].forEach(function(s){$(s).addEventListener(s==='#q'?'input':'change',renderCon);});
+$('#btnConfFilt').addEventListener('click',function(){var L=S.cur;if(!L.length){toast('Nenhuma linha visível.');return;}if(!confirm('Marcar as '+L.length+' linha(s) filtradas como conferidas?'))return;toast('✔ '+setConfRows(L,true)+' linha(s) marcadas como conferidas.');});
+$('#btnUnconfFilt').addEventListener('click',function(){var L=S.cur;if(!L.length)return;if(!confirm('Desmarcar conferência das '+L.length+' linha(s) filtradas?'))return;toast(setConfRows(L,false)+' linha(s) desmarcadas.');});
+$('#btnSelFilt').addEventListener('click',function(){S.cur.forEach(function(r){S.ui.sel[ck(r)]=true;});renderCon();});
+$('#btnClearSel').addEventListener('click',function(){S.ui.sel={};renderCon();});
+$('#btnMarkConf').addEventListener('click',function(){var n=0;Object.keys(S.ui.sel).forEach(function(k){if(S.ui.sel[k]){if(!S.ui.conf[k])n++;S.ui.conf[k]=1;}});S.ui.sel={};confChanged();toast(n+' registro(s) marcados como conferidos.');});
+$('#btnCopySel').addEventListener('click',function(){if(!S.res)return;var L=S.res.rows.filter(function(r){return S.ui.sel[ck(r)];});if(!L.length){toast('Nenhuma linha selecionada.');return;}
+  var txt=['Matrícula\tNome\tCNPJ\tCritério\tDias úteis trabalhados\tCompra (dias)\tCrédito\tADP (ref.)\tObservação'].concat(L.map(function(r){return [r.base.mat,r.base.nome,r.base.cnpj,r.criterio,r.trabalhados,r.dias,r.total.toFixed(2).replace('.',','),r.adp==null?'':r.adp,obsText(r)].join('\t');})).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast(L.length+' linha(s) copiadas.');},function(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copiado.');}catch(x){toast('Não foi possível copiar.');}ta.remove();});});
+
+/* DETALHE */
+var curDetail=null;
+function calHtml(r){
+  var h='<div class="cal">'+['D','S','T','Q','Q','S','S'].map(function(x){return '<div class="h">'+x+'</div>';}).join('');
+  var first=VR.dow(r.dia[0].d);for(var i=0;i<first;i++)h+='<div class="d e"></div>';
+  var lab={T:'Trabalhado (conta na compra)',A:'Afastado',F:'Feriado',S:'Fim de semana'};
+  r.dia.forEach(function(x){h+='<div class="d '+x.st+'" title="'+esc(VR.br(x.d)+' — '+lab[x.st]+(x.info?' ('+x.info+')':''))+'">'+(+x.d.slice(8))+'</div>';});
+  return h+'</div><div class="leg"><span><i style="background:#2E7D32"></i>Dia útil trabalhado = compra</span><span><i style="background:#FBE3EC"></i>Afastado</span><span><i style="background:#FFF1D6"></i>Feriado</span><span><i style="background:#f1f1f1"></i>Fim de semana</span></div>';
+}
+function memoriaTxt(r){
+  var R=S.R,mes=S.R.comp.slice(5)+'/'+S.R.comp.slice(0,4);
+  if(r.nao&&R.respeitarNaoElegiveis)return 'Consta nos Não elegíveis ('+esc(r.nao.motivo)+') → 0';
+  if(r.criterio==='Sem dia útil trabalhado')return 'Afastado em todos os dias úteis de '+mes+' → 0';
+  if(r.criterio==='Mês cheio')return 'O afastamento não ocupa nenhum dia útil de '+mes+' → mês cheio: '+R.diasFixos+' dias fixos';
+  if(r.criterio==='Proporcional')return 'Dias úteis trabalhados em '+mes+': <b>'+r.trabList.join(', ')+'</b> = '+r.trabalhados+' dia(s)'+(r.trabalhados>R.diasFixos?' (limitado a '+R.diasFixos+')':'');
+  if(r.criterio==='Fixo − afastamento')return R.diasFixos+' dias fixos − '+r.diasOff+' de afastamento';
+  return 'Nenhum afastamento na competência → '+R.diasFixos+' dias fixos';
+}
+function openDetail(r){
+  if(!r)return;curDetail=r;var b=r.base,c=r.conc,n=r.nao,st=VR.STATUS[r.status];
+  $('#mTitle').textContent=b.nome+' — matrícula '+b.mat;$('#mConf').textContent=isConf(r)?'Desmarcar conferido':'✔ Marcar como conferido';
+  var kv=function(a){return '<div class="kv">'+a.map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1]==null||x[1]===''?'—':x[1])+'</div>';}).join('')+'</div>';};
+  var h='<div class="buybox"><div class="main"><div class="lb">Compra iFood</div><div class="big">'+r.dias+' dias × '+brl(r.valorDia)+' = '+brl(r.total)+'</div><div style="font-size:12.5px;margin-top:4px">'+memoriaTxt(r)+(r.override?' · <b>ajuste manual</b> (calculado '+r.sugerido+')':'')+'</div></div>'+
+    '<div class="refx"><div>Concessão ADP — <b>só referência, não entra na compra</b></div><div class="big">'+(r.adp==null?'sem concessão':r.adp+' vales')+'</div><div>'+esc(r.sub)+'</div></div></div>';
+  h+='<p><span class="pill '+st.c+'">'+esc(st.t)+'</span> <span class="crit'+critCls(r.criterio)+'">'+esc(r.criterio)+'</span> '+r.flags.map(function(f){return '<span class="flag">'+esc(f)+'</span>';}).join('')+'</p>';
+  h+='<h3 style="font-size:15px;color:var(--esc);margin:10px 0 4px">Calendário de '+S.R.comp.slice(5)+'/'+S.R.comp.slice(0,4)+' — '+r.trabalhados+' dia(s) útil(eis) trabalhado(s)</h3>'+calHtml(r);
+  if(r.afTxt)h+='<p class="mini" style="font-size:12px"><b>Afastamentos:</b> '+esc(r.afTxt.split(' | ').join(' · '))+(r.ferLoc.length?' · <b>Feriado local:</b> '+esc(r.ferLoc.join(', ')):'')+'</p>';
+  h+='<h3 style="font-size:15px;color:var(--esc);margin:10px 0 4px">Base iFood ADP</h3>'+kv([['CNPJ',b.cnpj],['CPF',b.cpf],['Empresa',b.emp],['Estabelecimento',b.estab],['ID Sonova',b.id],['Admissão',VR.br(b.adm)],['Situação',b.sit],['Função',b.funcao],['Gestor',b.chefia],['Centro de resultado',b.cc],['Valor_VR na base',brl(b.vrBase)]]);
+  if(c)h+='<h3 style="font-size:15px;color:var(--esc);margin:10px 0 4px">Concessão ADP</h3>'+kv([['Estabelecimento',c.estabNome+' ('+c.uf+')'],['Município',c.mun],['Número de vales',c.vales],['Vales extras',c.extras],['Vales abatidos',c.abat],['Situação',c.sit],['Afastamento',VR.br(c.af)],['Retorno',VR.br(c.ret)],['Férias',c.fer]]);
+  if(n)h+='<h3 style="font-size:15px;color:var(--esc);margin:10px 0 4px">Não elegíveis</h3>'+kv([['Motivo',n.motivo],['Situação',n.sit],['Afastamento',VR.br(n.af)],['Retorno',VR.br(n.ret)]]);
+  if(r.sra)h+='<h3 style="font-size:15px;color:var(--esc);margin:10px 0 4px">Base SRA</h3>'+kv([['Situação',r.sra.sit],['Desligamento',VR.br(r.sra.desl)]]);
+  if(r.memo.length)h+='<h3 style="font-size:15px;color:var(--esc);margin:10px 0 4px">Períodos de afastamento lidos</h3><div class="tw" style="max-height:none"><table><thead><tr><th>Fonte</th><th>Tipo</th><th>Início</th><th>Último dia afastado</th><th>Retorno</th><th class="n">Úteis no mês</th><th>Desconta?</th></tr></thead><tbody>'+
+    r.memo.map(function(m){return '<tr><td>'+esc(m.fonte)+'</td><td>'+esc(m.tipo+' '+VR.nomeTipo(m.tipo,m.desc))+'</td><td>'+esc(VR.br(m.ini))+'</td><td>'+esc(VR.br(m.ultimo))+'</td><td>'+esc(m.ret?VR.br(m.ret):'em aberto')+'</td><td class="n">'+m.uteis+(m.sobreposto?' (mesmo período)':'')+'</td><td>'+(m.conta?'Sim':'Não (Regras)')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  $('#mBody').innerHTML=h;$('#modal').classList.add('on');$('#mClose').focus();
+}
+$('#mConf').addEventListener('click',function(){if(!curDetail)return;setConfRows([curDetail],!isConf(curDetail));$('#modal').classList.remove('on');});
+$('#mClose').addEventListener('click',function(){$('#modal').classList.remove('on');});
+$('#modal').addEventListener('click',function(e){if(e.target.id==='modal')$('#modal').classList.remove('on');});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('#modal').classList.remove('on');});
+
+/* AGRUPAMENTOS */
+var GCOLS=[{k:'g',t:'Grupo',v:function(o){return o.g;}},{k:'p',t:'Pessoas',n:1,v:function(o){return o.p;}},{k:'c',t:'Na compra',n:1,v:function(o){return o.c;}},{k:'d',t:'Dias',n:1,v:function(o){return o.d;}},{k:'total',t:'Valor compra',n:1,v:function(o){return o.t;}},{k:'ok',t:'ADP = compra',n:1,v:function(o){return o.ok;}},{k:'div',t:'ADP ≠ compra',n:1,v:function(o){return o.div;}},{k:'sc',t:'Sem concessão',n:1,v:function(o){return o.sc;}},{k:'ne',t:'Não eleg.',n:1,v:function(o){return o.ne;}},{k:'pc',t:'Não conferidas',n:1,v:function(o){return o.pc;}}];
+function groups(){if(!S.res)return [];var by=$('#gBy').value,m={};
+  S.res.rows.forEach(function(r){var g=by==='estab'?r.base.cnpj:by==='chefia'?(r.base.chefia||'(sem gestor)'):(r.base.cc||'(sem centro)');var o=m[g]=m[g]||{g:g,p:0,c:0,d:0,t:0,ok:0,div:0,sc:0,ne:0,pc:0};o.p++;if(r.total>0){o.c++;o.d+=r.dias;o.t+=r.total;}
+    if(r.status==='OK')o.ok++;else if(/^DIV/.test(r.status))o.div++;else if(r.status==='SEM_CONC')o.sc++;else if(r.status==='NAO_ELEG')o.ne++;if(r.pend&&!isConf(r))o.pc++;});
+  return sortRows(Object.values(m),S.gsort,GCOLS);}
+function renderGrp(){if(!S.res){$('#tbGrp').innerHTML='<tbody><tr><td>Gere o conferidor.</td></tr></tbody>';return;}var L=groups();
+  $('#tbGrp').innerHTML='<thead><tr>'+GCOLS.map(function(c){return '<th class="'+(c.n?'n':'')+'" data-k="'+c.k+'">'+c.t+(S.gsort.k===c.k?'<span class="ar">'+(S.gsort.d>0?'^':'v')+'</span>':'')+'</th>';}).join('')+'</tr></thead><tbody>'+
+    L.map(function(o){return '<tr data-g="'+esc(o.g)+'"><td>'+esc(o.g)+'</td><td class="n">'+o.p+'</td><td class="n">'+o.c+'</td><td class="n">'+int(o.d)+'</td><td class="n">'+brl(o.t)+'</td><td class="n">'+o.ok+'</td><td class="n">'+o.div+'</td><td class="n">'+o.sc+'</td><td class="n">'+o.ne+'</td><td class="n" style="'+(o.pc?'color:var(--vin);font-weight:500':'')+'">'+o.pc+'</td></tr>';}).join('')+'</tbody>';}
+$('#gBy').addEventListener('change',function(){S.gsort={k:'total',d:-1};renderGrp();});
+$('#tbGrp').addEventListener('click',function(e){var th=e.target.closest('th');if(!th)return;var k=th.dataset.k;S.gsort=S.gsort.k===k?{k:k,d:-S.gsort.d}:{k:k,d:1};renderGrp();});
+$('#tbGrp').addEventListener('dblclick',function(e){var tr=e.target.closest('tr[data-g]');if(!tr)return;var by=$('#gBy').value,g=tr.dataset.g;$('#fCnpj').value='';$('#fChefia').value='';$('#q').value='';S.chip='';S.pt=null;
+  if(by==='estab')$('#fCnpj').value=g;else if(by==='chefia')$('#fChefia').value=g;else $('#q').value=g;showTab('con');renderCon();});
+
+/* IFOOD */
+function renderIfdBox(){var st=$('#ifdSt');if(!S.res){$('#ifdBox').className='genbox wait';st.innerHTML='Gere o conferidor para liberar o layout iFood.';$('#btnGoPend').style.display='none';return;}
+  var p=pendInfo();if(p.falta){$('#ifdBox').className='genbox pend';st.innerHTML='⚠ <b>'+p.falta+'</b> diferença(s) com ADP não conferida(s) de '+p.tot+'. A compra já usa os dias trabalhados; conferir serve para validar os casos.'+(S.R.bloquearPend?' Exportação <b>bloqueada</b> até conferir todas.':'');$('#btnGoPend').style.display='';}
+  else{$('#ifdBox').className='genbox';st.innerHTML='✔ Todas as '+p.tot+' diferenças conferidas — '+int(S.gen.compra)+' pessoas · <b>'+brl(S.gen.total)+'</b>.';$('#btnGoPend').style.display='none';}}
+$('#btnGoPend').addEventListener('click',function(){S.chip='PENDNC';S.pt=null;$('#fConf').value='';showTab('con');renderCon();});
+function renderIfood(){if(!S.res){$('#tbIfd').innerHTML='<tbody><tr><td>Gere o conferidor.</td></tr></tbody>';$('#ifdLive').textContent='';return;}
+  var L=VR.ifoodRows(S.res.rows,S.R),ci={L:11,M:12,N:13,O:14,P:15}[S.R.colunaCredito||'P'];$('#ifdLive').textContent=L.length+' linha(s) · '+brl(L.reduce(function(s,l){return s+(+l[ci]||0);},0));
+  $('#tbIfd').innerHTML='<thead><tr>'+VR.IFOOD_HEAD.map(function(h,i){return '<th class="'+(i>=7?'n':'')+'">'+esc(h.split('\n')[0])+'</th>';}).join('')+'</tr></thead><tbody>'+L.map(function(l){return '<tr>'+l.map(function(v,i){return '<td class="'+(i>=7?'n':'')+'">'+(i===ci&&v!==''?brl(v):esc(v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody>';}
+function stamp(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');}
+function needX(){if(!window.XLSX){toast('Biblioteca Excel não carregou (verifique a internet). Use o CSV.');return false;}return true;}
+function needGen(){if(!S.res){toast('Clique em Gerar conferidor primeiro.');showTab('imp');return false;}if(S.stale&&!confirm('Houve alterações depois da última geração. Exportar a versão gerada em '+hhmm(S.gen.ts)+'?'))return false;return true;}
+function pendGate(){var p=pendInfo();if(!p.falta)return true;if(S.R.bloquearPend){toast(p.falta+' diferença(s) não conferidas.');S.chip='PENDNC';showTab('con');renderCon();return false;}return confirm(p.falta+' diferença(s) com ADP não conferidas. Exportar assim mesmo?');}
+function ifoodWB(L){var ws=XLSX.utils.aoa_to_sheet([VR.IFOOD_HEAD].concat(L));ws['!cols']=[20,40,14,14,36,14,32,12,12,10,14,12,12,12,12,16].map(function(w){return {wch:w};});
+  for(var r=1;r<=L.length;r++){var a2=XLSX.utils.encode_cell({r:r,c:2});if(ws[a2]){ws[a2].t='s';ws[a2].v=String(ws[a2].v);ws[a2].z='@';}}
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Planilha Modelo');return wb;}
+function compTag(){return S.R.comp.slice(5)+S.R.comp.slice(0,4);}
+function expIfood(split){if(!needGen()||!needX())return;if(S.res.missing.length&&!confirm('Faltam arquivos obrigatórios. Exportar assim mesmo?'))return;if(!pendGate())return;
+  if(!split){XLSX.writeFile(ifoodWB(VR.ifoodRows(S.res.rows,S.R)),'Compra_iFood_VR_'+compTag()+'_'+stamp()+'.xlsx');toast('Layout iFood exportado.');return;}
+  var rz={};S.res.rows.forEach(function(r){rz[VR.digits(r.base.cnpj).slice(0,8)]=1;});Object.keys(rz).forEach(function(z,i){var L=VR.ifoodRows(S.res.rows,S.R,z);if(L.length)setTimeout(function(){XLSX.writeFile(ifoodWB(L),'Compra_iFood_VR_'+compTag()+'_raiz'+z+'_'+stamp()+'.xlsx');},i*400);});toast('Gerando um arquivo por raiz de CNPJ…');}
+$('#btnIfoodAll').addEventListener('click',function(){expIfood(false);});$('#btnIfoodSplit').addEventListener('click',function(){expIfood(true);});$('#btnIfoodTop').addEventListener('click',function(){showTab('ifd');expIfood(false);});
+$('#btnIfoodCsv').addEventListener('click',function(){if(!needGen()||!pendGate())return;var L=VR.ifoodRows(S.res.rows,S.R);
+  var csv=[VR.IFOOD_HEAD.map(function(h){return h.replace(/\n/g,' ');})].concat(L).map(function(l){return l.map(function(v){v=typeof v==='number'?String(v).replace('.',','):String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(';');}).join('\r\n');
+  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'Compra_iFood_VR_'+compTag()+'_'+stamp()+'.csv');});
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function styledSheet(aoa,widths){var ws=XLSX.utils.aoa_to_sheet(aoa);var rg=XLSX.utils.decode_range(ws['!ref']);for(var r=rg.s.r;r<=rg.e.r;r++)for(var c=rg.s.c;c<=rg.e.c;c++){var a=XLSX.utils.encode_cell({r:r,c:c});if(!ws[a])ws[a]={t:'s',v:''};ws[a].s={font:{name:'Calibri Light',sz:8,bold:r===0}};}
+  ws['!autofilter']={ref:ws['!ref']};if(widths)ws['!cols']=widths.map(function(w){return {wch:w};});return ws;}
+$('#btnExpConf').addEventListener('click',function(){if(!needGen()||!needX())return;
+  var head=['Status','Detalhe','Afastamentos no mês (tipo e datas)','Feriados locais','Alertas','Empresa','CNPJ estab.','Matrícula','ID Sonova','CPF','Nome','Função','Gestor','Centro de resultado','Admissão','Critério','Dias úteis no mês','Dias úteis afastado','Dias úteis trabalhados','Dias trabalhados (lista)','Compra (dias)','Ajuste manual','Valor/dia','Regra de valor','Crédito iFood','ADP (ref.)','ADP − compra','Valor_VR base','Motivo não elegível','Conferido'];
+  var rows=sortRows(filtered(),S.sort,COLS).map(function(r){return [VR.STATUS[r.status].t,r.sub,r.afTxt,r.ferLoc.join(', '),r.flags.join('; '),r.base.emp,r.base.cnpj,+r.base.mat,r.base.id,VR.cpfExport(r.base.cpf,S.R),r.base.nome,r.base.funcao,r.base.chefia,r.base.cc,VR.br(r.base.adm),r.criterio,r.uteisMes,r.diasOff,r.trabalhados,r.trabList.join(', '),r.dias,r.override?'Sim':'',r.valorDia,r.regraValor,r.total,r.adp==null?'':r.adp,r.dif==null?'':r.dif,r.base.vrBase,r.nao?r.nao.motivo:'',isConf(r)?'Sim':''];});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,styledSheet([head].concat(rows),[22,34,60,30,30,6,18,9,10,13,32,26,28,26,10,16,8,8,8,40,8,7,8,18,10,8,8,8,40,8]),'Conferência');
+  var mem=[['Matrícula','Nome','Fonte','Tipo','Descrição','Início','Último dia afastado','Retorno','Corridos no mês','Úteis no mês','Desconta']];
+  S.res.rows.forEach(function(r){r.memo.forEach(function(m){mem.push([+r.base.mat,r.base.nome,m.fonte,m.tipo,VR.nomeTipo(m.tipo,m.desc),VR.br(m.ini),VR.br(m.ultimo),m.ret?VR.br(m.ret):'em aberto',m.corridos,m.uteis,m.conta?'Sim':'Não']);});});
+  XLSX.utils.book_append_sheet(wb,styledSheet(mem,[9,32,12,6,30,10,10,10,8,8,8]),'Memória afastamentos');
+  XLSX.utils.book_append_sheet(wb,styledSheet([['Origem','Empresa','Matrícula','Nome','CPF','Situação','Informação','Requer verificação']].concat(S.res.fora.map(function(f){return [f.origem,f.emp,+f.mat,f.nome,VR.cpfExport(f.cpf,S.R),f.sit,f.info,f.critico?'Sim':'Não'];})),[12,6,9,32,13,18,50,10]),'Fora da base');
+  XLSX.utils.book_append_sheet(wb,styledSheet(rulesAoa(),[40,70]),'Regras aplicadas');
+  XLSX.writeFile(wb,'Conferencia_VR_'+compTag()+'_'+stamp()+'.xlsx');toast('Conferência exportada.');});
+$('#btnExpGrp').addEventListener('click',function(){if(!needGen()||!needX())return;var L=groups(),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,styledSheet([GCOLS.map(function(c){return c.t;})].concat(L.map(function(o){return [o.g,o.p,o.c,o.d,o.t,o.ok,o.div,o.sc,o.ne,o.pc];})),[40,8,8,8,12,8,8,10,8,10]),'Agrupamento');XLSX.writeFile(wb,'VR_agrupamento_'+$('#gBy').value+'_'+compTag()+'.xlsx');});
+function rulesAoa(){var R=S.R,p=pendInfo();return [['Regra','Valor'],['Gerado em',S.gen&&S.gen.ts?hhmm(S.gen.ts):''],['Diferenças com ADP conferidas',p.conf+' de '+p.tot],['Competência',R.comp],['Dias fixos (sem afastamento)',R.diasFixos],['Regra de dias',VR.MODOS[R.modoDias]],['Compra',"Dias úteis trabalhados; ADP só referência"],['Dias úteis no mês (nacional)',S.res?S.res.uteisMes:''],['Dia do retorno conta como afastado',R.retornoConta?'Sim':'Não'],['Feriados nacionais',(R.feriados||[]).map(VR.br).join(', ')],['Feriados locais',String(R.feriadosLocais||'').replace(/\n/g,' ; ')],['Zerar não elegíveis',R.respeitarNaoElegiveis?'Sim':'Não'],['Empresas sem concessão ADP',R.empresasSemConcessao.join(', ')]]
+  .concat(R.valores.map(function(v){return ['Valor diário '+v.cnpj+' ('+v.desc+')',v.valor];})).concat([['Valor diário demais',R.valorDemais],['Afastamentos que descontam',R.tiposDesconto.join(', ')],['Coluna do crédito iFood',R.colunaCredito],['CPF na exportação',R.cpfFormato==='mascara'?'Com máscara':'Somente números']]);}
+function renderFora(){if(!S.res){$('#tbFora').innerHTML='<tbody><tr><td>Gere o conferidor.</td></tr></tbody>';return;}var L=S.res.fora.slice().sort(function(a,b){return (b.critico-a.critico)||a.nome.localeCompare(b.nome);});
+  $('#tbFora').innerHTML='<thead><tr><th>Verificar</th><th>Origem</th><th>Empresa</th><th class="n">Matrícula</th><th>Nome</th><th>CPF</th><th>Situação</th><th>Informação</th></tr></thead><tbody>'+(L.map(function(f){return '<tr><td>'+(f.critico?'<span class="pill ver">Sim</span>':'<span class="pill ne">Informativo</span>')+'</td><td>'+esc(f.origem)+'</td><td>'+esc(f.emp)+'</td><td class="n">'+esc(f.mat)+'</td><td>'+esc(f.nome)+'</td><td>'+esc(f.cpf)+'</td><td>'+esc(f.sit)+'</td><td class="wrap">'+esc(f.info)+'</td></tr>';}).join('')||'<tr><td colspan="8">Nenhum registro.</td></tr>')+'</tbody>';}
+
+/* REGRAS */
+function fillRules(){var R=S.R;$('#rComp').value=R.comp;$('#rDias').value=R.diasFixos;$('#rModo').value=R.modoDias;$('#rNao').checked=R.respeitarNaoElegiveis;$('#rAdm').checked=R.proporcionalAdmissao;$('#rDes').checked=R.usarDesligamentoSRA;
+  $('#rBase').value=R.baseDias;$('#rSab').checked=!!R.sabadoUtil;$('#rRet').checked=!!R.retornoConta;$('#rFer').value=(R.feriados||[]).map(VR.br).join(', ');$('#rFerLoc').value=R.feriadosLocais||'';$('#rSemConc').value=R.empresasSemConcessao.join(', ');
+  $('#rDemais').value=R.valorDemais;$('#rDescDemais').value=R.descDemais;$('#rNovos').checked=R.descontaTiposNovos;$('#rCol').value=R.colunaCredito;$('#rZero').checked=R.exportarZerados;$('#rCpf').value=R.cpfFormato||'numeros';$('#rBloq').checked=!!R.bloquearPend;
+  renderValTable();var tipos={};Object.keys(VR.TIPOS_AFAST).forEach(function(t){if(t!=='ADM'&&t!=='DES')tipos[t]=VR.TIPOS_AFAST[t];});(S.D.afast||[]).forEach(function(a){if(a.tipo&&!tipos[a.tipo])tipos[a.tipo]=a.tipoDesc;});
+  $('#rTipos').innerHTML=Object.keys(tipos).map(function(t){return '<label class="chk"><input type="checkbox" data-tipo="'+esc(t)+'" '+(R.tiposDesconto.indexOf(t)>=0?'checked':'')+'> '+esc(t)+' — '+esc(tipos[t])+'</label>';}).join('');}
+function renderValTable(){$('#tbVal').innerHTML='<thead><tr><th>CNPJ</th><th class="n">Valor/dia</th><th>Descrição</th><th></th></tr></thead><tbody>'+S.R.valores.map(function(v,i){return '<tr><td><input type="text" data-v="cnpj" data-i="'+i+'" value="'+esc(v.cnpj)+'" style="width:150px" aria-label="CNPJ"></td><td class="n"><input type="number" step="0.01" min="0" data-v="valor" data-i="'+i+'" value="'+v.valor+'" style="width:80px" aria-label="Valor"></td><td><input type="text" data-v="desc" data-i="'+i+'" value="'+esc(v.desc)+'" style="width:170px" aria-label="Descrição"></td><td><button class="btn r" type="button" data-del="'+i+'">Excluir</button></td></tr>';}).join('')+'</tbody>';}
+$('#tbVal').addEventListener('input',function(e){var i=e.target.dataset.i,k=e.target.dataset.v;if(i==null)return;S.R.valores[i][k]=k==='valor'?Math.max(0,+e.target.value||0):e.target.value;});
+$('#tbVal').addEventListener('click',function(e){var d=e.target.dataset.del;if(d==null)return;S.R.valores.splice(+d,1);renderValTable();});
+$('#btnAddVal').addEventListener('click',function(){S.R.valores.push({cnpj:'',valor:S.R.valorDemais,desc:''});renderValTable();});
+$('#btnSaveRules').addEventListener('click',function(){var R=S.R,dias=Math.round(+$('#rDias').value);if(!isFinite(dias)||dias<0||dias>31){$('#regLive').textContent='Dias fixos deve estar entre 0 e 31.';return;}
+  if(!/^\d{4}-\d{2}$/.test($('#rComp').value)){$('#regLive').textContent='Informe a competência.';return;}
+  if(R.valores.some(function(v){return VR.digits(v.cnpj).length!==14;})){$('#regLive').textContent='Há CNPJ inválido (precisa de 14 dígitos).';return;}
+  var ferTok=$('#rFer').value.split(/[\s,;]+/).filter(Boolean),ferBad=ferTok.filter(function(t){return !VR.toISO(t);});if(ferBad.length){$('#regLive').textContent='Feriado nacional inválido: '+ferBad.slice(0,3).join(', ');return;}
+  var loc=VR.parseLocais($('#rFerLoc').value);if(loc.erros.length){$('#regLive').textContent='Feriado local inválido ('+loc.erros[0]+'). Formato: dd/mm | chave | descrição';return;}
+  R.comp=$('#rComp').value;R.diasFixos=dias;R.modoDias=$('#rModo').value;R.respeitarNaoElegiveis=$('#rNao').checked;R.proporcionalAdmissao=$('#rAdm').checked;R.usarDesligamentoSRA=$('#rDes').checked;
+  R.baseDias=$('#rBase').value;R.sabadoUtil=$('#rSab').checked;R.retornoConta=$('#rRet').checked;R.feriados=ferTok.map(VR.toISO).filter(function(v,i,a){return a.indexOf(v)===i;}).sort();R.feriadosLocais=$('#rFerLoc').value.trim();
+  R.empresasSemConcessao=$('#rSemConc').value.split(/[,;\s]+/).filter(Boolean).map(VR.empKey);R.valorDemais=Math.max(0,+$('#rDemais').value||0);R.descDemais=$('#rDescDemais').value;
+  R.descontaTiposNovos=$('#rNovos').checked;R.colunaCredito=$('#rCol').value;R.exportarZerados=$('#rZero').checked;R.cpfFormato=$('#rCpf').value;R.bloquearPend=$('#rBloq').checked;
+  R.valores.forEach(function(v){v.cnpj=VR.fmtCNPJ(v.cnpj);});R.tiposDesconto=$$('#rTipos [data-tipo]').filter(function(i){return i.checked;}).map(function(i){return i.dataset.tipo;});
+  saveRules();recalc();fillRules();renderGenBox();$('#regLive').textContent=S.gen?'Regras salvas e conferidor recalculado.':'Regras salvas. Clique em Gerar conferidor.';toast('Regras salvas.');});
+$('#btnDefRules').addEventListener('click',function(){if(!confirm('Restaurar as regras padrão?'))return;var comp=S.R.comp;S.R=VR.defaultRules();S.R.comp=comp;saveRules();fillRules();recalc();});
+$('#btnExpRules').addEventListener('click',function(){download(new Blob([JSON.stringify(S.R,null,2)],{type:'application/json'}),'regras_conferidor_VR.json');});
+$('#btnImpRules').addEventListener('click',function(){$('#fRules').click();});
+$('#fRules').addEventListener('change',function(){var f=this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var r=JSON.parse(fr.result);if(!r.versao||!Array.isArray(r.valores))throw 0;S.R=VR.migrateRules(r);saveRules();fillRules();recalc();toast('Regras importadas.');}catch(e){toast('Arquivo de regras inválido.');}};fr.readAsText(f);this.value='';});
+
+function renderPremissas(){var R=S.R;
+  $('#preBody').innerHTML='<h3 style="color:var(--esc)">Como a compra é calculada</h3><ol style="line-height:1.7">'+
+  '<li><b>Nenhum afastamento</b> na competência → <b>'+R.diasFixos+'</b> dias fixos.</li>'+
+  '<li><b>Afastamento que não ocupa nenhum dia útil</b> da competência (ex.: férias 28/12 a 01/01, retorno 02/01) → mês cheio, <b>'+R.diasFixos+'</b>.</li>'+
+  '<li><b>Afastamento que ocupa dia útil</b> → compra = <b>quantidade de dias úteis em que a pessoa efetivamente trabalha</b> no mês (máximo '+R.diasFixos+'). O calendário verde no detalhe da pessoa mostra exatamente quais dias foram contados.</li>'+
+  '<li>Nenhum dia útil trabalhado → 0.</li>'+
+  '<li>A <b>Concessão ADP é só referência</b>. O ADP calcula '+R.diasFixos+' − dias corridos de afastamento, por isso diverge quando o afastamento pega fim de semana ou feriado.</li></ol>'+
+  '<h3 style="color:var(--esc)">Casos validados — janeiro/2027 (arquivos reais)</h3><ul style="line-height:1.7">'+
+  '<li>30 Ana Paula Soares (Matriz SP), férias a partir de 18/01 → trabalha 04–08 e 11–15 → <b>10</b> (ADP 8 = 22 − 14 corridos).</li>'+
+  '<li>11744 Beatriz (Matriz SP), férias até 11/01 → trabalha 12–15, 18–22, 26–29 (25/01 feriado SP) → <b>13</b> (ADP 11).</li>'+
+  '<li>947 Daniele (loja BH), férias 11/01–15/01 → trabalha 04–08, 18–22, 25–29 → <b>15</b> (ADP 17 = 22 − 5).</li>'+
+  '<li>179 Igor (Matriz SP), férias até 23/01 → trabalha 26–29 → <b>4</b>. 1210 Ana Paula Vinci, férias até 01/01 → <b>22</b>.</li></ul>'+
+  '<h3 style="color:var(--esc)">Calendário</h3><ul style="line-height:1.7">'+
+  '<li>Dias úteis: segunda a sexta'+(R.sabadoUtil?' e sábado':'')+', sem feriados nacionais e sem os feriados locais cadastrados para o estabelecimento.</li>'+
+  '<li>Período afastado: do início até a véspera do retorno (no ADP o retorno é o 1º dia trabalhado).</li>'+
+  '<li>Feriados municipais de outras cidades só entram se forem cadastrados em Regras.</li></ul>';}
+
+function showTab(t){$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});$$('.tab').forEach(function(s){s.classList.toggle('on',s.id==='t-'+t);});if(t==='reg')fillRules();if(t==='ifd')renderIfdBox();}
+$$('#tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.t);});});
+$('#btnImportTop').addEventListener('click',function(){showTab('imp');$('#fMulti').click();});
+$('#btnMulti').addEventListener('click',function(){$('#fMulti').click();});
+$('#fMulti').addEventListener('change',function(){if(this.files.length)readFiles(Array.prototype.slice.call(this.files),null);this.value='';});
+$('#btnReset').addEventListener('click',function(){if(!confirm('Remover todos os arquivos importados?'))return;S.D={base:null,conc:null,nao:null,afast:null,sra:null};S.files={};S.res=null;S.gen=null;S.stale=false;try{localStorage.removeItem(LS_DATA);}catch(e){}renderSlots();renderAll();renderGenBox();});
+$('#btnResetAll').addEventListener('click',function(){if(!confirm('RESETAR TUDO?\n\nApaga arquivos importados, conferidos, ajustes manuais e volta as regras ao padrão (22 dias; R$ 40,00 Matriz e AB; R$ 38,00 demais; feriados padrão).\n\nNão pode ser desfeito. Se quiser guardar as regras, use antes "Exportar regras (JSON)".'))return;
+  try{localStorage.removeItem(LS_DATA);localStorage.removeItem(LS_UI);localStorage.removeItem(LS_RULES);}catch(e){}
+  S.D={base:null,conc:null,nao:null,afast:null,sra:null};S.files={};S.res=null;S.gen=null;S.stale=false;S.ui={ov:{},conf:{},sel:{}};S.R=VR.defaultRules();S.chip='';S.pt=null;S.cur=[];
+  ['#q','#fEmp','#fCnpj','#fChefia','#fFlag','#fTipo','#fCrit','#fConf'].forEach(function(x){$(x).value='';});
+  $('#impLive').textContent='Tudo foi resetado. Importe os arquivos para começar.';renderSlots();fillRules();renderAll();renderGenBox();showTab('imp');toast('Conferidor resetado.');});
+if(restoreData())$('#impLive').textContent='Arquivos restaurados da última sessão — clique em Gerar conferidor.';
+renderSlots();fillRules();renderAll();renderGenBox();renderPremissas();
+})();
+</script>
+</body>
+</html>
