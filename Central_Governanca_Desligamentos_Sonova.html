@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Central de Governança de Desligamentos | Sonova Brasil</title>
+  <style>
+:root {
+  --sonova-blue: #0083ca;
+  --sonova-blue-dark: #00679f;
+  --sonova-blue-soft: #eaf5fb;
+  --sonova-sky: #6eb4dc;
+  --ink: #1d2b36;
+  --muted: #667783;
+  --line: #d4dee5;
+  --page: #f3f6f8;
+  --white: #ffffff;
+  --success: #24864f;
+  --success-soft: #eaf7ef;
+  --warning: #a46c00;
+  --warning-soft: #fff6df;
+  --danger: #b8372b;
+  --danger-soft: #fff0ee;
+  --purple: #6e4b98;
+  --purple-soft: #f3edf9;
+  --shadow: 0 8px 24px rgba(28, 55, 74, .08);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .52; }
+.hidden { display: none !important; }
+
+.topbar {
+  min-height: 132px;
+  padding: 25px clamp(20px, 4vw, 58px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--white);
+  background: linear-gradient(115deg, #005f93, var(--sonova-blue));
+  border-bottom: 5px solid var(--sonova-sky);
+}
+.topbar h1 {
+  margin: 2px 0 5px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(26px, 3vw, 39px);
+}
+.subtitle { margin: 0; color: #e6f5fd; }
+.eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.page { width: min(1320px, calc(100% - 32px)); margin: 24px auto 56px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.metric-card {
+  min-height: 118px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--sonova-blue);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.metric-card:nth-child(2) { border-top-color: var(--danger); }
+.metric-card:nth-child(3) { border-top-color: var(--warning); }
+.metric-card:nth-child(4) { border-top-color: var(--success); }
+.metric-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.metric-card strong { display: block; color: #063e62; font-size: 28px; line-height: 1.05; }
+.metric-card small { display: block; margin-top: 9px; color: var(--muted); }
+
+.case-banner {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid #afd5e8;
+  border-left: 6px solid var(--sonova-blue);
+  border-radius: 8px;
+  background: #f7fcff;
+  box-shadow: var(--shadow);
+}
+.case-banner strong { display: block; color: #064468; font-size: 18px; }
+.case-banner small { display: block; color: var(--muted); }
+.case-banner-metrics { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.kicker { color: var(--sonova-blue); font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+
+.card {
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.card-heading {
+  min-height: 78px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--white);
+  background: var(--sonova-blue);
+}
+.card-heading h2 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; }
+.card-heading p { margin: 3px 0 0; color: #e3f3fb; font-size: 12.5px; }
+.heading-group { display: flex; align-items: center; gap: 14px; }
+.flow-heading, .log-heading { justify-content: space-between; }
+.step-badge { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--sonova-blue); background: var(--white); font-weight: 700; }
+.card-body { padding: 20px; }
+.disabled-section { filter: grayscale(.18); }
+.disabled-section .card-body { opacity: .60; pointer-events: none; }
+.enabled-section { filter: none; }
+.enabled-section .card-body { opacity: 1; pointer-events: auto; }
+
+.dropzone {
+  min-height: 170px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--sonova-sky);
+  border-radius: 8px;
+  color: var(--muted);
+  background: #f8fcfe;
+  text-align: center;
+  outline: none;
+  transition: .15s ease;
+}
+.dropzone:hover, .dropzone.dragging, .dropzone:focus { border-color: var(--sonova-blue); background: var(--sonova-blue-soft); }
+.dropzone strong { margin-bottom: 4px; color: #064569; font-size: 17px; }
+.dropzone small { margin-top: 8px; }
+.drop-icon { width: 42px; height: 42px; margin-bottom: 10px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: var(--sonova-blue); font-size: 24px; }
+.import-controls { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; background: #f8fafb; }
+.mapping-box { margin-top: 12px; color: var(--muted); font-size: 12px; }
+.mapping-box strong { color: var(--ink); }
+
+.quality-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.quality-grid article { min-height: 86px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #f8fbfd; }
+.quality-grid span { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
+.quality-grid strong { display: block; margin-top: 4px; color: #073f61; font-size: 19px; }
+.quality-grid small { display: block; margin-top: 3px; color: var(--muted); }
+
+.inline-actions, .email-actions, .modal-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inline-actions { margin-top: 14px; }
+.btn { min-height: 38px; padding: 9px 15px; border: 1px solid transparent; border-radius: 5px; font-weight: 700; transition: .12s ease; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn-primary { color: var(--white); background: var(--sonova-blue); }
+.btn-primary:hover:not(:disabled) { background: var(--sonova-blue-dark); }
+.btn-secondary { color: #063f61; background: #dcedf7; border-color: #b9d8ea; }
+.btn-success { color: var(--white); background: var(--success); }
+.btn-ghost { color: #285369; background: var(--white); border-color: var(--line); }
+.btn-light { color: var(--white); background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.42); }
+.btn-danger-outline { color: var(--danger); background: var(--white); border-color: #e6b1ab; }
+.icon-button { width: 38px; height: 38px; border: 0; border-radius: 50%; color: var(--white); background: rgba(255,255,255,.12); font-size: 25px; }
+
+.status-chip, .count-badge, .communication-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 11px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.status-chip.neutral, .communication-status { color: #3f5664; background: #eef2f5; }
+.topbar .status-chip.neutral { color: var(--white); background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); }
+.status-chip.success, .communication-status.done { color: #14663a; background: var(--success-soft); }
+.status-chip.warning, .communication-status.waiting { color: #745000; background: var(--warning-soft); }
+.status-chip.danger { color: #8c2f27; background: var(--danger-soft); }
+.status-chip.purple { color: #5f3d87; background: var(--purple-soft); }
+.count-badge { min-width: 34px; color: var(--sonova-blue); background: var(--white); }
+
+.form-grid { display: grid; gap: 14px; }
+.form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.field-span-2 { grid-column: span 2; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field > span:first-child { color: #536775; font-size: 12px; font-weight: 700; }
+.field small, .muted-note { color: var(--muted); }
+.field input, .field select, .field textarea { width: 100%; padding: 10px 11px; border: 1px solid #c9d4dc; border-radius: 5px; color: var(--ink); background: var(--white); outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--sonova-blue); box-shadow: 0 0 0 3px rgba(0,131,202,.12); }
+.field textarea { resize: vertical; line-height: 1.5; }
+.action-field { justify-content: flex-end; }
+.risk-options { margin: 14px 0; padding: 11px 12px; display: flex; gap: 16px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; background: #f8fbfd; }
+.risk-options label { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #294d61; }
+
+.alert { margin-top: 14px; padding: 11px 13px; border-radius: 5px; }
+.alert.info { color: #174f6d; background: var(--sonova-blue-soft); border: 1px solid #c5e1ef; }
+.alert.warning { color: #6f5000; background: var(--warning-soft); border: 1px solid #efd89d; }
+.alert.danger { color: #8b2d25; background: var(--danger-soft); border: 1px solid #efc2bd; }
+
+.employee-results { margin-top: 14px; max-height: 330px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; }
+.employee-row { width: 100%; padding: 11px 13px; display: grid; grid-template-columns: minmax(240px, 1.4fr) minmax(180px, 1fr) minmax(140px, .8fr); gap: 12px; align-items: center; border: 0; border-bottom: 1px solid #e8edf1; background: var(--white); text-align: left; }
+.employee-row:hover, .employee-row.selected { background: var(--sonova-blue-soft); }
+.employee-row:last-child { border-bottom: 0; }
+.employee-row strong { display: block; color: #064468; }
+.employee-row small { display: block; color: var(--muted); }
+.empty-state { padding: 24px; color: var(--muted); text-align: center; }
+.employee-panel { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; }
+.employee-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.employee-header h3 { margin: 2px 0; font-family: Georgia, 'Times New Roman', serif; color: #064468; font-size: 23px; }
+.employee-header p { margin: 0; color: var(--muted); }
+.data-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+.data-item { min-height: 68px; padding: 10px 11px; background: var(--white); }
+.data-item span { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
+.data-item strong { display: block; margin-top: 4px; overflow-wrap: anywhere; font-size: 13px; }
+.divider { height: 1px; margin: 18px 0; background: var(--line); }
+
+.management-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.management-item { min-height: 88px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: #f8fbfd; }
+.management-item span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .45px; text-transform: uppercase; }
+.management-item strong { display: block; color: #073f61; font-size: 14px; }
+.management-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.management-item.warning { border-color: #efd594; background: #fff9e9; }
+.management-item.danger { border-color: #efbbb3; background: #fff1ef; }
+.management-item.success { border-color: #b7d9c5; background: var(--success-soft); }
+
+.flow-map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.flow-node { position: relative; min-height: 76px; padding: 11px; border: 1px solid var(--line); border-radius: 6px; background: #f7f9fa; }
+.flow-node::after { content: '›'; position: absolute; right: -9px; top: 24px; color: var(--sonova-sky); font-size: 22px; z-index: 2; }
+.flow-node:last-child::after { display: none; }
+.flow-node span { display: block; color: var(--muted); font-size: 10px; font-weight: 700; }
+.flow-node strong { display: block; margin-top: 4px; color: #355568; font-size: 12px; }
+.flow-node.done { border-color: #a6d8bc; background: var(--success-soft); }
+.flow-node.done strong { color: #14663a; }
+.flow-node.current { border-color: var(--sonova-blue); background: var(--sonova-blue-soft); }
+.progress-line { height: 8px; margin-bottom: 16px; overflow: hidden; border-radius: 20px; background: #e5edf2; }
+.progress-line i { display: block; width: 0; height: 100%; background: var(--sonova-blue); transition: width .2s ease; }
+.gates { display: flex; flex-direction: column; gap: 12px; }
+.gate { overflow: hidden; border: 1px solid var(--line); border-left: 5px solid var(--sonova-blue); border-radius: 7px; background: var(--white); }
+.gate.locked { border-left-color: #aab6be; opacity: .62; }
+.gate.done { border-left-color: var(--success); }
+.gate.exception { border-left-color: var(--purple); }
+.gate-head { padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #f9fbfc; }
+.gate.done .gate-head { background: var(--success-soft); }
+.gate.exception .gate-head { background: var(--purple-soft); }
+.gate-title { display: flex; align-items: center; gap: 11px; }
+.gate-number { width: 31px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: var(--sonova-blue); font-weight: 700; }
+.gate.locked .gate-number { background: #94a2ac; }
+.gate.done .gate-number { background: var(--success); }
+.gate.exception .gate-number { background: var(--purple); }
+.gate-title h3 { margin: 0; color: #073f61; font-size: 15px; }
+.gate-title p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.gate-body { padding: 14px 15px; border-top: 1px solid #e7edf1; }
+.gate-actions { margin-top: 11px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gate-status-block { min-width: 155px; text-align: right; }
+.gate-status-block strong { display: block; color: #2d5267; font-size: 12px; }
+.gate-status-block small { color: var(--muted); font-size: 11px; }
+.readiness-list { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; list-style: none; }
+.readiness-list li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: #f8fafb; color: var(--muted); }
+.readiness-list li.ok { color: #176b3e; border-color: #b7d9c5; background: var(--success-soft); }
+
+.email-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.email-tab { padding: 10px 14px; border: 0; border-bottom: 3px solid transparent; color: #466171; background: transparent; font-weight: 700; }
+.email-tab.active { color: var(--sonova-blue-dark); border-bottom-color: var(--sonova-blue); }
+.email-panel { display: none; }
+.email-panel.active { display: block; }
+.email-panel .field { margin-bottom: 12px; }
+.communication-header { margin-bottom: 13px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 6px; background: #f8fbfd; }
+.communication-header strong { display: block; color: #073f61; }
+.communication-header small { display: block; color: var(--muted); }
+.email-actions { padding-top: 4px; }
+.communication-audit { color: var(--muted); font-size: 11.5px; }
+.service-list { min-height: 104px; max-height: 165px; padding: 9px; overflow: auto; border: 1px solid #c9d4dc; border-radius: 5px; background: var(--white); }
+.service-item { display: flex; align-items: center; gap: 7px; padding: 3px 2px; }
+.na-box { margin-top: 12px; padding: 12px; border: 1px solid #d7e1e7; border-radius: 6px; background: #f8fbfd; }
+
+.case-filters { margin-bottom: 8px; }
+.table-wrap { margin-top: 14px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { padding: 10px; color: #063f61; background: var(--sonova-blue-soft); text-align: left; white-space: nowrap; }
+td { padding: 10px; border-top: 1px solid #e8edf1; vertical-align: top; }
+tbody tr:nth-child(even) { background: #fafcfd; }
+.table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.table-action { padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px; color: #285369; background: var(--white); font-weight: 700; }
+.progress-text { min-width: 115px; }
+.progress-text span { display: block; margin-bottom: 4px; }
+.progress-mini { height: 6px; overflow: hidden; border-radius: 10px; background: #e3ebf0; }
+.progress-mini i { display: block; height: 100%; background: var(--sonova-blue); }
+
+.audit-list { display: flex; flex-direction: column; gap: 0; }
+.audit-item { position: relative; padding: 0 0 18px 34px; }
+.audit-item::before { content: ''; position: absolute; left: 9px; top: 8px; bottom: -5px; width: 2px; background: #d8e4ea; }
+.audit-item:last-child::before { display: none; }
+.audit-dot { position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border: 3px solid #d9edf7; border-radius: 50%; background: var(--sonova-blue); }
+.audit-item strong { display: block; color: #073f61; }
+.audit-item small { color: var(--muted); }
+.audit-item p { margin: 4px 0 0; color: #3e5665; }
+
+.footer { padding: 18px clamp(20px, 4vw, 58px); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--white); background: #005f93; }
+.modal-backdrop { position: fixed; inset: 0; padding: 26px 16px; display: flex; align-items: flex-start; justify-content: center; overflow: auto; background: rgba(10, 31, 44, .62); z-index: 50; }
+.modal { width: min(860px, 100%); overflow: hidden; border-radius: 9px; background: var(--white); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-header { padding: 17px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--white); background: var(--sonova-blue); }
+.modal-header h2 { margin: 0; font-family: Georgia, 'Times New Roman', serif; }
+.modal-body { padding: 20px; }
+.modal-body .field { margin-bottom: 13px; }
+.toast { position: fixed; left: 50%; bottom: 24px; max-width: min(560px, calc(100% - 30px)); padding: 11px 16px; border-radius: 5px; color: var(--white); background: #172d3a; box-shadow: 0 8px 24px rgba(0,0,0,.22); opacity: 0; pointer-events: none; transform: translate(-50%, 16px); transition: .2s ease; z-index: 90; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.privacy .sensitive { filter: blur(5px); user-select: none; }
+.privacy .sensitive:hover { filter: blur(2px); }
+
+@media (max-width: 1120px) {
+  .dashboard-grid, .quality-grid, .management-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid-4, .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .flow-node:nth-child(3)::after, .flow-node:last-child::after { display: none; }
+}
+@media (max-width: 760px) {
+  .topbar { align-items: flex-start; flex-direction: column; }
+  .page { width: min(100% - 20px, 1320px); margin-top: 12px; }
+  .dashboard-grid, .quality-grid, .form-grid-2, .form-grid-3, .form-grid-4, .data-grid, .management-strip, .flow-map, .readiness-list { grid-template-columns: 1fr; }
+  .field-span-2 { grid-column: auto; }
+  .employee-row { grid-template-columns: 1fr; }
+  .card-heading, .flow-heading, .log-heading, .case-banner, .communication-header { align-items: flex-start; }
+  .flow-heading, .log-heading, .case-banner, .communication-header { flex-direction: column; }
+  .employee-header { flex-direction: column; }
+  .case-banner-metrics { justify-content: flex-start; }
+  .flow-node::after { display: none; }
+  .gate-head { align-items: flex-start; flex-direction: column; }
+  .gate-status-block { text-align: left; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <p class="eyebrow">SONOVA BRASIL · RH / DP</p>
+      <h1>Central de Governança de Desligamentos</h1>
+      <p class="subtitle">Orquestração de acessos, folha, comunicações, SLA, exceções e evidências de offboarding.</p>
+    </div>
+    <div class="top-actions">
+      <span class="status-chip neutral" id="baseStatus">People BI não carregada</span>
+      <button class="btn btn-light" id="btnPrivacy" type="button">Modo privacidade</button>
+      <button class="btn btn-light" id="btnOpenConfig" type="button">Configurações</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="dashboard-grid" aria-label="Resumo da carteira">
+      <article class="metric-card">
+        <span class="metric-label">Casos em aberto</span>
+        <strong id="metricOpen">0</strong>
+        <small>Rascunhos, em execução ou prontos para encerrar.</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Risco crítico</span>
+        <strong id="metricCritical">0</strong>
+        <small>Bloqueio imediato, perfil privilegiado ou combinação crítica.</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">SLA vencido</span>
+        <strong id="metricOverdue">0</strong>
+        <small>Prazo de corte ultrapassado sem encerramento.</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Concluídos</span>
+        <strong id="metricClosed">0</strong>
+        <small>Casos encerrados e preservados no histórico local.</small>
+      </article>
+    </section>
+
+    <section class="case-banner hidden" id="caseBanner">
+      <div>
+        <span class="kicker">CASO ATUAL</span>
+        <strong id="caseBannerTitle">—</strong>
+        <small id="caseBannerMeta">—</small>
+      </div>
+      <div class="case-banner-metrics">
+        <span class="status-chip neutral" id="caseIdChip">Sem ID</span>
+        <span class="status-chip warning" id="caseRiskChip">Risco não avaliado</span>
+        <span class="status-chip neutral" id="caseStatusChip">Rascunho</span>
+      </div>
+    </section>
+
+    <section class="card" id="sectionImport">
+      <div class="card-heading">
+        <div class="step-badge">1</div>
+        <div>
+          <h2>Importar People BI</h2>
+          <p>Leitura local de Excel (.xlsx/.xlsm) e CSV, sem envio de dados para servidores.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Selecionar planilha People BI">
+          <div class="drop-icon">⇩</div>
+          <strong>Arraste a planilha People BI aqui</strong>
+          <span>ou clique para escolher o arquivo</span>
+          <small>Para .xlsb, salve a aba utilizada como .xlsx ou .csv.</small>
+        </div>
+        <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.txt" hidden>
+
+        <div class="import-controls hidden" id="importControls">
+          <div class="form-grid form-grid-3">
+            <label class="field">
+              <span>Aba da planilha</span>
+              <select id="sheetSelect"></select>
+            </label>
+            <label class="field">
+              <span>Linha de cabeçalho detectada</span>
+              <input id="headerRowView" type="text" readonly>
+            </label>
+            <div class="field action-field">
+              <span>Ação</span>
+              <button class="btn btn-primary" id="btnLoadSheet" type="button">Carregar aba selecionada</button>
+            </div>
+          </div>
+          <div class="mapping-box" id="mappingBox"></div>
+        </div>
+
+        <div class="quality-grid hidden" id="qualityGrid">
+          <article><span>Registros</span><strong id="qualityEmployees">0</strong><small>Linhas válidas encontradas</small></article>
+          <article><span>Gestores localizados</span><strong id="qualityManagers">0%</strong><small id="qualityManagersMeta">—</small></article>
+          <article><span>E-mails preenchidos</span><strong id="qualityEmails">0%</strong><small id="qualityEmailsMeta">—</small></article>
+          <article><span>Com desligamento</span><strong id="qualityTerminations">0</strong><small>Data de desligamento informada</small></article>
+        </div>
+
+        <div class="inline-actions">
+          <button class="btn btn-secondary" id="btnDownloadTemplate" type="button">Baixar modelo de colunas</button>
+          <button class="btn btn-ghost" id="btnClearBase" type="button">Remover base da tela</button>
+        </div>
+        <div class="alert hidden" id="importAlert"></div>
+      </div>
+    </section>
+
+    <section class="card disabled-section" id="sectionEmployee">
+      <div class="card-heading">
+        <div class="step-badge">2</div>
+        <div>
+          <h2>Abrir ou retomar um caso</h2>
+          <p>Selecione o colaborador, valide o gestor e classifique o risco antes de executar o fluxo.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <label class="field field-span-2">
+            <span>Buscar colaborador</span>
+            <input id="employeeSearch" type="search" placeholder="Nome, CPF, matrícula ou ID Sonova" disabled>
+          </label>
+          <label class="field">
+            <span>Filtro</span>
+            <select id="employeeFilter" disabled>
+              <option value="all">Todos os registros</option>
+              <option value="terminated">Com data de desligamento</option>
+              <option value="active">Sem data de desligamento</option>
+              <option value="hasCase">Com caso salvo</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="employee-results" id="employeeResults">
+          <div class="empty-state">Carregue uma base para iniciar.</div>
+        </div>
+
+        <div class="employee-panel hidden" id="employeePanel">
+          <div class="employee-header">
+            <div>
+              <span class="kicker">COLABORADOR</span>
+              <h3 id="employeeName"></h3>
+              <p id="employeeRole"></p>
+            </div>
+            <span class="status-chip neutral" id="employeeSituation"></span>
+          </div>
+          <div class="data-grid" id="employeeData"></div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid form-grid-2">
+            <label class="field">
+              <span>Gestor responsável pelo aviso</span>
+              <select id="managerSelect"></select>
+              <small id="managerResolution">Seleção automática pendente.</small>
+            </label>
+            <label class="field">
+              <span>E-mail do gestor</span>
+              <input id="managerEmail" type="email" placeholder="gestor@sonova.com">
+              <small>É possível corrigir o e-mail sem alterar a People BI.</small>
+            </label>
+          </div>
+
+          <div class="form-grid form-grid-4">
+            <label class="field">
+              <span>Data do desligamento *</span>
+              <input id="terminationDate" type="date">
+            </label>
+            <label class="field">
+              <span>Horário do corte *</span>
+              <input id="terminationTime" type="time" value="18:00">
+            </label>
+            <label class="field">
+              <span>Tipo de desligamento</span>
+              <select id="terminationType">
+                <option value="Involuntário">Involuntário</option>
+                <option value="Voluntário">Voluntário</option>
+                <option value="Término de contrato">Término de contrato</option>
+                <option value="Acordo">Acordo</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Responsável pela execução</span>
+              <input id="caseOwner" type="text" placeholder="Nome do responsável">
+            </label>
+          </div>
+
+          <div class="risk-options">
+            <label><input id="immediateBlock" type="checkbox"> Bloqueio imediato</label>
+            <label><input id="privilegedAccess" type="checkbox"> Perfil privilegiado / sensível</label>
+            <label><input id="confidentialCase" type="checkbox"> Caso confidencial</label>
+          </div>
+
+          <label class="field">
+            <span>Observação operacional</span>
+            <textarea id="operationNote" rows="3" placeholder="Ex.: bloquear antes da comunicação, manter caixa compartilhada, redirecionar e-mail, preservar dados etc."></textarea>
+          </label>
+
+          <div class="inline-actions">
+            <button class="btn btn-primary" id="btnStartCase" type="button">Salvar e iniciar caso</button>
+            <span class="muted-note" id="caseSaveHint">O caso é salvo automaticamente neste navegador.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card disabled-section" id="sectionControl">
+      <div class="card-heading flow-heading">
+        <div class="heading-group">
+          <div class="step-badge">3</div>
+          <div>
+            <h2>Sala de controle do desligamento</h2>
+            <p>Estados derivados das evidências e confirmações. Não há checkbox duplicado para concluir etapas.</p>
+          </div>
+        </div>
+        <span class="status-chip warning" id="flowStatus">0/6 concluídas</span>
+      </div>
+      <div class="card-body">
+        <div class="management-strip">
+          <div class="management-item" id="mgmtDeadlineCard">
+            <span>SLA / prazo de corte</span>
+            <strong id="mgmtDeadline">Não informado</strong>
+            <small id="mgmtDeadlineMeta">Defina a data e o horário.</small>
+          </div>
+          <div class="management-item" id="mgmtRiskCard">
+            <span>Risco operacional</span>
+            <strong id="mgmtRisk">Não avaliado</strong>
+            <small id="mgmtRiskMeta">A criticidade é calculada pelo perfil do caso.</small>
+          </div>
+          <div class="management-item" id="mgmtNextCard">
+            <span>Próxima ação</span>
+            <strong id="mgmtNext">Selecionar colaborador</strong>
+            <small id="mgmtNextMeta">A fila libera a ação seguinte automaticamente.</small>
+          </div>
+          <div class="management-item" id="mgmtCommsCard">
+            <span>Comunicações</span>
+            <strong id="mgmtComms">0 de 2 confirmadas</strong>
+            <small id="mgmtCommsMeta">Rascunho gerado não equivale a envio.</small>
+          </div>
+        </div>
+
+        <div class="flow-map" id="flowMap"></div>
+        <div class="progress-line"><i id="flowProgress"></i></div>
+        <div class="gates" id="gates"></div>
+      </div>
+    </section>
+
+    <section class="card disabled-section" id="sectionEmails">
+      <div class="card-heading">
+        <div class="step-badge">4</div>
+        <div>
+          <h2>Central de comunicações</h2>
+          <p>Geração de .eml para o Outlook, confirmação de envio e registro de exceções.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="email-tabs" role="tablist">
+          <button class="email-tab active" data-email-tab="thirdParty" type="button">Terceiros</button>
+          <button class="email-tab" data-email-tab="internal" type="button">Grupo interno + gestor</button>
+          <button class="email-tab" data-email-tab="manager" type="button">Resumo ao gestor</button>
+        </div>
+
+        <div class="email-panel active" id="email-thirdParty">
+          <div class="communication-header">
+            <div>
+              <strong>Corte de acessos administrados por terceiros</strong>
+              <small>Etapa obrigatória, salvo exceção justificada.</small>
+            </div>
+            <span class="communication-status waiting" id="thirdPartyStatus">Pendente</span>
+          </div>
+          <div class="form-grid form-grid-2">
+            <label class="field">
+              <span>Para</span>
+              <textarea id="thirdPartyTo" rows="3" placeholder="Defina os destinatários nas configurações"></textarea>
+            </label>
+            <label class="field">
+              <span>Serviços / terceiros a bloquear</span>
+              <div class="service-list" id="serviceList"></div>
+            </label>
+          </div>
+          <label class="field"><span>Assunto</span><input id="thirdPartySubject" type="text"></label>
+          <label class="field"><span>Corpo do e-mail</span><textarea id="thirdPartyBody" rows="17"></textarea></label>
+          <div class="email-actions">
+            <button class="btn btn-primary" data-open-email="thirdParty" type="button">Gerar .eml para Outlook</button>
+            <button class="btn btn-secondary" data-copy-email="thirdParty" type="button">Copiar e-mail completo</button>
+            <button class="btn btn-success" id="btnConfirmThirdParty" type="button">Confirmar envio</button>
+            <button class="btn btn-ghost hidden" id="btnReopenThirdParty" type="button">Reabrir envio</button>
+            <button class="btn btn-ghost" id="btnThirdPartyNA" type="button">Registrar não se aplica</button>
+            <span class="communication-audit" id="thirdPartyAudit">Ainda não gerado ou confirmado.</span>
+          </div>
+          <div class="na-box hidden" id="thirdPartyNABox">
+            <div class="form-grid form-grid-2">
+              <label class="field">
+                <span>Justificativa obrigatória</span>
+                <input id="thirdPartyNAReason" type="text" placeholder="Ex.: colaborador sem acessos administrados por terceiros.">
+              </label>
+              <label class="field">
+                <span>Aprovador da exceção</span>
+                <input id="thirdPartyNAApprover" type="text" placeholder="Nome do aprovador">
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button class="btn btn-primary" id="btnSaveThirdPartyNA" type="button">Salvar exceção</button>
+              <button class="btn btn-ghost" id="btnCancelThirdPartyNA" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="email-panel" id="email-internal">
+          <div class="communication-header">
+            <div>
+              <strong>Comunicação interna e aviso ao gestor</strong>
+              <small>O gestor é incluído automaticamente e os destinatários são deduplicados.</small>
+            </div>
+            <span class="communication-status waiting" id="internalStatus">Pendente</span>
+          </div>
+          <label class="field"><span>Para — grupo interno + gestor</span><textarea id="internalTo" rows="4"></textarea></label>
+          <label class="field"><span>Assunto</span><input id="internalSubject" type="text"></label>
+          <label class="field"><span>Corpo do e-mail</span><textarea id="internalBody" rows="19"></textarea></label>
+          <div class="email-actions">
+            <button class="btn btn-primary" data-open-email="internal" type="button">Gerar .eml para Outlook</button>
+            <button class="btn btn-secondary" data-copy-email="internal" type="button">Copiar e-mail completo</button>
+            <button class="btn btn-success" id="btnConfirmInternal" type="button">Confirmar envio</button>
+            <button class="btn btn-ghost hidden" id="btnReopenInternal" type="button">Reabrir envio</button>
+            <span class="communication-audit" id="internalAudit">Ainda não gerado ou confirmado.</span>
+          </div>
+        </div>
+
+        <div class="email-panel" id="email-manager">
+          <div class="communication-header">
+            <div>
+              <strong>Resumo individual de responsabilidades do gestor</strong>
+              <small>Comunicação opcional, sem bloquear o encerramento.</small>
+            </div>
+            <span class="communication-status" id="managerStatus">Opcional</span>
+          </div>
+          <label class="field"><span>Para — gestor</span><input id="managerTo" type="text"></label>
+          <label class="field"><span>Assunto</span><input id="managerSubject" type="text"></label>
+          <label class="field"><span>Corpo do e-mail</span><textarea id="managerBody" rows="17"></textarea></label>
+          <div class="email-actions">
+            <button class="btn btn-primary" data-open-email="manager" type="button">Gerar .eml para Outlook</button>
+            <button class="btn btn-secondary" data-copy-email="manager" type="button">Copiar e-mail completo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sectionCases">
+      <div class="card-heading log-heading">
+        <div class="heading-group">
+          <div class="step-badge">5</div>
+          <div>
+            <h2>Carteira de casos</h2>
+            <p>Fila local de processos em andamento e concluídos, com próxima ação e SLA.</p>
+          </div>
+        </div>
+        <span class="count-badge" id="caseCount">0</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3 case-filters">
+          <label class="field">
+            <span>Status</span>
+            <select id="caseFilterStatus">
+              <option value="all">Todos</option>
+              <option value="open">Em aberto</option>
+              <option value="critical">Risco crítico</option>
+              <option value="overdue">SLA vencido</option>
+              <option value="closed">Concluídos</option>
+            </select>
+          </label>
+          <label class="field field-span-2">
+            <span>Buscar na carteira</span>
+            <input id="caseSearch" type="search" placeholder="ID, colaborador, gestor, empresa ou área">
+          </label>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-secondary" id="btnExportCases" type="button">Exportar carteira CSV</button>
+          <button class="btn btn-ghost" id="btnExportBackup" type="button">Exportar backup JSON</button>
+          <button class="btn btn-ghost" id="btnImportBackup" type="button">Importar backup JSON</button>
+          <input id="backupInput" type="file" accept=".json" hidden>
+          <button class="btn btn-danger-outline" id="btnClearAll" type="button">Limpar todos os casos</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Colaborador</th>
+                <th>Corte</th>
+                <th>Risco</th>
+                <th>Progresso</th>
+                <th>Próxima ação</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="caseTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="caseTableEmpty">Nenhum caso salvo.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card disabled-section" id="sectionAudit">
+      <div class="card-heading">
+        <div class="step-badge">6</div>
+        <div>
+          <h2>Trilha de auditoria do caso</h2>
+          <p>Registro cronológico de criação, alterações, conclusões, reaberturas, comunicações e encerramento.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="audit-list" id="auditList">
+          <div class="empty-state">Selecione um caso para visualizar a trilha.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>Central de Governança de Desligamentos</strong>
+    <span>Uso interno · Sonova Brasil · RH / DP</span>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="configModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">PARAMETRIZAÇÃO LOCAL</p>
+          <h2 id="configTitle">Configurações da central</h2>
+        </div>
+        <button class="icon-button" id="btnCloseConfig" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid form-grid-3">
+          <label class="field">
+            <span>Responsável padrão</span>
+            <input id="configOwnerName" type="text">
+          </label>
+          <label class="field">
+            <span>Cargo / área</span>
+            <input id="configOwnerRole" type="text">
+          </label>
+          <label class="field">
+            <span>Horário padrão do corte</span>
+            <input id="configDefaultCutoff" type="time">
+          </label>
+        </div>
+        <label class="field">
+          <span>Grupo interno fixo — um destinatário por linha ou separado por ponto e vírgula</span>
+          <textarea id="configInternalRecipients" rows="8"></textarea>
+        </label>
+        <label class="field">
+          <span>Destinatários de terceiros</span>
+          <textarea id="configThirdPartyRecipients" rows="5"></textarea>
+        </label>
+        <label class="field">
+          <span>Serviços / fornecedores — um por linha</span>
+          <textarea id="configServices" rows="7"></textarea>
+        </label>
+        <label class="field">
+          <span>Assinatura</span>
+          <textarea id="configSignature" rows="6"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btnSaveConfig" type="button">Salvar configurações</button>
+          <button class="btn btn-secondary" id="btnRestoreConfig" type="button">Restaurar padrão</button>
+          <button class="btn btn-ghost" id="btnCancelConfig" type="button">Cancelar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+"use strict";
+
+/* =========================================================
+   CENTRAL DE GOVERNANÇA DE DESLIGAMENTOS — SONOVA BRASIL
+   Aplicação local: HTML + CSS + JavaScript, sem backend.
+   ========================================================= */
+
+const STORAGE_KEY = 'sonova_offboarding_governance_v4';
+const LEGACY_STORAGE_KEY = 'sonova_offboarding_gatekeeper_v2';
+const APP_VERSION = 4;
+
+const DEFAULT_CONFIG = {
+  ownerName: 'Anderson Souza',
+  ownerRole: 'Recursos Humanos / Departamento Pessoal',
+  defaultCutoff: '18:00',
+  internalRecipients: [
+    'Jair.Fernandes.external@sonova.com',
+    'recursos.humanos@sonova.com',
+    'br-ph-suporteti@sonova.com',
+    'BR-PH-Qualidade@sonova.com',
+    'Kelly.Santana@sonova.com',
+    'Francyne.Krahembuhl@sonova.com',
+    'Kamila.Melite@sonova.com',
+    'Paulo.Oliveira@audionova.com.br',
+    'Mariana.Nunes@audionova.com.br',
+    'Giselle.Gimenes@audionova.com.br',
+    'Vinicius.Marcinelli@sonova.com',
+    'Eduarda.Goncalves.external@sonova.com',
+    'Denis.Horafas@audionova.com.br',
+    'Jessica.Lima.external@sonova.com',
+    'Edson.Oliveira@sonova.com'
+  ].join('\n'),
+  thirdPartyRecipients: '',
+  services: [
+    'Sonnet / acessos globais',
+    'ADP / folha e autosserviço',
+    'Benefícios e fornecedores externos',
+    'Sistemas comerciais / CRM',
+    'Telefonia, VPN e acesso remoto',
+    'Pastas, grupos e caixas compartilhadas',
+    'Portais de saúde, SST e fornecedores de RH'
+  ].join('\n'),
+  signature: [
+    'Ficamos à disposição.',
+    '',
+    'Anderson Souza',
+    'Recursos Humanos / Departamento Pessoal',
+    'Sonova do Brasil | Hear the World'
+  ].join('\n')
+};
+
+const TASK_DEFINITIONS = [
+  {
+    id: 'sonnet',
+    title: 'Registrar desligamento no Sonnet',
+    short: 'Sonnet',
+    owner: 'RH / DP',
+    description: 'Confirmar a alteração inicial e registrar uma evidência mínima da ação.',
+    evidenceLabel: 'Referência / evidência Sonnet *',
+    evidencePlaceholder: 'Ex.: alteração concluída às 14h30, protocolo, captura ou observação.'
+  },
+  {
+    id: 'terminationTI',
+    title: 'Abrir chamado Termination TI',
+    short: 'Termination TI',
+    owner: 'RH / DP → TI',
+    description: 'Registrar o chamado de término de acessos e guardar o número do ticket.',
+    evidenceLabel: 'Número do chamado TI *',
+    evidencePlaceholder: 'Ex.: RITM0000000, INC0000000 ou protocolo interno.'
+  },
+  {
+    id: 'adp',
+    title: 'Processar desligamento na ADP',
+    short: 'ADP',
+    owner: 'RH / DP',
+    description: 'Processar ou programar o desligamento e registrar a evidência operacional.',
+    evidenceLabel: 'Protocolo / evidência ADP *',
+    evidencePlaceholder: 'Ex.: processado na competência, lote, protocolo ou data programada.'
+  },
+  {
+    id: 'thirdParty',
+    title: 'Notificar corte de acessos terceiros',
+    short: 'Terceiros',
+    owner: 'RH / DP → Fornecedores',
+    description: 'Gerar a comunicação, enviar e confirmar o envio; ou registrar exceção aprovada.',
+    communication: 'thirdParty'
+  },
+  {
+    id: 'internal',
+    title: 'Comunicar grupo interno e gestor',
+    short: 'Interno + gestor',
+    owner: 'RH / DP → Áreas internas',
+    description: 'Enviar a comunicação interna com o gestor incluído e confirmar o envio.',
+    communication: 'internal'
+  },
+  {
+    id: 'closure',
+    title: 'Validar evidências e encerrar o caso',
+    short: 'Encerramento',
+    owner: 'RH / DP',
+    description: 'Revisar os controles obrigatórios, registrar a conclusão e preservar a trilha de auditoria.',
+    closure: true
+  }
+];
+
+const FIELD_ALIASES = {
+  nome: ['NOME EMPREGADO','NOME DO EMPREGADO','NOME COLABORADOR','NOME DO COLABORADOR','EMPREGADO','COLABORADOR','NOME COMPLETO','EMPLOYEE NAME'],
+  cpf: ['CPF EMPREGADO','CPF DO EMPREGADO','CPF','DOCUMENTO CPF'],
+  matricula: ['MATRICULA','MATRICULA EMPREGADO','MATRICULA DO EMPREGADO','REGISTRO','EMPLOYEE ID'],
+  idSonova: ['ID SONOVA','SONOVA ID','IDSONOVA','GLOBAL ID'],
+  email: ['E MAIL','EMAIL','E MAIL EMPREGADO','EMAIL EMPREGADO','EMAIL CORPORATIVO','CORPORATE EMAIL'],
+  funcao: ['FUNCAO NOME','FUNCAO','CARGO','CARGO NOME','JOB TITLE','POSICAO'],
+  area: ['CENTRO DE RESULTADO NOME','CENTRO DE RESULTADO','AREA','DEPARTAMENTO','DEPARTMENT','UNIDADE ORGANIZACIONAL'],
+  centroCusto: ['CENTRO DE CUSTO','CENTRO CUSTO','COST CENTER','CDC'],
+  empresa: ['NOME COMERCIAL','EMPRESA','RAZAO SOCIAL','COMPANY','LEGAL ENTITY'],
+  cnpj: ['CNPJ','CNPJ EMPRESA','CNPJ ESTABELECIMENTO'],
+  admissao: ['DATA DA ADMISSAO','DATA ADMISSAO','ADMISSAO','HIRE DATE'],
+  desligamento: ['DATA DE DESLIGAMENTO','DATA DESLIGAMENTO','DESLIGAMENTO','TERMINATION DATE'],
+  situacao: ['SITUACAO DO EMPREGADO','SITUACAO EMPREGADO','SITUACAO','STATUS EMPREGADO','EMPLOYEE STATUS'],
+  gestorNome: ['CHEFIA IMEDIATA NOME','CHEFIA IMEDIATA','NOME CHEFIA IMEDIATA','GESTOR','GESTOR IMEDIATO','MANAGER NAME'],
+  gestorMatricula: ['CHEFIA IMEDIATA MATRICULA','MATRICULA CHEFIA IMEDIATA','MATRICULA GESTOR','MANAGER ID'],
+  gestorEmail: ['CHEFIA IMEDIATA EMAIL','CHEFIA IMEDIATA E MAIL','EMAIL CHEFIA IMEDIATA','E MAIL CHEFIA IMEDIATA','EMAIL GESTOR','E MAIL GESTOR','GESTOR EMAIL','MANAGER EMAIL'],
+  unidade: ['FILIAL','ESTABELECIMENTO','UNIDADE','LOJA','LOCALIDADE','LOCATION']
+};
+
+const state = {
+  config: clone(DEFAULT_CONFIG),
+  data: { cases: {} },
+  workbook: null,
+  employees: [],
+  employeeIndex: { byMat: new Map(), byName: new Map(), byEmail: new Map() },
+  selectedEmployee: null,
+  currentCase: null,
+  currentCasePersisted: false,
+  currentMapping: null,
+  currentHeaderRow: 0,
+  privacy: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function normalizeText(value) {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+}
+function onlyDigits(value) { return String(value ?? '').replace(/\D/g, ''); }
+function cleanText(value) { return String(value ?? '').replace(/\s+/g, ' ').trim(); }
+function escapeHtml(value) {
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+function formatCPF(value) {
+  const digits = onlyDigits(value);
+  if (digits.length !== 11) return cleanText(value) || '—';
+  return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+}
+function formatDateBR(value) {
+  const text = cleanText(value);
+  if (!text) return '—';
+  let m = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  m = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[3]}`;
+  return text;
+}
+function toDateInput(value) {
+  const text = cleanText(value);
+  if (!text) return '';
+  let m = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return '';
+}
+function nowISO() { return new Date().toISOString(); }
+function displayDateTime(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(d);
+}
+function safeFilename(value) { return normalizeText(value).toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_-]/g,'') || 'arquivo'; }
+function parseRecipientEntries(raw) { return String(raw || '').split(/[\n;]+/).map(cleanText).filter(Boolean); }
+function extractEmail(value) {
+  const text = cleanText(value);
+  const angle = text.match(/<([^>]+)>/);
+  if (angle) return angle[1].trim();
+  const plain = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  return plain ? plain[0] : text;
+}
+function dedupeRecipients(entries) {
+  const seen = new Set();
+  return entries.filter((entry) => {
+    const email = extractEmail(entry).toLowerCase();
+    if (!email || seen.has(email)) return false;
+    seen.add(email); return true;
+  });
+}
+function isValidEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extractEmail(value)); }
+function showToast(message) {
+  const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+function showAlert(message, type='info') { const el=$('importAlert'); el.className=`alert ${type}`; el.textContent=message; }
+function hideAlert() { $('importAlert').className='alert hidden'; $('importAlert').textContent=''; }
+function enableSection(id, enabled) { const el=$(id); el.classList.toggle('disabled-section', !enabled); el.classList.toggle('enabled-section', enabled); }
+function downloadBlob(blob, fileName) { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
+function csvEscape(value) { return `"${String(value ?? '').replace(/"/g,'""')}"`; }
+function maskEmail(value) {
+  const email = extractEmail(value); const [u,d] = email.split('@');
+  if (!d) return value || '—';
+  return `${u.slice(0,2)}***@${d}`;
+}
+
+function saveStore() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: APP_VERSION, config: state.config, data: state.data })); }
+  catch (error) { console.warn('Falha ao salvar localmente.', error); }
+}
+
+function migrateLegacy() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY)) return;
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
+    if (!legacy?.data?.processes) return;
+    const cases = {};
+    Object.values(legacy.data.processes).forEach((p, index) => {
+      const id = `LEGACY-${String(index+1).padStart(3,'0')}`;
+      cases[id] = {
+        id,
+        employeeKey: p.employeeKey || id,
+        employee: { nome: 'Processo migrado', key: p.employeeKey || id },
+        manager: { key: p.managerKey || '', nome: p.managerName || '', email: p.managerEmail || '' },
+        profile: {
+          terminationDate: p.terminationDate || '', terminationTime: p.terminationTime || '18:00', terminationType: p.terminationType || 'Outro',
+          immediateBlock: Boolean(p.immediateBlock), privilegedAccess: false, confidentialCase: false, operationNote: p.operationNote || '', owner: legacy.config?.ownerName || DEFAULT_CONFIG.ownerName
+        },
+        tasks: {
+          sonnet: { status: p.gates?.[0]?.done ? 'done':'pending', evidence: p.gates?.[0]?.evidence || '', completedAt: '' },
+          terminationTI: { status: p.gates?.[1]?.done ? 'done':'pending', evidence: p.gates?.[1]?.evidence || '', completedAt: '' },
+          adp: { status: p.gates?.[2]?.done ? 'done':'pending', evidence: p.gates?.[2]?.evidence || '', completedAt: '' }
+        },
+        communications: {
+          thirdParty: { status: p.thirdPartyNotApplicable ? 'na' : (p.sent?.thirdParty ? 'sent':'pending'), generatedAt: p.generatedAt?.thirdParty || '', completedAt: p.sentAt?.thirdParty || '', naReason: p.thirdPartyNAReason || '', naApprover: '', draft: {} },
+          internal: { status: p.sent?.internal ? 'sent':'pending', generatedAt: p.generatedAt?.internal || '', completedAt: p.sentAt?.internal || '', draft: {} },
+          manager: { status: p.generatedAt?.manager ? 'generated':'pending', generatedAt: p.generatedAt?.manager || '', completedAt: '', draft: {} }
+        },
+        selectedServices: p.selectedServices || {},
+        createdAt: new Date().toISOString(), startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), closedAt: '',
+        audit: [{ at: new Date().toISOString(), event: 'Migração', detail: 'Processo importado da versão anterior.' }]
+      };
+    });
+    state.data.cases = cases;
+  } catch (error) { console.warn('Migração não realizada.', error); }
+}
+
+function loadStore() {
+  migrateLegacy();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!saved) return;
+    state.config = { ...clone(DEFAULT_CONFIG), ...(saved.config || {}) };
+    state.data = { cases: saved.data?.cases || {} };
+  } catch (error) { console.warn('Falha ao carregar armazenamento local.', error); }
+}
+
+
+/* =========================================================
+   LEITOR LOCAL DE XLSX/XLSM E CSV
+   ========================================================= */
+
+class ZipReader {
+  constructor(arrayBuffer) {
+    this.buffer = arrayBuffer;
+    this.view = new DataView(arrayBuffer);
+    this.bytes = new Uint8Array(arrayBuffer);
+    this.entries = new Map();
+    this.parseCentralDirectory();
+  }
+
+  parseCentralDirectory() {
+    const eocdSignature = 0x06054b50;
+    const minOffset = Math.max(0, this.bytes.length - 65557);
+    let eocdOffset = -1;
+
+    for (let offset = this.bytes.length - 22; offset >= minOffset; offset -= 1) {
+      if (this.view.getUint32(offset, true) === eocdSignature) {
+        eocdOffset = offset;
+        break;
+      }
+    }
+
+    if (eocdOffset < 0) throw new Error('Arquivo Excel inválido: diretório ZIP não localizado.');
+
+    const totalEntries = this.view.getUint16(eocdOffset + 10, true);
+    const centralOffset = this.view.getUint32(eocdOffset + 16, true);
+    let cursor = centralOffset;
+    const decoder = new TextDecoder('utf-8');
+
+    for (let index = 0; index < totalEntries; index += 1) {
+      if (this.view.getUint32(cursor, true) !== 0x02014b50) {
+        throw new Error('Arquivo Excel inválido: estrutura ZIP inesperada.');
+      }
+
+      const flags = this.view.getUint16(cursor + 8, true);
+      const method = this.view.getUint16(cursor + 10, true);
+      const compressedSize = this.view.getUint32(cursor + 20, true);
+      const uncompressedSize = this.view.getUint32(cursor + 24, true);
+      const nameLength = this.view.getUint16(cursor + 28, true);
+      const extraLength = this.view.getUint16(cursor + 30, true);
+      const commentLength = this.view.getUint16(cursor + 32, true);
+      const localOffset = this.view.getUint32(cursor + 42, true);
+      const nameBytes = this.bytes.slice(cursor + 46, cursor + 46 + nameLength);
+      const name = decoder.decode(nameBytes).replace(/\\/g, '/');
+
+      this.entries.set(name, {
+        name,
+        flags,
+        method,
+        compressedSize,
+        uncompressedSize,
+        localOffset
+      });
+
+      cursor += 46 + nameLength + extraLength + commentLength;
+    }
+  }
+
+  has(name) {
+    return this.entries.has(name.replace(/^\//, ''));
+  }
+
+  async readBytes(name) {
+    const normalized = name.replace(/^\//, '');
+    const entry = this.entries.get(normalized);
+    if (!entry) throw new Error(`Arquivo interno não encontrado: ${normalized}`);
+
+    const localOffset = entry.localOffset;
+    if (this.view.getUint32(localOffset, true) !== 0x04034b50) {
+      throw new Error('Arquivo Excel inválido: cabeçalho local não encontrado.');
+    }
+
+    const nameLength = this.view.getUint16(localOffset + 26, true);
+    const extraLength = this.view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + nameLength + extraLength;
+    const compressed = this.bytes.slice(dataStart, dataStart + entry.compressedSize);
+
+    if (entry.method === 0) return compressed;
+    if (entry.method !== 8) throw new Error(`Método de compactação não suportado: ${entry.method}.`);
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Este navegador não oferece o recurso necessário para ler Excel. Use Microsoft Edge ou Google Chrome atualizado, ou salve a base em CSV.');
+    }
+
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async readText(name) {
+    const bytes = await this.readBytes(name);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+}
+
+function normalizePath(path) {
+  const parts = [];
+  for (const segment of path.replace(/\\/g, '/').split('/')) {
+    if (!segment || segment === '.') continue;
+    if (segment === '..') parts.pop();
+    else parts.push(segment);
+  }
+  return parts.join('/');
+}
+
+function parseXml(text, label) {
+  const xml = new DOMParser().parseFromString(text, 'application/xml');
+  if (xml.getElementsByTagName('parsererror').length) {
+    throw new Error(`Não foi possível interpretar ${label}.`);
+  }
+  return xml;
+}
+
+function xmlElements(root, localName) {
+  return Array.from(root.getElementsByTagNameNS('*', localName));
+}
+
+function excelColumnIndex(reference) {
+  const letters = String(reference || '').match(/[A-Z]+/i)?.[0]?.toUpperCase() || 'A';
+  let index = 0;
+  for (const letter of letters) index = index * 26 + (letter.charCodeAt(0) - 64);
+  return index - 1;
+}
+
+function excelSerialToDate(serial) {
+  const days = Number(serial);
+  if (!Number.isFinite(days)) return String(serial ?? '');
+  const milliseconds = Math.round((days - 25569) * 86400 * 1000);
+  const date = new Date(milliseconds);
+  if (Number.isNaN(date.getTime())) return String(serial ?? '');
+  const datePart = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(date);
+  const fraction = days % 1;
+  if (fraction > 0.000001) {
+    const totalMinutes = Math.round(fraction * 24 * 60);
+    const hours = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0');
+    const minutes = String(totalMinutes % 60).padStart(2, '0');
+    return `${datePart} ${hours}:${minutes}`;
+  }
+  return datePart;
+}
+
+function isDateFormat(formatCode, numFmtId) {
+  const builtInDateIds = new Set([
+    14, 15, 16, 17, 18, 19, 20, 21, 22,
+    27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
+    45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58
+  ]);
+  if (builtInDateIds.has(Number(numFmtId))) return true;
+  const cleaned = String(formatCode || '')
+    .replace(/"[^"]*"/g, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\\./g, '')
+    .toLowerCase();
+  return /(^|[^a-z])[dmyhs]+([^a-z]|$)/.test(cleaned);
+}
+
+async function createXlsxWorkbook(file) {
+  const zip = new ZipReader(await file.arrayBuffer());
+  const workbookXml = parseXml(await zip.readText('xl/workbook.xml'), 'o catálogo de abas');
+  const relsXml = parseXml(await zip.readText('xl/_rels/workbook.xml.rels'), 'os relacionamentos do Excel');
+
+  const relationships = new Map();
+  for (const rel of xmlElements(relsXml, 'Relationship')) {
+    relationships.set(rel.getAttribute('Id'), rel.getAttribute('Target'));
+  }
+
+  const sheets = xmlElements(workbookXml, 'sheet').map((sheet) => {
+    const relationId = sheet.getAttribute('r:id') || sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const target = relationships.get(relationId);
+    if (!target) return null;
+    const path = target.startsWith('/') ? target.slice(1) : normalizePath(`xl/${target}`);
+    return { name: sheet.getAttribute('name') || 'Aba', path };
+  }).filter(Boolean);
+
+  let sharedStringsCache = null;
+  let stylesCache = null;
+
+  async function getSharedStrings() {
+    if (sharedStringsCache) return sharedStringsCache;
+    if (!zip.has('xl/sharedStrings.xml')) {
+      sharedStringsCache = [];
+      return sharedStringsCache;
+    }
+    const xml = parseXml(await zip.readText('xl/sharedStrings.xml'), 'os textos compartilhados');
+    sharedStringsCache = xmlElements(xml, 'si').map((item) =>
+      xmlElements(item, 't').map((node) => node.textContent || '').join('')
+    );
+    return sharedStringsCache;
+  }
+
+  async function getStyles() {
+    if (stylesCache) return stylesCache;
+    if (!zip.has('xl/styles.xml')) {
+      stylesCache = { cellFormats: [] };
+      return stylesCache;
+    }
+
+    const xml = parseXml(await zip.readText('xl/styles.xml'), 'os estilos da planilha');
+    const customFormats = new Map();
+    for (const item of xmlElements(xml, 'numFmt')) {
+      customFormats.set(Number(item.getAttribute('numFmtId')), item.getAttribute('formatCode') || '');
+    }
+
+    const cellXfs = xmlElements(xml, 'cellXfs')[0];
+    const formats = cellXfs ? Array.from(cellXfs.children).filter((node) => node.localName === 'xf') : [];
+    stylesCache = {
+      cellFormats: formats.map((xf) => {
+        const numFmtId = Number(xf.getAttribute('numFmtId') || 0);
+        return { numFmtId, formatCode: customFormats.get(numFmtId) || '' };
+      })
+    };
+    return stylesCache;
+  }
+
+  async function getSheetRows(sheetName) {
+    const sheet = sheets.find((item) => item.name === sheetName);
+    if (!sheet) throw new Error('Aba selecionada não encontrada.');
+
+    const [xmlText, sharedStrings, styles] = await Promise.all([
+      zip.readText(sheet.path),
+      getSharedStrings(),
+      getStyles()
+    ]);
+
+    const xml = parseXml(xmlText, `a aba ${sheet.name}`);
+    const rows = [];
+
+    for (const rowNode of xmlElements(xml, 'row')) {
+      const rowIndex = Math.max(0, Number(rowNode.getAttribute('r') || rows.length + 1) - 1);
+      const row = [];
+
+      for (const cell of Array.from(rowNode.children).filter((node) => node.localName === 'c')) {
+        const reference = cell.getAttribute('r') || 'A1';
+        const column = excelColumnIndex(reference);
+        const type = cell.getAttribute('t') || '';
+        const styleIndex = Number(cell.getAttribute('s') || -1);
+        let value = '';
+
+        if (type === 'inlineStr') {
+          value = xmlElements(cell, 't').map((node) => node.textContent || '').join('');
+        } else {
+          const valueNode = Array.from(cell.children).find((node) => node.localName === 'v');
+          const raw = valueNode?.textContent ?? '';
+          if (type === 's') value = sharedStrings[Number(raw)] ?? '';
+          else if (type === 'b') value = raw === '1' ? 'Sim' : 'Não';
+          else value = raw;
+        }
+
+        const format = styles.cellFormats[styleIndex];
+        if (value !== '' && format && isDateFormat(format.formatCode, format.numFmtId) && !Number.isNaN(Number(value))) {
+          value = excelSerialToDate(Number(value));
+        }
+
+        row[column] = cleanText(value);
+      }
+
+      rows[rowIndex] = row;
+    }
+
+    for (let index = 0; index < rows.length; index += 1) {
+      if (!rows[index]) rows[index] = [];
+    }
+    return rows;
+  }
+
+  return {
+    fileName: file.name,
+    sheetNames: sheets.map((sheet) => sheet.name),
+    getSheetRows
+  };
+}
+
+function detectDelimiter(text) {
+  const sampleLines = text.split(/\r\n|\n|\r/).filter(Boolean).slice(0, 8);
+  const candidates = [';', '\t', ',', '|'];
+  let best = ';';
+  let bestScore = -1;
+
+  for (const delimiter of candidates) {
+    const counts = sampleLines.map((line) => splitDelimitedLine(line, delimiter).length);
+    const average = counts.reduce((sum, value) => sum + value, 0) / Math.max(counts.length, 1);
+    const variation = counts.reduce((sum, value) => sum + Math.abs(value - average), 0);
+    const score = average - variation;
+    if (average > 1 && score > bestScore) {
+      best = delimiter;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+function splitDelimitedLine(line, delimiter) {
+  const output = [];
+  let current = '';
+  let quoted = false;
+
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index];
+    if (character === '"') {
+      if (quoted && line[index + 1] === '"') {
+        current += '"';
+        index += 1;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (character === delimiter && !quoted) {
+      output.push(current);
+      current = '';
+    } else {
+      current += character;
+    }
+  }
+  output.push(current);
+  return output.map((value) => cleanText(value));
+}
+
+async function createCsvWorkbook(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let text = '';
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    text = new TextDecoder('windows-1252').decode(bytes);
+  }
+  text = text.replace(/^\uFEFF/, '');
+  const delimiter = detectDelimiter(text);
+  const rows = text.split(/\r\n|\n|\r/).filter((line) => line.trim() !== '').map((line) => splitDelimitedLine(line, delimiter));
+  return {
+    fileName: file.name,
+    sheetNames: ['CSV'],
+    async getSheetRows() { return rows; }
+  };
+}
+
+async function readWorkbook(file) {
+  const extension = file.name.split('.').pop().toLowerCase();
+  if (extension === 'csv' || extension === 'txt') return createCsvWorkbook(file);
+  if (extension === 'xlsx' || extension === 'xlsm') return createXlsxWorkbook(file);
+  if (extension === 'xlsb') throw new Error('O formato .xlsb não é suportado diretamente pelo navegador. Abra a People BI no Excel e salve a aba utilizada como .xlsx ou .csv.');
+  throw new Error('Formato não suportado. Use .xlsx, .xlsm ou .csv.');
+}
+
+/* =========================================================
+   MAPEAMENTO FLEXÍVEL DA PEOPLE BI
+   ========================================================= */
+
+function findHeaderRow(rows) {
+  let best = { index: 0, score: -1, mapping: {} };
+  const limit = Math.min(rows.length, 40);
+
+  for (let rowIndex = 0; rowIndex < limit; rowIndex += 1) {
+    const row = rows[rowIndex] || [];
+    const mapping = mapHeaders(row);
+    const mappedCount = Object.values(mapping).filter((index) => index >= 0).length;
+    const requiredBonus = mapping.nome >= 0 ? 4 : 0;
+    const score = mappedCount + requiredBonus;
+    if (score > best.score) best = { index: rowIndex, score, mapping };
+  }
+  return best;
+}
+
+function mapHeaders(headerRow) {
+  const normalizedHeaders = headerRow.map((value) => normalizeText(value));
+  const mapping = {};
+
+  for (const [field, aliases] of Object.entries(FIELD_ALIASES)) {
+    let index = -1;
+    const normalizedAliases = aliases.map(normalizeText);
+
+    for (let headerIndex = 0; headerIndex < normalizedHeaders.length; headerIndex += 1) {
+      const header = normalizedHeaders[headerIndex];
+      if (!header) continue;
+      if (normalizedAliases.includes(header)) {
+        index = headerIndex;
+        break;
+      }
+    }
+
+    if (index < 0) {
+      for (let headerIndex = 0; headerIndex < normalizedHeaders.length; headerIndex += 1) {
+        const header = normalizedHeaders[headerIndex];
+        if (!header) continue;
+        if (normalizedAliases.some((alias) => alias.length >= 6 && (header.includes(alias) || alias.includes(header)))) {
+          index = headerIndex;
+          break;
+        }
+      }
+    }
+
+    mapping[field] = index;
+  }
+  return mapping;
+}
+
+function mappingSummary(mapping) {
+  const labels = {
+    nome: 'Nome', cpf: 'CPF', matricula: 'Matrícula', idSonova: 'ID Sonova', email: 'E-mail',
+    funcao: 'Função', area: 'Área', centroCusto: 'Centro de custo', empresa: 'Empresa', cnpj: 'CNPJ',
+    admissao: 'Admissão', desligamento: 'Desligamento', situacao: 'Situação', gestorNome: 'Gestor',
+    gestorMatricula: 'Matrícula do gestor', gestorEmail: 'E-mail do gestor', unidade: 'Unidade'
+  };
+  const found = Object.entries(mapping).filter(([, index]) => index >= 0).map(([field]) => labels[field]);
+  const missing = Object.entries(mapping).filter(([, index]) => index < 0).map(([field]) => labels[field]);
+  return { found, missing };
+}
+
+function cellValue(row, mapping, field) {
+  const index = mapping[field];
+  if (index < 0) return '';
+  return cleanText(row[index]);
+}
+
+function buildEmployees(rows, headerIndex, mapping) {
+  const employees = [];
+
+  for (let rowIndex = headerIndex + 1; rowIndex < rows.length; rowIndex += 1) {
+    const row = rows[rowIndex] || [];
+    const name = cellValue(row, mapping, 'nome');
+    if (!name) continue;
+
+    const employee = {
+      rowNumber: rowIndex + 1,
+      nome: name,
+      cpf: cellValue(row, mapping, 'cpf'),
+      matricula: cellValue(row, mapping, 'matricula'),
+      idSonova: cellValue(row, mapping, 'idSonova'),
+      email: cellValue(row, mapping, 'email'),
+      funcao: cellValue(row, mapping, 'funcao'),
+      area: cellValue(row, mapping, 'area'),
+      centroCusto: cellValue(row, mapping, 'centroCusto'),
+      empresa: cellValue(row, mapping, 'empresa'),
+      cnpj: cellValue(row, mapping, 'cnpj'),
+      admissao: cellValue(row, mapping, 'admissao'),
+      desligamento: cellValue(row, mapping, 'desligamento'),
+      situacao: cellValue(row, mapping, 'situacao'),
+      gestorNome: cellValue(row, mapping, 'gestorNome'),
+      gestorMatricula: cellValue(row, mapping, 'gestorMatricula'),
+      gestorEmail: cellValue(row, mapping, 'gestorEmail'),
+      unidade: cellValue(row, mapping, 'unidade')
+    };
+
+    employee.key = onlyDigits(employee.cpf)
+      || `${normalizeText(employee.matricula)}|${normalizeText(employee.nome)}`
+      || `linha-${employee.rowNumber}`;
+
+    employees.push(employee);
+  }
+
+  return employees;
+}
+
+function rebuildEmployeeIndex() {
+  state.employeeIndex = { byMat: new Map(), byName: new Map(), byEmail: new Map() };
+  for (const employee of state.employees) {
+    const mat = normalizeText(employee.matricula);
+    const numericMat = onlyDigits(employee.matricula).replace(/^0+/, '');
+    if (mat) state.employeeIndex.byMat.set(mat, employee);
+    if (numericMat) state.employeeIndex.byMat.set(numericMat, employee);
+    if (employee.nome) state.employeeIndex.byName.set(normalizeText(employee.nome), employee);
+    if (employee.email) state.employeeIndex.byEmail.set(extractEmail(employee.email).toLowerCase(), employee);
+  }
+}
+
+function resolveManager(employee) {
+  if (!employee) return { manager: null, reason: 'Nenhum colaborador selecionado.' };
+
+  if (employee.gestorEmail) {
+    const byEmail = state.employeeIndex.byEmail.get(extractEmail(employee.gestorEmail).toLowerCase());
+    if (byEmail) return { manager: byEmail, reason: 'Localizado pelo e-mail da chefia imediata.' };
+    return {
+      manager: {
+        nome: employee.gestorNome || 'Gestor informado na base',
+        email: employee.gestorEmail,
+        matricula: employee.gestorMatricula,
+        funcao: ''
+      },
+      reason: 'E-mail do gestor informado diretamente na linha do colaborador.'
+    };
+  }
+
+  const normalizedMat = normalizeText(employee.gestorMatricula);
+  const numericMat = onlyDigits(employee.gestorMatricula).replace(/^0+/, '');
+  const byMat = state.employeeIndex.byMat.get(normalizedMat) || state.employeeIndex.byMat.get(numericMat);
+  if (byMat) return { manager: byMat, reason: 'Localizado pela matrícula da chefia imediata.' };
+
+  const byName = state.employeeIndex.byName.get(normalizeText(employee.gestorNome));
+  if (byName) return { manager: byName, reason: 'Localizado pelo nome da chefia imediata.' };
+
+  return { manager: null, reason: 'Gestor não localizado automaticamente. Escolha um responsável na lista.' };
+}
+
+
+/* =========================================================
+   MODELO DE CASO E REGRAS DE GOVERNANÇA
+   ========================================================= */
+
+function generateCaseId(employee) {
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const identity = onlyDigits(employee.matricula).slice(-5) || onlyDigits(employee.cpf).slice(-5) || String(Date.now()).slice(-5);
+  let base = `OFF-${stamp}-${identity}`;
+  let id = base; let n = 2;
+  while (state.data.cases[id]) id = `${base}-${n++}`;
+  return id;
+}
+
+function employeeSnapshot(employee) {
+  const fields = ['key','nome','cpf','matricula','idSonova','email','funcao','area','centroCusto','empresa','cnpj','admissao','desligamento','situacao','gestorNome','gestorMatricula','gestorEmail','unidade'];
+  return Object.fromEntries(fields.map((f)=>[f, employee?.[f] || '']));
+}
+
+function createDraftCase(employee) {
+  const auto = resolveManager(employee);
+  const manager = auto.manager || {};
+  const id = generateCaseId(employee);
+  return {
+    id,
+    employeeKey: employee.key,
+    employee: employeeSnapshot(employee),
+    manager: { key: manager.key || manager.matricula || '', nome: manager.nome || employee.gestorNome || '', email: manager.email || employee.gestorEmail || '' },
+    managerResolution: auto.reason,
+    profile: {
+      terminationDate: toDateInput(employee.desligamento),
+      terminationTime: state.config.defaultCutoff || '18:00',
+      terminationType: 'Involuntário',
+      immediateBlock: false,
+      privilegedAccess: false,
+      confidentialCase: false,
+      operationNote: '',
+      owner: state.config.ownerName || ''
+    },
+    tasks: {
+      sonnet: { status: 'pending', evidence: '', completedAt: '' },
+      terminationTI: { status: 'pending', evidence: '', completedAt: '' },
+      adp: { status: 'pending', evidence: '', completedAt: '' }
+    },
+    communications: {
+      thirdParty: { status: 'pending', generatedAt: '', completedAt: '', naReason: '', naApprover: '', draft: {} },
+      internal: { status: 'pending', generatedAt: '', completedAt: '', draft: {} },
+      manager: { status: 'pending', generatedAt: '', completedAt: '', draft: {} }
+    },
+    selectedServices: {},
+    createdAt: nowISO(),
+    startedAt: '',
+    updatedAt: nowISO(),
+    closedAt: '',
+    audit: []
+  };
+}
+
+function addAudit(caseItem, event, detail='') {
+  caseItem.audit = Array.isArray(caseItem.audit) ? caseItem.audit : [];
+  caseItem.audit.push({ at: nowISO(), event, detail, actor: caseItem.profile?.owner || state.config.ownerName || 'RH / DP' });
+  caseItem.updatedAt = nowISO();
+}
+
+function normalizeCase(caseItem) {
+  caseItem.employee ||= {};
+  caseItem.manager ||= { key:'',nome:'',email:'' };
+  caseItem.profile = { terminationDate:'',terminationTime:state.config.defaultCutoff || '18:00',terminationType:'Involuntário',immediateBlock:false,privilegedAccess:false,confidentialCase:false,operationNote:'',owner:state.config.ownerName, ...(caseItem.profile || {}) };
+  caseItem.tasks ||= {};
+  ['sonnet','terminationTI','adp'].forEach((id)=> caseItem.tasks[id] = { status:'pending',evidence:'',completedAt:'', ...(caseItem.tasks[id] || {}) });
+  caseItem.communications ||= {};
+  ['thirdParty','internal','manager'].forEach((id)=> caseItem.communications[id] = { status:'pending',generatedAt:'',completedAt:'',draft:{}, ...(caseItem.communications[id] || {}) });
+  caseItem.selectedServices ||= {};
+  caseItem.audit ||= [];
+  return caseItem;
+}
+
+function findOpenCaseByEmployee(employeeKey) {
+  return Object.values(state.data.cases).find((c)=>c.employeeKey===employeeKey && !c.closedAt) || null;
+}
+
+function persistCurrentCase() {
+  if (!state.currentCase || !state.currentCasePersisted) return;
+  state.currentCase.updatedAt = nowISO();
+  state.data.cases[state.currentCase.id] = state.currentCase;
+  saveStore();
+  updateDashboard();
+  renderCaseTable();
+}
+
+function startCurrentCase() {
+  if (!state.currentCase || !state.selectedEmployee) return;
+  syncFormToCase();
+  const c = state.currentCase;
+  if (!c.profile.terminationDate || !c.profile.terminationTime) { showToast('Informe a data e o horário do corte.'); return; }
+  if (!cleanText(c.profile.owner)) { showToast('Informe o responsável pela execução.'); return; }
+  if (!state.currentCasePersisted) {
+    c.startedAt = nowISO();
+    addAudit(c, 'Caso iniciado', `Caso ${c.id} aberto para ${c.employee.nome}.`);
+    state.currentCasePersisted = true;
+  } else {
+    addAudit(c, 'Dados do caso atualizados', 'Classificação, responsável ou dados operacionais revisados.');
+  }
+  seedCommunicationDrafts(c, true);
+  persistCurrentCase();
+  enableOperationalSections(true);
+  renderAllCaseViews();
+  showToast('Caso salvo e fluxo liberado.');
+}
+
+function syncFormToCase() {
+  const c = state.currentCase; if (!c) return;
+  c.profile.terminationDate = $('terminationDate').value;
+  c.profile.terminationTime = $('terminationTime').value;
+  c.profile.terminationType = $('terminationType').value;
+  c.profile.owner = cleanText($('caseOwner').value) || state.config.ownerName;
+  c.profile.immediateBlock = $('immediateBlock').checked;
+  c.profile.privilegedAccess = $('privilegedAccess').checked;
+  c.profile.confidentialCase = $('confidentialCase').checked;
+  c.profile.operationNote = $('operationNote').value.trim();
+  c.manager.email = cleanText($('managerEmail').value);
+  const managerOption = $('managerSelect').selectedOptions[0];
+  if (managerOption) c.manager.nome = managerOption.dataset.name || c.manager.nome || c.employee.gestorNome;
+}
+
+function caseDeadline(c) {
+  const date = c?.profile?.terminationDate; const time = c?.profile?.terminationTime;
+  if (!date || !time) return null;
+  const d = new Date(`${date}T${time}:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function riskInfo(c) {
+  if (!c) return { level:'Não avaliado', className:'neutral', score:0, reason:'Selecione um caso.' };
+  let score=0; const reasons=[];
+  if (c.profile.immediateBlock) { score+=4; reasons.push('bloqueio imediato'); }
+  if (c.profile.privilegedAccess) { score+=3; reasons.push('perfil privilegiado'); }
+  if (c.profile.confidentialCase) { score+=2; reasons.push('confidencial'); }
+  if (c.profile.terminationType==='Involuntário') { score+=2; reasons.push('desligamento involuntário'); }
+  const deadline=caseDeadline(c);
+  if (deadline && !c.closedAt) {
+    const hours=(deadline.getTime()-Date.now())/3600000;
+    if (hours<=24 && hours>=0) { score+=1; reasons.push('corte em até 24h'); }
+    if (hours<0) { score+=2; reasons.push('SLA vencido'); }
+  }
+  if (score>=6) return { level:'Crítico', className:'danger', score, reason:reasons.join(', ') || 'combinação crítica' };
+  if (score>=3) return { level:'Alto', className:'warning', score, reason:reasons.join(', ') };
+  return { level:'Padrão', className:'success', score, reason:reasons.join(', ') || 'sem agravantes informados' };
+}
+
+function communicationComplete(comm) { return ['sent','na'].includes(comm?.status); }
+function taskDone(c,id) { return c?.tasks?.[id]?.status==='done'; }
+function stepDone(c,index) {
+  const def=TASK_DEFINITIONS[index];
+  if (def.id==='sonnet' || def.id==='terminationTI' || def.id==='adp') return taskDone(c,def.id);
+  if (def.communication) return communicationComplete(c.communications[def.communication]);
+  if (def.closure) return Boolean(c.closedAt);
+  return false;
+}
+function firstFiveReady(c) { return [0,1,2,3,4].every((i)=>stepDone(c,i)); }
+function allRequirements(c) {
+  const checks = [
+    { label:'Sonnet concluído', ok:taskDone(c,'sonnet') },
+    { label:'Chamado TI registrado', ok:taskDone(c,'terminationTI') },
+    { label:'ADP concluída', ok:taskDone(c,'adp') },
+    { label:'Terceiros enviados ou exceção aprovada', ok:communicationComplete(c.communications.thirdParty) },
+    { label:'Grupo interno e gestor comunicados', ok:c.communications.internal.status==='sent' },
+    { label:'Data e horário de corte informados', ok:Boolean(c.profile.terminationDate && c.profile.terminationTime) },
+    { label:'Responsável identificado', ok:Boolean(cleanText(c.profile.owner)) },
+    { label:'Gestor com e-mail válido', ok:isValidEmail(c.manager.email) }
+  ];
+  return { checks, ok:checks.every((x)=>x.ok) };
+}
+function caseProgress(c) { return TASK_DEFINITIONS.filter((_,i)=>stepDone(c,i)).length; }
+function nextAction(c) {
+  const idx=TASK_DEFINITIONS.findIndex((_,i)=>!stepDone(c,i));
+  return idx<0 ? 'Caso encerrado' : TASK_DEFINITIONS[idx].title;
+}
+function lifecycle(c) {
+  if (c.closedAt) return { label:'Concluído', className:'success' };
+  if (firstFiveReady(c)) return { label:'Pronto para encerrar', className:'purple' };
+  if (caseProgress(c)>0 || c.startedAt) return { label:'Em execução', className:'warning' };
+  return { label:'Rascunho', className:'neutral' };
+}
+function deadlineInfo(c) {
+  const d=caseDeadline(c);
+  if (!d) return { label:'Não informado', meta:'Defina a data e o horário.', className:'' };
+  const diff=d.getTime()-Date.now();
+  const formatted=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(d);
+  if (c.closedAt) return { label:formatted, meta:`Encerrado em ${displayDateTime(c.closedAt)}.`, className:'success' };
+  if (diff<0) return { label:`Vencido · ${formatted}`, meta:`Atraso de ${Math.max(1,Math.ceil(Math.abs(diff)/3600000))} hora(s).`, className:'danger' };
+  const hours=Math.ceil(diff/3600000);
+  if (hours<=24) return { label:formatted, meta:`Restam aproximadamente ${hours} hora(s).`, className:'warning' };
+  return { label:formatted, meta:`Prazo programado em ${Math.ceil(hours/24)} dia(s).`, className:'' };
+}
+
+function reopenClosedCase(c, reason) {
+  if (!c.closedAt) return;
+  c.closedAt='';
+  addAudit(c,'Caso reaberto',reason || 'Alteração realizada após o encerramento.');
+}
+
+function completeTask(id) {
+  const c=state.currentCase; if (!c) return;
+  const index=TASK_DEFINITIONS.findIndex((d)=>d.id===id);
+  if (index>0 && !stepDone(c,index-1)) { showToast('Conclua a etapa anterior primeiro.'); return; }
+  const input=document.querySelector(`[data-evidence="${id}"]`);
+  const evidence=cleanText(input?.value);
+  if (!evidence) { showToast('Registre a evidência antes de concluir.'); input?.focus(); return; }
+  reopenClosedCase(c,'Uma etapa operacional foi alterada.');
+  c.tasks[id]={ status:'done', evidence, completedAt:nowISO() };
+  addAudit(c,'Etapa concluída',`${TASK_DEFINITIONS[index].title}: ${evidence}`);
+  persistCurrentCase(); renderAllCaseViews(); showToast('Etapa concluída.');
+}
+
+function reopenTask(id) {
+  const c=state.currentCase; if (!c) return;
+  if (!confirm('Reabrir esta etapa? As evidências posteriores serão preservadas, mas o caso deixará de estar pronto para encerramento.')) return;
+  reopenClosedCase(c,'Uma etapa foi reaberta para revisão.');
+  c.tasks[id].status='pending'; c.tasks[id].completedAt='';
+  addAudit(c,'Etapa reaberta',TASK_DEFINITIONS.find((d)=>d.id===id)?.title || id);
+  persistCurrentCase(); renderAllCaseViews();
+}
+
+function closeCurrentCase() {
+  const c=state.currentCase; if (!c) return;
+  const readiness=allRequirements(c);
+  if (!readiness.ok) { showToast('Ainda existem requisitos pendentes para o encerramento.'); return; }
+  c.closedAt=nowISO();
+  addAudit(c,'Caso encerrado',`Todas as etapas obrigatórias foram validadas. Risco final: ${riskInfo(c).level}.`);
+  persistCurrentCase(); renderAllCaseViews(); showToast('Caso encerrado e registrado.');
+}
+
+/* =========================================================
+   SELEÇÃO, PEOPLE BI E QUALIDADE DA BASE
+   ========================================================= */
+
+function renderEmployeeResults() {
+  const box=$('employeeResults');
+  if (!state.employees.length) { box.innerHTML='<div class="empty-state">Carregue uma base para iniciar.</div>'; return; }
+  const q=normalizeText($('employeeSearch').value); const qd=onlyDigits($('employeeSearch').value); const filter=$('employeeFilter').value;
+  const list=state.employees.filter((e)=>{
+    if (filter==='terminated' && !e.desligamento) return false;
+    if (filter==='active' && e.desligamento) return false;
+    if (filter==='hasCase' && !Object.values(state.data.cases).some((c)=>c.employeeKey===e.key)) return false;
+    if (!q) return true;
+    return normalizeText(e.nome).includes(q) || (qd && onlyDigits(e.cpf).includes(qd)) || normalizeText(e.matricula).includes(q) || normalizeText(e.idSonova).includes(q);
+  }).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  if (!list.length) { box.innerHTML='<div class="empty-state">Nenhum colaborador encontrado.</div>'; return; }
+  box.innerHTML=list.slice(0,100).map((e)=>{
+    const open=findOpenCaseByEmployee(e.key); const selected=state.selectedEmployee?.key===e.key;
+    return `<button class="employee-row ${selected?'selected':''}" type="button" data-employee-key="${escapeHtml(e.key)}">
+      <div><strong>${escapeHtml(e.nome)}</strong><small>CPF <span class="sensitive">${escapeHtml(formatCPF(e.cpf))}</span> · Mat. ${escapeHtml(e.matricula||'—')}</small></div>
+      <div><strong>${escapeHtml(e.funcao||'Função não informada')}</strong><small>${escapeHtml(e.area||e.centroCusto||'Área não informada')}</small></div>
+      <div><strong>${open ? escapeHtml(open.id) : 'Novo caso'}</strong><small>${escapeHtml(e.desligamento ? `Desligamento ${formatDateBR(e.desligamento)}` : (e.situacao||'Sem data'))}</small></div>
+    </button>`;
+  }).join('') + (list.length>100?'<div class="empty-state">Refine a busca para ver os demais resultados.</div>':'');
+}
+
+function selectEmployee(employeeKey) {
+  const employee=state.employees.find((e)=>e.key===employeeKey); if (!employee) return;
+  state.selectedEmployee=employee;
+  const existing=findOpenCaseByEmployee(employee.key);
+  if (existing) { state.currentCase=normalizeCase(existing); state.currentCasePersisted=true; }
+  else { state.currentCase=createDraftCase(employee); state.currentCasePersisted=false; }
+  renderSelectedEmployee();
+  enableOperationalSections(state.currentCasePersisted);
+  renderAllCaseViews();
+  renderEmployeeResults();
+  $('employeePanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function populateManagerSelect() {
+  const select=$('managerSelect'); const c=state.currentCase;
+  const employees=state.employees.length ? state.employees.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')) : [];
+  let options='<option value="">— informe ou escolha —</option>';
+  const currentEmail=(c.manager.email||'').toLowerCase();
+  const included=new Set();
+  if (c.manager.nome || c.manager.email) {
+    const value=c.manager.key || c.manager.email || 'current'; included.add(String(value));
+    options += `<option value="${escapeHtml(String(value))}" data-name="${escapeHtml(c.manager.nome)}" data-email="${escapeHtml(c.manager.email)}">${escapeHtml(c.manager.nome||'Gestor informado')} — ${escapeHtml(c.manager.email||'sem e-mail')}</option>`;
+  }
+  employees.forEach((m)=>{
+    const value=m.key; if (included.has(String(value))) return;
+    options += `<option value="${escapeHtml(value)}" data-name="${escapeHtml(m.nome)}" data-email="${escapeHtml(m.email)}">${escapeHtml(m.nome)} — ${escapeHtml(m.email||m.funcao||'sem e-mail')}</option>`;
+  });
+  select.innerHTML=options;
+  const match=Array.from(select.options).find((o)=>extractEmail(o.dataset.email||'').toLowerCase()===currentEmail && currentEmail);
+  select.value=match?.value || '';
+}
+
+function renderSelectedEmployee() {
+  const e=state.selectedEmployee; const c=state.currentCase;
+  if (!e || !c) { $('employeePanel').classList.add('hidden'); return; }
+  $('employeePanel').classList.remove('hidden');
+  $('employeeName').textContent=e.nome;
+  $('employeeRole').textContent=[e.funcao,e.area,e.empresa].filter(Boolean).join(' · ') || 'Dados funcionais não informados';
+  $('employeeSituation').textContent=e.situacao || (e.desligamento ? 'Com desligamento':'Situação não informada');
+  const items=[
+    ['CPF',`<span class="sensitive">${escapeHtml(formatCPF(e.cpf))}</span>`],
+    ['Matrícula / ID Sonova',`${escapeHtml(e.matricula||'—')} / ${escapeHtml(e.idSonova||'—')}`],
+    ['E-mail',`<span class="sensitive">${escapeHtml(e.email||'—')}</span>`],
+    ['Gestor na People BI',escapeHtml(e.gestorNome||'—')],
+    ['Unidade',escapeHtml(e.unidade||'—')],
+    ['Centro de custo',escapeHtml(e.centroCusto||'—')],
+    ['Admissão',escapeHtml(formatDateBR(e.admissao))],
+    ['Desligamento na base',escapeHtml(formatDateBR(e.desligamento))]
+  ];
+  $('employeeData').innerHTML=items.map(([k,v])=>`<div class="data-item"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  populateManagerSelect();
+  $('managerEmail').value=c.manager.email || '';
+  $('managerResolution').textContent=c.managerResolution || 'Gestor selecionado para este caso.';
+  $('terminationDate').value=c.profile.terminationDate || '';
+  $('terminationTime').value=c.profile.terminationTime || state.config.defaultCutoff;
+  $('terminationType').value=c.profile.terminationType || 'Involuntário';
+  $('caseOwner').value=c.profile.owner || state.config.ownerName;
+  $('immediateBlock').checked=Boolean(c.profile.immediateBlock);
+  $('privilegedAccess').checked=Boolean(c.profile.privilegedAccess);
+  $('confidentialCase').checked=Boolean(c.profile.confidentialCase);
+  $('operationNote').value=c.profile.operationNote || '';
+  $('btnStartCase').textContent=state.currentCasePersisted ? 'Salvar alterações do caso' : 'Salvar e iniciar caso';
+  $('caseSaveHint').textContent=state.currentCasePersisted ? `Caso ${c.id} salvo neste navegador.` : 'O fluxo será liberado após salvar o caso.';
+}
+
+function renderBaseQuality() {
+  const total=state.employees.length;
+  const withEmail=state.employees.filter((e)=>isValidEmail(e.email)).length;
+  const withTermination=state.employees.filter((e)=>Boolean(e.desligamento)).length;
+  const withManager=state.employees.filter((e)=>Boolean(resolveManager(e).manager?.email)).length;
+  const pct=(n)=> total ? `${Math.round(n/total*100)}%` : '0%';
+  $('qualityGrid').classList.toggle('hidden',!total);
+  $('qualityEmployees').textContent=total;
+  $('qualityManagers').textContent=pct(withManager);
+  $('qualityManagersMeta').textContent=`${withManager} de ${total} com gestor e e-mail localizados`;
+  $('qualityEmails').textContent=pct(withEmail);
+  $('qualityEmailsMeta').textContent=`${withEmail} de ${total} com e-mail corporativo`;
+  $('qualityTerminations').textContent=withTermination;
+}
+
+function mappingSummary(mapping) {
+  const labels={nome:'Nome',cpf:'CPF',matricula:'Matrícula',idSonova:'ID Sonova',email:'E-mail',funcao:'Função',area:'Área',centroCusto:'Centro de custo',empresa:'Empresa',cnpj:'CNPJ',admissao:'Admissão',desligamento:'Desligamento',situacao:'Situação',gestorNome:'Gestor',gestorMatricula:'Matrícula do gestor',gestorEmail:'E-mail do gestor',unidade:'Unidade'};
+  const found=Object.entries(mapping).filter(([,i])=>i>=0).map(([f])=>labels[f]);
+  const missing=Object.entries(mapping).filter(([,i])=>i<0).map(([f])=>labels[f]);
+  return {found,missing};
+}
+
+async function handleFile(file) {
+  hideAlert();
+  try {
+    state.workbook=await readWorkbook(file);
+    $('sheetSelect').innerHTML=state.workbook.sheetNames.map((name)=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    $('importControls').classList.remove('hidden');
+    await previewSelectedSheet();
+    $('baseStatus').textContent=`Arquivo: ${file.name}`;
+    showAlert('Arquivo lido. Revise a aba e carregue os registros.','info');
+  } catch (error) { showAlert(error.message || 'Não foi possível ler o arquivo.','danger'); }
+}
+
+async function previewSelectedSheet() {
+  if (!state.workbook) return;
+  const rows=await state.workbook.getSheetRows($('sheetSelect').value);
+  const detected=findHeaderRow(rows);
+  state.currentHeaderRow=detected.index; state.currentMapping=detected.mapping;
+  $('headerRowView').value=`Linha ${detected.index+1}`;
+  const summary=mappingSummary(detected.mapping);
+  $('mappingBox').innerHTML=`<strong>Campos localizados:</strong> ${escapeHtml(summary.found.join(', ')||'nenhum')}<br><strong>Não localizados:</strong> ${escapeHtml(summary.missing.join(', ')||'nenhum')}`;
+}
+
+async function loadSelectedSheet() {
+  if (!state.workbook) return;
+  try {
+    const rows=await state.workbook.getSheetRows($('sheetSelect').value);
+    const detected=findHeaderRow(rows);
+    if (detected.mapping.nome<0) throw new Error('Não foi possível localizar a coluna de nome do colaborador.');
+    state.currentHeaderRow=detected.index; state.currentMapping=detected.mapping;
+    state.employees=buildEmployees(rows,detected.index,detected.mapping);
+    rebuildEmployeeIndex();
+    if (!state.employees.length) throw new Error('Nenhum colaborador válido foi encontrado na aba.');
+    $('employeeSearch').disabled=false; $('employeeFilter').disabled=false;
+    enableSection('sectionEmployee',true);
+    $('baseStatus').textContent=`${state.employees.length} registros carregados`;
+    renderEmployeeResults(); renderBaseQuality();
+    showAlert(`${state.employees.length} registro(s) carregado(s). A People BI permanece somente na memória desta página.`,'info');
+  } catch (error) { showAlert(error.message || 'Falha ao carregar a aba.','danger'); }
+}
+
+function clearBase() {
+  state.workbook=null; state.employees=[]; state.employeeIndex={byMat:new Map(),byName:new Map(),byEmail:new Map()};
+  state.selectedEmployee=null; state.currentCase=null; state.currentCasePersisted=false;
+  $('fileInput').value=''; $('importControls').classList.add('hidden'); $('qualityGrid').classList.add('hidden');
+  $('baseStatus').textContent='People BI não carregada';
+  $('employeeResults').innerHTML='<div class="empty-state">Carregue uma base para iniciar.</div>';
+  $('employeePanel').classList.add('hidden');
+  enableSection('sectionEmployee',false); enableOperationalSections(false); renderAllCaseViews();
+}
+
+/* =========================================================
+   COMUNICAÇÕES E ARQUIVOS .EML
+   ========================================================= */
+
+function selectedServices(c) {
+  const configured=parseRecipientEntries(state.config.services.replace(/;/g,'\n'));
+  return configured.filter((s)=>c.selectedServices[s] !== false);
+}
+
+function managerDetails(c) { return { name:c.manager.nome || c.employee.gestorNome || 'Gestor', email:c.manager.email || c.employee.gestorEmail || '' }; }
+function cutoffText(c) {
+  const d=caseDeadline(c);
+  return d ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(d) : 'não informado';
+}
+function taskStatusLines(c) {
+  return ['sonnet','terminationTI','adp'].map((id)=>{
+    const def=TASK_DEFINITIONS.find((d)=>d.id===id); const t=c.tasks[id];
+    return `- ${def.title}: ${t.status==='done' ? `concluído em ${displayDateTime(t.completedAt)} (${t.evidence})` : 'pendente'}`;
+  });
+}
+
+function buildEmailDrafts(c) {
+  const e=c.employee; const manager=managerDetails(c); const services=selectedServices(c);
+  const internal=dedupeRecipients([...parseRecipientEntries(state.config.internalRecipients), manager.email ? `${manager.name} <${manager.email}>`:'']);
+  const thirdTo=parseRecipientEntries(state.config.thirdPartyRecipients);
+  const confidential=c.profile.confidentialCase ? 'ATENÇÃO: comunicação confidencial. Restrinja o compartilhamento às pessoas necessárias.\n\n' : '';
+  const signature=state.config.signature.trim();
+  return {
+    thirdParty: {
+      to: thirdTo.join('; '),
+      subject: `Offboarding | Cancelamento de acessos | ${e.nome} | ${c.id}`,
+      body: [
+        'Prezados,', '',
+        confidential.trim(),
+        'Solicitamos o bloqueio dos acessos administrados por sua área ou fornecedor para o colaborador abaixo.', '',
+        `Caso: ${c.id}`,
+        `Colaborador: ${e.nome}`,
+        `CPF: ${formatCPF(e.cpf)}`,
+        `Matrícula / ID Sonova: ${e.matricula||'—'} / ${e.idSonova||'—'}`,
+        `Empresa / unidade: ${e.empresa||'—'} / ${e.unidade||'—'}`,
+        `Data e horário do corte: ${cutoffText(c)}`,
+        `Bloqueio imediato: ${c.profile.immediateBlock ? 'Sim':'Não'}`, '',
+        'Serviços e acessos a verificar:',
+        ...(services.length ? services.map((s)=>`- ${s}`) : ['- Todos os acessos vinculados ao colaborador']), '',
+        'Favor confirmar a execução do bloqueio ou informar eventual impedimento.', '', signature
+      ].filter((line,index,arr)=> !(line==='' && arr[index-1]==='')).join('\n')
+    },
+    internal: {
+      to: internal.map(extractEmail).join('; '),
+      subject: `Offboarding | Ações de desligamento | ${e.nome} | ${c.id}`,
+      body: [
+        'Prezados,', '', confidential.trim(),
+        'Comunicamos o desligamento abaixo para execução e acompanhamento das ações sob responsabilidade de cada área.', '',
+        `Caso: ${c.id}`,
+        `Colaborador: ${e.nome}`,
+        `Matrícula / ID Sonova: ${e.matricula||'—'} / ${e.idSonova||'—'}`,
+        `Função: ${e.funcao||'—'}`,
+        `Área / centro de custo: ${e.area||'—'} / ${e.centroCusto||'—'}`,
+        `Empresa / unidade: ${e.empresa||'—'} / ${e.unidade||'—'}`,
+        `Gestor responsável: ${manager.name}${manager.email ? ` <${manager.email}>`:''}`,
+        `Data e horário do corte: ${cutoffText(c)}`,
+        `Tipo: ${c.profile.terminationType}`,
+        `Risco operacional: ${riskInfo(c).level}`,
+        c.profile.operationNote ? `Observação operacional: ${c.profile.operationNote}` : '', '',
+        'Controles já registrados:', ...taskStatusLines(c),
+        `- Comunicação a terceiros: ${c.communications.thirdParty.status==='na' ? `não se aplica (${c.communications.thirdParty.naReason})` : (c.communications.thirdParty.status==='sent' ? 'enviada':'pendente')}`, '',
+        'Solicitamos a confirmação dos bloqueios, transferências e demais ações sob a alçada de cada área.', '', signature
+      ].filter((line,index,arr)=>line!=='' || arr[index-1]!=='').join('\n')
+    },
+    manager: {
+      to: manager.email,
+      subject: `Offboarding | Ações do gestor | ${e.nome} | ${c.id}`,
+      body: [
+        `Olá, ${manager.name || 'Gestor(a)'},`, '',
+        `Em razão do desligamento de ${e.nome}, previsto para ${cutoffText(c)}, solicitamos sua atuação nos seguintes pontos:`, '',
+        '- Garantir a devolução de equipamentos, crachá, chaves e demais ativos sob responsabilidade do colaborador.',
+        '- Organizar a transferência de atividades, documentos, contatos, agendas e pendências operacionais.',
+        '- Identificar sistemas, pastas, grupos, caixas compartilhadas ou acessos específicos não contemplados no fluxo padrão.',
+        '- Não solicitar, receber ou compartilhar senhas pessoais do colaborador.',
+        '- Preservar documentos e informações corporativas necessárias à continuidade do negócio.',
+        '- Informar imediatamente ao RH e à TI qualquer risco, acesso não previsto ou necessidade de bloqueio antecipado.', '',
+        c.profile.operationNote ? `Observação do RH: ${c.profile.operationNote}` : '',
+        `Referência do caso: ${c.id}`, '', signature
+      ].filter((line,index,arr)=>line!=='' || arr[index-1]!=='').join('\n')
+    }
+  };
+}
+
+function seedCommunicationDrafts(c, force=false) {
+  const defaults=buildEmailDrafts(c);
+  ['thirdParty','internal','manager'].forEach((type)=>{
+    const comm=c.communications[type];
+    if (force || !comm.draft || !Object.keys(comm.draft).length || comm.status==='pending') {
+      comm.draft={...defaults[type]};
+    }
+  });
+}
+
+function syncEmailFieldsToCase(type) {
+  const c=state.currentCase; if (!c) return;
+  const comm=c.communications[type];
+  if (type==='thirdParty') comm.draft={to:$('thirdPartyTo').value,subject:$('thirdPartySubject').value,body:$('thirdPartyBody').value};
+  if (type==='internal') comm.draft={to:$('internalTo').value,subject:$('internalSubject').value,body:$('internalBody').value};
+  if (type==='manager') comm.draft={to:$('managerTo').value,subject:$('managerSubject').value,body:$('managerBody').value};
+  persistCurrentCase();
+}
+
+function renderServices() {
+  const c=state.currentCase; const list=parseRecipientEntries(state.config.services.replace(/;/g,'\n'));
+  $('serviceList').innerHTML=list.length ? list.map((service)=>`<label class="service-item"><input type="checkbox" data-service="${escapeHtml(service)}" ${c?.selectedServices?.[service]===false?'':'checked'}> ${escapeHtml(service)}</label>`).join('') : '<span class="muted-note">Nenhum serviço configurado.</span>';
+}
+
+function renderCommunications() {
+  const c=state.currentCase;
+  if (!c) return;
+  seedCommunicationDrafts(c,false);
+  const tp=c.communications.thirdParty, internal=c.communications.internal, manager=c.communications.manager;
+  $('thirdPartyTo').value=tp.draft.to||''; $('thirdPartySubject').value=tp.draft.subject||''; $('thirdPartyBody').value=tp.draft.body||'';
+  $('internalTo').value=internal.draft.to||''; $('internalSubject').value=internal.draft.subject||''; $('internalBody').value=internal.draft.body||'';
+  $('managerTo').value=manager.draft.to||''; $('managerSubject').value=manager.draft.subject||''; $('managerBody').value=manager.draft.body||'';
+  renderServices();
+  const setStatus=(id,comm)=>{
+    const el=$(id);
+    const label=comm.status==='sent'?'Enviado':comm.status==='na'?'Não se aplica':comm.status==='generated'?'Rascunho gerado':'Pendente';
+    el.textContent=label; el.className=`communication-status ${communicationComplete(comm)?'done':(comm.status==='pending'?'waiting':'')}`;
+  };
+  setStatus('thirdPartyStatus',tp); setStatus('internalStatus',internal);
+  $('managerStatus').textContent=manager.generatedAt?`Rascunho gerado em ${displayDateTime(manager.generatedAt)}`:'Opcional';
+  $('thirdPartyAudit').textContent=tp.status==='sent' ? `Envio confirmado em ${displayDateTime(tp.completedAt)}.` : tp.status==='na' ? `Exceção registrada em ${displayDateTime(tp.completedAt)} por ${tp.naApprover}.` : tp.generatedAt ? `Rascunho gerado em ${displayDateTime(tp.generatedAt)}; envio ainda não confirmado.` : 'Ainda não gerado ou confirmado.';
+  $('internalAudit').textContent=internal.status==='sent' ? `Envio confirmado em ${displayDateTime(internal.completedAt)}.` : internal.generatedAt ? `Rascunho gerado em ${displayDateTime(internal.generatedAt)}; envio ainda não confirmado.` : 'Ainda não gerado ou confirmado.';
+  $('btnConfirmThirdParty').classList.toggle('hidden',communicationComplete(tp));
+  $('btnReopenThirdParty').classList.toggle('hidden',!communicationComplete(tp));
+  $('btnThirdPartyNA').classList.toggle('hidden',communicationComplete(tp));
+  $('btnConfirmInternal').classList.toggle('hidden',internal.status==='sent');
+  $('btnReopenInternal').classList.toggle('hidden',internal.status!=='sent');
+}
+
+function emailPayload(type) {
+  syncEmailFieldsToCase(type);
+  const draft=state.currentCase.communications[type].draft;
+  return { to:parseRecipientEntries(draft.to).map(extractEmail), subject:draft.subject||'', body:draft.body||'' };
+}
+function utf8Base64(value) { const bytes=new TextEncoder().encode(value); let binary=''; bytes.forEach((b)=>binary+=String.fromCharCode(b)); return btoa(binary); }
+function generateEml(type) {
+  const c=state.currentCase; if (!c) return;
+  if (type==='thirdParty' && !stepDone(c,2)) { showToast('Conclua a etapa ADP antes de gerar a comunicação a terceiros.'); return; }
+  if (type==='internal' && !stepDone(c,3)) { showToast('Conclua a comunicação a terceiros ou registre a exceção primeiro.'); return; }
+  const p=emailPayload(type);
+  if (!p.to.length) { showToast('Informe ao menos um destinatário.'); return; }
+  if (!p.subject || !p.body) { showToast('Assunto e corpo são obrigatórios.'); return; }
+  const CRLF='\r\n';
+  const content=[`To: ${p.to.join('; ')}`,`Subject: =?UTF-8?B?${utf8Base64(p.subject)}?=`,'X-Unsent: 1','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: 8bit','',p.body.replace(/\n/g,CRLF)].join(CRLF);
+  downloadBlob(new Blob([content],{type:'message/rfc822'}),`${type}_${safeFilename(c.employee.nome)}_${safeFilename(c.id)}.eml`);
+  const comm=c.communications[type]; comm.generatedAt=nowISO(); if (comm.status==='pending') comm.status='generated';
+  addAudit(c,'Rascunho de e-mail gerado',`${type==='thirdParty'?'Terceiros':type==='internal'?'Grupo interno + gestor':'Resumo ao gestor'} — arquivo .eml.`);
+  persistCurrentCase(); renderAllCaseViews(); showToast('Arquivo .eml gerado. O envio ainda precisa ser confirmado.');
+}
+
+async function copyEmail(type) {
+  const p=emailPayload(type); const text=`Para: ${p.to.join('; ')}\nAssunto: ${p.subject}\n\n${p.body}`;
+  try { await navigator.clipboard.writeText(text); showToast('E-mail completo copiado.'); }
+  catch { const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('E-mail completo copiado.'); }
+}
+
+function confirmCommunication(type) {
+  const c=state.currentCase; if (!c) return;
+  if (type==='thirdParty' && !stepDone(c,2)) { showToast('Conclua a ADP antes desta confirmação.'); return; }
+  if (type==='internal' && !stepDone(c,3)) { showToast('Conclua a etapa de terceiros primeiro.'); return; }
+  const p=emailPayload(type);
+  if (!p.to.length || p.to.some((e)=>!isValidEmail(e))) { showToast('Revise os destinatários antes de confirmar o envio.'); return; }
+  if (type==='internal' && !isValidEmail(c.manager.email)) { showToast('Informe um e-mail válido para o gestor.'); return; }
+  if (!confirm('Confirma que o e-mail foi efetivamente enviado? Esta confirmação concluirá a etapa.')) return;
+  reopenClosedCase(c,'Uma comunicação foi atualizada.');
+  const comm=c.communications[type]; comm.status='sent'; comm.completedAt=nowISO();
+  addAudit(c,'Envio de e-mail confirmado',type==='thirdParty'?'Corte de acessos de terceiros.':'Grupo interno e gestor.');
+  persistCurrentCase(); renderAllCaseViews();
+  if (type === 'thirdParty') {
+    document.querySelector('[data-email-tab="internal"]')?.click();
+  } else {
+    $('sectionControl').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  showToast(type==='internal' ? 'Envio confirmado. O encerramento foi liberado.' : 'Envio confirmado e a comunicação interna foi aberta.');
+}
+
+function reopenCommunication(type) {
+  const c=state.currentCase; if (!c || !confirm('Reabrir esta comunicação? O caso deixará de estar pronto para encerramento.')) return;
+  reopenClosedCase(c,'Uma comunicação foi reaberta.');
+  const comm=c.communications[type]; comm.status=comm.generatedAt?'generated':'pending'; comm.completedAt=''; comm.naReason=''; comm.naApprover='';
+  addAudit(c,'Comunicação reaberta',type==='thirdParty'?'Terceiros':'Grupo interno e gestor');
+  persistCurrentCase(); renderAllCaseViews();
+}
+
+function saveThirdPartyException() {
+  const c=state.currentCase; if (!c) return;
+  if (!stepDone(c,2)) { showToast('Conclua a ADP antes de registrar a exceção.'); return; }
+  const reason=cleanText($('thirdPartyNAReason').value); const approver=cleanText($('thirdPartyNAApprover').value);
+  if (!reason || !approver) { showToast('Informe a justificativa e o aprovador.'); return; }
+  const comm=c.communications.thirdParty; comm.status='na'; comm.naReason=reason; comm.naApprover=approver; comm.completedAt=nowISO();
+  addAudit(c,'Exceção aprovada',`Terceiros não se aplica. Justificativa: ${reason}. Aprovador: ${approver}.`);
+  $('thirdPartyNABox').classList.add('hidden');
+  persistCurrentCase(); renderAllCaseViews(); showToast('Exceção registrada e próxima etapa liberada.');
+}
+
+/* =========================================================
+   RENDERIZAÇÃO DO FLUXO, PAINEL E AUDITORIA
+   ========================================================= */
+
+function gateUnlocked(c,index) { return index===0 || stepDone(c,index-1); }
+function renderFlow() {
+  const c=state.currentCase;
+  if (!c) { $('gates').innerHTML='<div class="empty-state">Selecione e inicie um caso.</div>'; $('flowMap').innerHTML=''; return; }
+  const progress=caseProgress(c); const total=TASK_DEFINITIONS.length;
+  $('flowStatus').textContent=`${progress}/${total} concluídas`;
+  $('flowStatus').className=`status-chip ${c.closedAt?'success':firstFiveReady(c)?'purple':'warning'}`;
+  $('flowProgress').style.width=`${progress/total*100}%`;
+  $('flowMap').innerHTML=TASK_DEFINITIONS.map((d,i)=>`<div class="flow-node ${stepDone(c,i)?'done':(!stepDone(c,i)&&gateUnlocked(c,i)?'current':'')}"><span>ETAPA ${i+1}</span><strong>${escapeHtml(d.short)}</strong></div>`).join('');
+  $('gates').innerHTML=TASK_DEFINITIONS.map((d,i)=>renderGate(c,d,i)).join('');
+}
+
+function renderGate(c,d,index) {
+  const done=stepDone(c,index), unlocked=gateUnlocked(c,index);
+  const comm=d.communication ? c.communications[d.communication] : null;
+  const exception=comm?.status==='na';
+  const classes=['gate',done?'done':'',exception?'exception':'',!unlocked&&!done?'locked':''].filter(Boolean).join(' ');
+  const stateLabel=done ? (exception?'Exceção aprovada':'Concluída') : unlocked ? 'Liberada para execução' : 'Aguardando etapa anterior';
+  let body='';
+  if (['sonnet','terminationTI','adp'].includes(d.id)) {
+    const task=c.tasks[d.id];
+    body=`<label class="field"><span>${escapeHtml(d.evidenceLabel)}</span><input data-evidence="${d.id}" type="text" value="${escapeHtml(task.evidence||'')}" placeholder="${escapeHtml(d.evidencePlaceholder)}" ${!unlocked&&!done?'disabled':''}></label>
+      <div class="gate-actions">
+        ${done ? `<button class="btn btn-ghost" data-reopen-task="${d.id}" type="button">Reabrir etapa</button>` : `<button class="btn btn-primary" data-complete-task="${d.id}" type="button" ${!unlocked?'disabled':''}>Concluir etapa</button>`}
+        ${task.completedAt?`<span class="muted-note">Concluída em ${escapeHtml(displayDateTime(task.completedAt))}</span>`:''}
+      </div>`;
+  } else if (d.communication) {
+    const tab=d.communication;
+    const detail=comm.status==='sent'?`Envio confirmado em ${displayDateTime(comm.completedAt)}.`:comm.status==='na'?`Não se aplica: ${comm.naReason} — aprovado por ${comm.naApprover}.`:comm.generatedAt?`Rascunho gerado em ${displayDateTime(comm.generatedAt)}; envio pendente.`:'Comunicação ainda não gerada ou confirmada.';
+    body=`<p>${escapeHtml(detail)}</p><div class="gate-actions"><button class="btn btn-secondary" data-go-email="${tab}" type="button" ${!unlocked&&!done?'disabled':''}>Ir para a comunicação</button></div>`;
+  } else {
+    const readiness=allRequirements(c);
+    body=`<ul class="readiness-list">${readiness.checks.map((x)=>`<li class="${x.ok?'ok':''}">${x.ok?'✓':'○'} ${escapeHtml(x.label)}</li>`).join('')}</ul>
+      <div class="gate-actions"><button class="btn btn-success" id="btnCloseCase" type="button" ${readiness.ok&&!c.closedAt?'':'disabled'}>${c.closedAt?'Caso encerrado':'Encerrar e registrar caso'}</button>${c.closedAt?`<span class="muted-note">Encerrado em ${escapeHtml(displayDateTime(c.closedAt))}</span>`:''}</div>`;
+  }
+  return `<article class="${classes}"><div class="gate-head"><div class="gate-title"><div class="gate-number">${done?'✓':index+1}</div><div><h3>${escapeHtml(d.title)}</h3><p>${escapeHtml(d.description)} · Responsável: ${escapeHtml(d.owner)}</p></div></div><div class="gate-status-block"><strong>${escapeHtml(stateLabel)}</strong><small>${done?'Evidência preservada no caso':'Sequência controlada pela central'}</small></div></div><div class="gate-body">${body}</div></article>`;
+}
+
+function updateManagementPanel() {
+  const c=state.currentCase; if (!c) return;
+  const deadline=deadlineInfo(c), risk=riskInfo(c), next=nextAction(c);
+  const card=(id,klass)=>{ const el=$(id); el.className=`management-item ${klass||''}`; };
+  $('mgmtDeadline').textContent=deadline.label; $('mgmtDeadlineMeta').textContent=deadline.meta; card('mgmtDeadlineCard',deadline.className);
+  $('mgmtRisk').textContent=risk.level; $('mgmtRiskMeta').textContent=risk.reason; card('mgmtRiskCard',risk.className);
+  $('mgmtNext').textContent=next; $('mgmtNextMeta').textContent=c.closedAt?'O caso está preservado no histórico.':'A próxima ação é derivada do primeiro controle pendente.'; card('mgmtNextCard',firstFiveReady(c)&&!c.closedAt?'success':'');
+  const comms=[c.communications.thirdParty,c.communications.internal].filter(communicationComplete).length;
+  $('mgmtComms').textContent=`${comms} de 2 confirmadas`;
+  $('mgmtCommsMeta').textContent=`Terceiros: ${c.communications.thirdParty.status} · Interno: ${c.communications.internal.status}`; card('mgmtCommsCard',comms===2?'success':'');
+}
+
+function updateCaseBanner() {
+  const c=state.currentCase; const banner=$('caseBanner');
+  if (!c) { banner.classList.add('hidden'); return; }
+  banner.classList.remove('hidden');
+  $('caseBannerTitle').textContent=c.employee.nome || 'Caso sem colaborador';
+  $('caseBannerMeta').textContent=`${c.employee.funcao||'Função não informada'} · ${c.employee.area||c.employee.empresa||'Área não informada'} · Corte ${cutoffText(c)}`;
+  $('caseIdChip').textContent=c.id;
+  const risk=riskInfo(c), life=lifecycle(c);
+  $('caseRiskChip').textContent=`Risco ${risk.level}`; $('caseRiskChip').className=`status-chip ${risk.className}`;
+  $('caseStatusChip').textContent=life.label; $('caseStatusChip').className=`status-chip ${life.className}`;
+}
+
+function renderAudit() {
+  const c=state.currentCase; const box=$('auditList');
+  if (!c) { box.innerHTML='<div class="empty-state">Selecione um caso para visualizar a trilha.</div>'; return; }
+  const events=(c.audit||[]).slice().reverse();
+  box.innerHTML=events.length ? events.map((a)=>`<div class="audit-item"><span class="audit-dot"></span><strong>${escapeHtml(a.event)}</strong><small>${escapeHtml(displayDateTime(a.at))} · ${escapeHtml(a.actor||'RH / DP')}</small>${a.detail?`<p>${escapeHtml(a.detail)}</p>`:''}</div>`).join('') : '<div class="empty-state">O caso ainda não possui eventos registrados.</div>';
+}
+
+function updateDashboard() {
+  const cases=Object.values(state.data.cases).map(normalizeCase);
+  const open=cases.filter((c)=>!c.closedAt);
+  $('metricOpen').textContent=open.length;
+  $('metricCritical').textContent=open.filter((c)=>riskInfo(c).level==='Crítico').length;
+  $('metricOverdue').textContent=open.filter((c)=>deadlineInfo(c).className==='danger').length;
+  $('metricClosed').textContent=cases.filter((c)=>Boolean(c.closedAt)).length;
+  $('caseCount').textContent=cases.length;
+}
+
+function renderAllCaseViews() {
+  updateCaseBanner(); updateDashboard(); renderCaseTable();
+  if (!state.currentCase) { enableOperationalSections(false); renderAudit(); return; }
+  if (state.currentCasePersisted) { enableOperationalSections(true); }
+  updateManagementPanel(); renderFlow(); renderCommunications(); renderAudit();
+}
+
+function enableOperationalSections(enabled) {
+  enableSection('sectionControl',enabled); enableSection('sectionEmails',enabled); enableSection('sectionAudit',enabled);
+}
+
+/* =========================================================
+   CARTEIRA, EXPORTAÇÃO E BACKUP
+   ========================================================= */
+
+function caseMatchesFilter(c,filter) {
+  if (filter==='open') return !c.closedAt;
+  if (filter==='closed') return Boolean(c.closedAt);
+  if (filter==='critical') return !c.closedAt && riskInfo(c).level==='Crítico';
+  if (filter==='overdue') return !c.closedAt && deadlineInfo(c).className==='danger';
+  return true;
+}
+
+function renderCaseTable() {
+  const body=$('caseTableBody'); const empty=$('caseTableEmpty');
+  const q=normalizeText($('caseSearch')?.value||''); const filter=$('caseFilterStatus')?.value||'all';
+  const list=Object.values(state.data.cases).map(normalizeCase).filter((c)=>caseMatchesFilter(c,filter)).filter((c)=>{
+    if (!q) return true;
+    return normalizeText([c.id,c.employee.nome,c.employee.empresa,c.employee.area,c.manager.nome].join(' ')).includes(q);
+  }).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  empty.style.display=list.length?'none':'block';
+  body.innerHTML=list.map((c)=>{
+    const risk=riskInfo(c), life=lifecycle(c), progress=caseProgress(c);
+    return `<tr><td><strong>${escapeHtml(c.id)}</strong></td><td><strong>${escapeHtml(c.employee.nome||'—')}</strong><br><small>${escapeHtml(c.employee.area||c.employee.empresa||'')}</small></td><td>${escapeHtml(cutoffText(c))}</td><td><span class="status-chip ${risk.className}">${escapeHtml(risk.level)}</span></td><td><div class="progress-text"><span>${progress}/6</span><div class="progress-mini"><i style="width:${progress/6*100}%"></i></div></div></td><td>${escapeHtml(nextAction(c))}</td><td><span class="status-chip ${life.className}">${escapeHtml(life.label)}</span></td><td><div class="table-actions"><button class="table-action" data-open-case="${escapeHtml(c.id)}">Abrir</button><button class="table-action" data-delete-case="${escapeHtml(c.id)}">Excluir</button></div></td></tr>`;
+  }).join('');
+}
+
+function openCase(caseId) {
+  const c=state.data.cases[caseId]; if (!c) return;
+  state.currentCase=normalizeCase(c); state.currentCasePersisted=true; state.selectedEmployee=state.currentCase.employee;
+  enableSection('sectionEmployee',true); renderSelectedEmployee(); enableOperationalSections(true); renderAllCaseViews();
+  $('sectionControl').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deleteCase(caseId) {
+  const c=state.data.cases[caseId]; if (!c || !confirm(`Excluir o caso ${caseId}? Esta ação remove a trilha local.`)) return;
+  delete state.data.cases[caseId];
+  if (state.currentCase?.id===caseId) { state.currentCase=null; state.selectedEmployee=null; state.currentCasePersisted=false; $('employeePanel').classList.add('hidden'); enableOperationalSections(false); }
+  saveStore(); renderAllCaseViews(); showToast('Caso excluído.');
+}
+
+function exportCasesCsv() {
+  const cases=Object.values(state.data.cases).map(normalizeCase);
+  if (!cases.length) { showToast('Não há casos para exportar.'); return; }
+  const header=['ID','Colaborador','CPF','Matrícula','Empresa','Área','Gestor','E-mail gestor','Data corte','Hora corte','Tipo','Risco','Status','Progresso','Próxima ação','Chamado TI','Terceiros','Interno','Criado em','Encerrado em'];
+  const rows=cases.map((c)=>[c.id,c.employee.nome,formatCPF(c.employee.cpf),c.employee.matricula,c.employee.empresa,c.employee.area,c.manager.nome,c.manager.email,c.profile.terminationDate,c.profile.terminationTime,c.profile.terminationType,riskInfo(c).level,lifecycle(c).label,`${caseProgress(c)}/6`,nextAction(c),c.tasks.terminationTI.evidence,c.communications.thirdParty.status,c.communications.internal.status,displayDateTime(c.createdAt),displayDateTime(c.closedAt)]);
+  const csv='\uFEFF'+[header,...rows].map((r)=>r.map(csvEscape).join(';')).join('\r\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`carteira_offboarding_${new Date().toISOString().slice(0,10)}.csv`);
+}
+function exportBackup() {
+  downloadBlob(new Blob([JSON.stringify({version:APP_VERSION,exportedAt:nowISO(),config:state.config,data:state.data},null,2)],{type:'application/json'}),`backup_governanca_desligamentos_${new Date().toISOString().slice(0,10)}.json`);
+}
+async function importBackup(file) {
+  try {
+    const backup=JSON.parse(await file.text());
+    if (!backup?.data?.cases) throw new Error('Backup inválido.');
+    state.config={...clone(DEFAULT_CONFIG),...(backup.config||{})}; state.data={cases:backup.data.cases}; saveStore();
+    state.currentCase=null; state.selectedEmployee=null; state.currentCasePersisted=false; renderConfigFields(); renderAllCaseViews(); showToast('Backup importado.');
+  } catch (error) { showToast(error.message || 'Falha ao importar backup.'); }
+}
+function clearAllCases() {
+  if (!confirm('Apagar todos os casos e trilhas deste navegador?')) return;
+  if (!confirm('Confirmação final: esta ação é irreversível sem um backup JSON.')) return;
+  state.data={cases:{}}; state.currentCase=null; state.selectedEmployee=null; state.currentCasePersisted=false; saveStore(); $('employeePanel').classList.add('hidden'); enableOperationalSections(false); renderAllCaseViews();
+}
+
+/* =========================================================
+   CONFIGURAÇÕES E MODELO DE COLUNAS
+   ========================================================= */
+
+function renderConfigFields() {
+  $('configOwnerName').value=state.config.ownerName; $('configOwnerRole').value=state.config.ownerRole; $('configDefaultCutoff').value=state.config.defaultCutoff;
+  $('configInternalRecipients').value=state.config.internalRecipients; $('configThirdPartyRecipients').value=state.config.thirdPartyRecipients; $('configServices').value=state.config.services; $('configSignature').value=state.config.signature;
+}
+function openConfig() { renderConfigFields(); $('configModal').classList.remove('hidden'); $('configModal').setAttribute('aria-hidden','false'); }
+function closeConfig() { $('configModal').classList.add('hidden'); $('configModal').setAttribute('aria-hidden','true'); }
+function saveConfig() {
+  state.config={
+    ownerName:cleanText($('configOwnerName').value)||DEFAULT_CONFIG.ownerName,
+    ownerRole:cleanText($('configOwnerRole').value)||DEFAULT_CONFIG.ownerRole,
+    defaultCutoff:$('configDefaultCutoff').value||'18:00',
+    internalRecipients:$('configInternalRecipients').value.trim(),
+    thirdPartyRecipients:$('configThirdPartyRecipients').value.trim(),
+    services:$('configServices').value.trim(),
+    signature:$('configSignature').value.trim()||DEFAULT_CONFIG.signature
+  };
+  saveStore(); closeConfig();
+  if (state.currentCase) { seedCommunicationDrafts(state.currentCase,true); persistCurrentCase(); renderAllCaseViews(); }
+  showToast('Configurações salvas.');
+}
+function restoreConfig() { state.config=clone(DEFAULT_CONFIG); renderConfigFields(); showToast('Padrões restaurados na tela. Clique em salvar para aplicar.'); }
+function downloadTemplate() {
+  const header=['Nome Empregado','CPF Empregado','Matrícula','ID SONOVA','E-Mail','Função - Nome','Centro de Resultado - Nome','Centro de Custo','Nome Comercial','CNPJ','Data da Admissão','Data de Desligamento','Situação do Empregado','Chefia Imediata - Nome','Chefia Imediata - Matrícula','Chefia Imediata - E-Mail','Unidade'];
+  const example=['João Exemplo','12345678909','1001','S1001','joao.exemplo@sonova.com','Analista','Recursos Humanos','1000','Sonova Brasil','00.000.000/0001-00','01/01/2024','31/07/2026','Desligado','Maria Gestora','2001','maria.gestora@sonova.com','Matriz'];
+  const csv='\uFEFF'+[header,example].map((r)=>r.map(csvEscape).join(';')).join('\r\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'modelo_people_bi_offboarding.csv');
+}
+
+/* =========================================================
+   EVENTOS E INICIALIZAÇÃO
+   ========================================================= */
+
+function bindEvents() {
+  $('dropzone').addEventListener('click',()=>$('fileInput').click());
+  $('dropzone').addEventListener('keydown',(e)=>{ if (['Enter',' '].includes(e.key)) { e.preventDefault(); $('fileInput').click(); } });
+  $('fileInput').addEventListener('change',(e)=>e.target.files[0]&&handleFile(e.target.files[0]));
+  ['dragenter','dragover'].forEach((ev)=>$('dropzone').addEventListener(ev,(e)=>{e.preventDefault();$('dropzone').classList.add('dragging');}));
+  ['dragleave','drop'].forEach((ev)=>$('dropzone').addEventListener(ev,(e)=>{e.preventDefault();$('dropzone').classList.remove('dragging');}));
+  $('dropzone').addEventListener('drop',(e)=>e.dataTransfer.files[0]&&handleFile(e.dataTransfer.files[0]));
+  $('sheetSelect').addEventListener('change',previewSelectedSheet); $('btnLoadSheet').addEventListener('click',loadSelectedSheet);
+  $('btnDownloadTemplate').addEventListener('click',downloadTemplate); $('btnClearBase').addEventListener('click',clearBase);
+  $('employeeSearch').addEventListener('input',renderEmployeeResults); $('employeeFilter').addEventListener('change',renderEmployeeResults);
+  $('employeeResults').addEventListener('click',(e)=>{ const row=e.target.closest('[data-employee-key]'); if (row) selectEmployee(row.dataset.employeeKey); });
+  $('managerSelect').addEventListener('change',(e)=>{
+    const option=e.target.selectedOptions[0]; if (!state.currentCase||!option) return;
+    state.currentCase.manager.key=e.target.value; state.currentCase.manager.nome=option.dataset.name||''; state.currentCase.manager.email=option.dataset.email||''; $('managerEmail').value=state.currentCase.manager.email;
+    seedCommunicationDrafts(state.currentCase,true); persistCurrentCase(); renderAllCaseViews();
+  });
+  $('btnStartCase').addEventListener('click',startCurrentCase);
+  ['terminationDate','terminationTime','terminationType','caseOwner','immediateBlock','privilegedAccess','confidentialCase','operationNote','managerEmail'].forEach((id)=>{
+    $(id).addEventListener('change',()=>{
+      if (!state.currentCase) return; syncFormToCase();
+      if (state.currentCasePersisted) { reopenClosedCase(state.currentCase,'Dados do caso foram alterados.'); seedCommunicationDrafts(state.currentCase,true); addAudit(state.currentCase,'Dados revisados',`Campo atualizado: ${id}.`); persistCurrentCase(); renderAllCaseViews(); }
+      else updateCaseBanner();
+    });
+  });
+  $('gates').addEventListener('click',(e)=>{
+    const complete=e.target.closest('[data-complete-task]'); if (complete) completeTask(complete.dataset.completeTask);
+    const reopen=e.target.closest('[data-reopen-task]'); if (reopen) reopenTask(reopen.dataset.reopenTask);
+    const go=e.target.closest('[data-go-email]'); if (go) { document.querySelector(`[data-email-tab="${go.dataset.goEmail}"]`)?.click(); $('sectionEmails').scrollIntoView({behavior:'smooth',block:'start'}); }
+    if (e.target.id==='btnCloseCase') closeCurrentCase();
+  });
+  $('gates').addEventListener('input',(e)=>{ const input=e.target.closest('[data-evidence]'); if (!input||!state.currentCase) return; state.currentCase.tasks[input.dataset.evidence].evidence=input.value; persistCurrentCase(); });
+  document.querySelectorAll('[data-email-tab]').forEach((btn)=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-email-tab]').forEach((b)=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.email-panel').forEach((p)=>p.classList.toggle('active',p.id===`email-${btn.dataset.emailTab}`));
+  }));
+  document.querySelectorAll('[data-open-email]').forEach((btn)=>btn.addEventListener('click',()=>generateEml(btn.dataset.openEmail)));
+  document.querySelectorAll('[data-copy-email]').forEach((btn)=>btn.addEventListener('click',()=>copyEmail(btn.dataset.copyEmail)));
+  ['thirdPartyTo','thirdPartySubject','thirdPartyBody'].forEach((id)=>$(id).addEventListener('input',()=>state.currentCase&&syncEmailFieldsToCase('thirdParty')));
+  ['internalTo','internalSubject','internalBody'].forEach((id)=>$(id).addEventListener('input',()=>state.currentCase&&syncEmailFieldsToCase('internal')));
+  ['managerTo','managerSubject','managerBody'].forEach((id)=>$(id).addEventListener('input',()=>state.currentCase&&syncEmailFieldsToCase('manager')));
+  $('serviceList').addEventListener('change',(e)=>{ const cb=e.target.closest('[data-service]'); if (!cb||!state.currentCase) return; state.currentCase.selectedServices[cb.dataset.service]=cb.checked; seedCommunicationDrafts(state.currentCase,true); persistCurrentCase(); renderCommunications(); });
+  $('btnConfirmThirdParty').addEventListener('click',()=>confirmCommunication('thirdParty')); $('btnReopenThirdParty').addEventListener('click',()=>reopenCommunication('thirdParty'));
+  $('btnConfirmInternal').addEventListener('click',()=>confirmCommunication('internal')); $('btnReopenInternal').addEventListener('click',()=>reopenCommunication('internal'));
+  $('btnThirdPartyNA').addEventListener('click',()=>$('thirdPartyNABox').classList.remove('hidden')); $('btnCancelThirdPartyNA').addEventListener('click',()=>$('thirdPartyNABox').classList.add('hidden')); $('btnSaveThirdPartyNA').addEventListener('click',saveThirdPartyException);
+  $('caseFilterStatus').addEventListener('change',renderCaseTable); $('caseSearch').addEventListener('input',renderCaseTable);
+  $('caseTableBody').addEventListener('click',(e)=>{ const open=e.target.closest('[data-open-case]'); if (open) openCase(open.dataset.openCase); const del=e.target.closest('[data-delete-case]'); if (del) deleteCase(del.dataset.deleteCase); });
+  $('btnExportCases').addEventListener('click',exportCasesCsv); $('btnExportBackup').addEventListener('click',exportBackup); $('btnImportBackup').addEventListener('click',()=>$('backupInput').click()); $('backupInput').addEventListener('change',(e)=>e.target.files[0]&&importBackup(e.target.files[0])); $('btnClearAll').addEventListener('click',clearAllCases);
+  $('btnOpenConfig').addEventListener('click',openConfig); $('btnCloseConfig').addEventListener('click',closeConfig); $('btnCancelConfig').addEventListener('click',closeConfig); $('btnSaveConfig').addEventListener('click',saveConfig); $('btnRestoreConfig').addEventListener('click',restoreConfig); $('configModal').addEventListener('click',(e)=>{if(e.target.id==='configModal')closeConfig();});
+  $('btnPrivacy').addEventListener('click',()=>{ state.privacy=!state.privacy; document.body.classList.toggle('privacy',state.privacy); $('btnPrivacy').textContent=state.privacy?'Exibir dados':'Modo privacidade'; });
+}
+
+function init() {
+  loadStore(); bindEvents(); renderConfigFields(); updateDashboard(); renderCaseTable(); renderAudit(); enableSection('sectionEmployee',false); enableOperationalSections(false);
+  if (Object.keys(state.data.cases).length) $('baseStatus').textContent='Carteira local disponível';
+}
+
+document.addEventListener('DOMContentLoaded',init);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferidor FGTS Digital – Ficha de Remuneração</title>
+<link href="https://fonts.googleapis.com/css2?family=Rufina:wght@700&family=Roboto:wght@300;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--b:#0083CA;--d:#003C64;--l:#6EB4DC;--w:#7D0041;--r:#8C321E;--tx:#333;--tx2:#646464;--bd:#CCC;--sel:#F2C200}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,Arial,sans-serif;font-weight:300;color:var(--tx);background:#fff;font-size:14px}
+header{background:var(--b);color:#fff;padding:14px 24px}header h1{font-family:Rufina,serif;margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px}
+.bar{display:flex;gap:8px;padding:10px 24px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
+button,.btn{border:0;border-radius:4px;padding:8px 14px;cursor:pointer;font-family:inherit;font-weight:500;color:#fff;background:var(--b);font-size:13px}
+.btn.go{background:#2E7D32}.sec{background:var(--l)!important}.aux{background:#8A8A8A!important}.red{background:var(--r)!important}
+button.tab{background:#fff;color:var(--d);border:1px solid var(--bd)}button.tab.on{background:var(--d);color:#fff}
+select{font-family:inherit;padding:7px;border:1px solid var(--bd);border-radius:4px;max-width:340px}
+main{padding:16px 24px;padding-bottom:120px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{border:1px solid var(--bd);border-radius:6px;padding:12px}.card .k{font-size:12px;color:var(--tx2)}.card .v{font-size:19px;font-weight:500;color:var(--d)}.card.al .v{color:var(--w)}
+h2{font-family:Rufina,serif;color:var(--d);font-size:18px;margin:4px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:#E8F3FA;color:#003C64;text-align:left;padding:6px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--bd);user-select:none}
+td{padding:5px 6px;border-bottom:1px solid #eee}.n{text-align:right}tr:nth-child(even) td{background:#FAFAFA}tr.np td{color:var(--r)}tr:hover td{background:#EEF3F7}tr.sel td{background:#FFF4C2!important}
+.box{border:1px solid var(--bd);border-radius:6px;padding:14px;margin-bottom:14px}.pane{display:none}.pane.on{display:block}
+input[type=text]{font-family:inherit;padding:6px;border:1px solid var(--bd);border-radius:4px;width:140px;text-align:right}
+.res{font-size:16px;font-weight:500}.ok{color:#2E7D32}.bad{color:var(--w)}.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;color:#fff;white-space:nowrap}
+.t1{background:var(--w)}.t2{background:var(--r)}.t3{background:var(--l)}.t4{background:#2E7D32}
+#drop{border:2px dashed var(--l);border-radius:8px;padding:22px;text-align:center;color:var(--d);margin-bottom:14px;cursor:pointer}#drop.hover{background:#EEF3F7;border-color:var(--b)}
+.chartwrap{overflow-x:auto}svg .bar{cursor:pointer}svg .bar:hover{opacity:.75}svg text{font-family:Roboto,Arial;font-size:10px;fill:#646464;pointer-events:none}
+#soma{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--sel);box-shadow:0 -2px 8px rgba(0,0,0,.12);padding:10px 24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;z-index:5}
+#soma b{color:var(--d);font-size:15px}#soma .lst{color:var(--tx2);max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:9}#modal>div{background:#fff;padding:20px;border-radius:6px;min-width:320px;max-width:90vw;max-height:85vh;overflow:auto}
+#msg{font-size:13px;color:var(--d)}.legend span{display:inline-block;width:12px;height:12px;vertical-align:middle;margin:0 4px 0 12px;border-radius:2px}
+footer{padding:16px 24px 110px;color:var(--tx2);font-size:12px;border-top:1px solid var(--bd)}
+</style></head><body>
+<header><h1>Conferidor FGTS Digital – Ficha de Remuneração</h1><p id="hdr">Importe os CSVs "ficha-remuneracao" exportados do FGTS Digital.</p></header>
+<div class="bar">
+<label class="btn go" for="fi">Importar CSV(s)</label><input type="file" id="fi" accept=".csv,.txt" multiple hidden>
+<select id="selTrab" aria-label="Trabalhador"></select>
+<button class="tab on" data-p="p1" type="button">Resumo e diagnóstico</button><button class="tab" data-p="p2" type="button">Conciliação com extrato</button><button class="tab" data-p="p3" type="button">Por ano</button><button class="tab" data-p="p4" type="button">Competências</button><button class="tab" data-p="p5" type="button">Arquivos</button>
+<span style="flex:1"></span><button id="bCsv" class="sec" type="button">Exportar CSV</button><button id="bXls" type="button">Exportar Excel</button>
+<button id="bJson" class="aux" type="button">Backup JSON</button><label class="btn aux" for="fj">Restaurar JSON</label><input type="file" id="fj" accept=".json" hidden>
+<button id="bDel" class="aux" type="button">Remover trabalhador</button><button id="bReset" class="red" type="button">Limpar tudo</button></div>
+<main>
+<div id="drop" tabindex="0">Arraste aqui os CSVs do FGTS Digital (pode ser mais de um arquivo e mais de um trabalhador) ou clique para selecionar.<br><span id="msg" aria-live="polite"></span></div>
+<section id="p1" class="pane on">
+<div class="cards" id="cards"></div>
+<div class="box"><h2>Diagnóstico automático</h2><table><thead><tr><th>Status</th><th>Verificação</th><th>Resultado</th><th class="n">Valor</th><th>Como confirmar</th></tr></thead><tbody id="diag"></tbody></table>
+<p style="font-size:12px;color:#646464">A base rescisória (Lei 8.036/90, art. 18, §1º) soma todos os depósitos do contrato com atualização, <b>sem descontar saques</b>. O saldo do extrato é líquido de saques e garantias — por isso pode ser menor.</p></div>
+<div class="box"><h2>FGTS atualizado por ano <span style="font-size:12px;font-family:Roboto;color:#646464">— clique na barra para somar o ano inteiro</span></h2><div class="chartwrap" id="chAno"></div></div>
+<div class="box"><h2>FGTS por competência <span style="font-size:12px;font-family:Roboto;color:#646464">— clique para somar/retirar · Shift+clique soma um intervalo</span></h2>
+<div class="legend"><span style="background:#0083CA"></span>FGTS atualizado<span style="background:#6EB4DC"></span>Recente (sem atualização)<span style="background:#7D0041"></span>Sem dado/zero<span style="background:#F2C200"></span>No somador</div>
+<div class="chartwrap" id="chMes"></div></div>
+</section>
+<section id="p2" class="pane"><div class="box"><h2>Conciliação: base rescisória × saldo do extrato</h2>
+<table id="conc"><tbody>
+<tr><td>Base para fins rescisórios (ficha)</td><td class="n"><b id="cBase">0,00</b></td></tr>
+<tr><td>Saldo atual no extrato</td><td class="n"><input type="text" id="saldo" placeholder="0,00"></td></tr>
+<tr><td>(+) Saques (aniversário, emergencial 2020, extraordinário 2022, imediato 2019, moradia etc.)</td><td class="n"><input type="text" class="ex" id="i1" placeholder="0,00"></td></tr>
+<tr><td>(+) Bloqueio/execução de garantia de consignado com FGTS</td><td class="n"><input type="text" class="ex" id="i2" placeholder="0,00"></td></tr>
+<tr><td>(+) Depósitos ainda não creditados no extrato</td><td class="n"><input type="text" class="ex" id="i3" placeholder="0,00"></td></tr>
+<tr><td>(+) Diferença de atualização (ficha projeta JAM; extrato credita mês a mês)</td><td class="n"><input type="text" class="ex" id="i4" placeholder="0,00"></td></tr>
+<tr><td>(−) Saldo no extrato de período fora da ficha</td><td class="n"><input type="text" class="ex" id="i5" placeholder="0,00"></td></tr>
+</tbody></table>
+<p class="res" id="out" aria-live="polite">Informe o saldo do extrato.</p>
+<button class="sec" id="b3" type="button">Usar recentes sem atualização</button> <button class="sec" id="bSomaI3" type="button">Usar total do somador (FGTS atualizado)</button></div></section>
+<section id="p3" class="pane"><table id="tAno"></table></section>
+<section id="p4" class="pane"><p style="font-size:12px;color:#646464">Clique na linha para somar/retirar (Shift+clique = intervalo) · cabeçalho ordena (1º crescente, 2º decrescente) · duplo clique abre o detalhe.</p><table id="tComp"></table></section>
+<section id="p5" class="pane"><table id="tArq"></table></section>
+</main>
+<div id="soma" aria-live="polite"><span>🧮 <b>Somador</b></span><span>Itens: <b id="sN">0</b></span><span>Remuneração: <b id="sR">0,00</b></span><span>Rem. 13º: <b id="s13">0,00</b></span><span>FGTS: <b id="sF">0,00</b></span><span>FGTS atualizado: <b id="sA">0,00</b></span><span class="lst" id="sL"></span><span style="flex:1"></span>
+<button id="sCopy" class="sec" type="button">Copiar</button><button id="sAll" class="aux" type="button">Todas c/ depósito</button><button id="sClr" class="aux" type="button">Limpar</button></div>
+<div id="modal"><div><h2 id="mt"></h2><div id="mb"></div><p><button id="mc" type="button">Fechar</button></p></div></div>
+<footer>Importação: CSV "ficha-remuneracao" do FGTS Digital (separador ;, UTF-8 ou ANSI). Vários arquivos do mesmo trabalhador são consolidados por CPF + matrícula + competência, sem duplicidade; valores divergentes entre arquivos são sinalizados. Dados salvos neste navegador (localStorage) e em backup JSON. · Anderson Souza</footer>
+<script>
+(function(){
+const SEED=[{"n": "ficha-remuneracao.csv", "t": "\"Trabalhador\";\"CPF\";\"Matrícula\";\"Data de Admissão\";\"Data de Opção FGTS\";\"Data de Desligamento\";\"Empregador\";\"Local de Trabalho\"\n\"FERNANDA ROCHA DE OLIVEIRA\";\"032.612.196-02\";\"904002\";\"02/02/2015\";\"02/02/2015\";\"09/12/2026\";\"92.792.530\";\"92792530012497\"\n\"Competência\";\"Origem\";\"Remuneração\";\"Remuneração 13º\";\"Alíquota (%)\";\"FGTS\";\"FGTS Atualizado (R$)\"\n\"02/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"03/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"04/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"05/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"06/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"07/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"08/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"09/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"10/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"11/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"12/2015\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"01/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"02/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"03/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"04/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"05/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"06/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"07/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"08/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"09/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"10/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"11/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"12/2016\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"01/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"02/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"03/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"04/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"05/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"06/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"07/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"08/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"09/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"10/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"11/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"12/2017\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"01/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"02/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"03/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"04/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"05/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"06/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"07/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"08/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"09/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"10/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"11/2018\";\"eSocial\";\"Afastamento\";\"\";\"\";\"R$ 0,00\";\"\"\n\"12/2018\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"01/2019\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"02/2019\";\"Não Preenchido\";\"\";\"\";\"\";\"R$ 0,00\";\"\"\n\"03/2019\";\"eSocial\";\"R$ 4.732,62\";\"\";\"8\";\"R$ 378,60\";\"512,77\"\n\"04/2019\";\"eSocial\";\"R$ 6.181,39\";\"\";\"8\";\"R$ 494,51\";\"668,11\"\n\"05/2019\";\"eSocial\";\"R$ 5.747,58\";\"\";\"8\";\"R$ 459,80\";\"619,68\"\n\"06/2019\";\"eSocial\";\"R$ 3.846,20\";\"\";\"8\";\"R$ 307,69\";\"413,66\"\n\"07/2019\";\"eSocial\";\"R$ 4.881,96\";\"\";\"8\";\"R$ 390,55\";\"523,77\"\n\"08/2019\";\"eSocial\";\"R$ 6.309,34\";\"\";\"8\";\"R$ 504,74\";\"675,24\"\n\"09/2019\";\"eSocial\";\"R$ 7.512,60\";\"\";\"8\";\"R$ 601,00\";\"802,04\"\n\"10/2019\";\"eSocial\";\"R$ 6.386,81\";\"\";\"8\";\"R$ 510,94\";\"680,18\"\n\"11/2019\";\"eSocial\";\"R$ 6.249,04\";\"R$ 2.914,78\";\"8\";\"R$ 733,10\";\"973,53\"\n\"12/2019\";\"eSocial\";\"R$ 4.357,97\";\"R$ 2.934,13\";\"8\";\"R$ 583,36\";\"772,77\"\n\"01/2020\";\"eSocial\";\"R$ 6.782,40\";\"\";\"8\";\"R$ 542,59\";\"717,00\"\n\"02/2020\";\"eSocial\";\"R$ 6.817,75\";\"\";\"8\";\"R$ 545,42\";\"718,96\"\n\"03/2020\";\"eSocial\";\"R$ 6.119,80\";\"\";\"8\";\"R$ 489,58\";\"643,77\"\n\"04/2020\";\"eSocial\";\"R$ 7.286,24\";\"\";\"8\";\"R$ 582,89\";\"764,58\"\n\"05/2020\";\"eSocial\";\"R$ 4.722,60\";\"\";\"8\";\"R$ 377,80\";\"494,34\"\n\"06/2020\";\"eSocial\";\"R$ 5.728,57\";\"\";\"8\";\"R$ 458,28\";\"598,17\"\n\"07/2020\";\"eSocial\";\"R$ 5.925,72\";\"\";\"8\";\"R$ 474,05\";\"617,24\"\n\"08/2020\";\"eSocial\";\"R$ 7.587,94\";\"\";\"8\";\"R$ 607,03\";\"788,44\"\n\"09/2020\";\"eSocial\";\"R$ 8.054,45\";\"\";\"8\";\"R$ 644,35\";\"834,85\"\n\"10/2020\";\"eSocial\";\"R$ 6.995,59\";\"\";\"8\";\"R$ 559,64\";\"723,31\"\n\"11/2020\";\"eSocial\";\"R$ 6.139,58\";\"R$ 3.247,04\";\"8\";\"R$ 750,92\";\"968,15\"\n\"12/2020\";\"eSocial\";\"R$ 5.528,07\";\"R$ 3.483,20\";\"8\";\"R$ 720,89\";\"927,15\"\n\"01/2021\";\"eSocial\";\"R$ 6.827,43\";\"\";\"8\";\"R$ 546,19\";\"700,73\"\n\"02/2021\";\"eSocial\";\"R$ 4.659,97\";\"\";\"8\";\"R$ 372,79\";\"477,09\"\n\"03/2021\";\"eSocial\";\"R$ 4.026,36\";\"\";\"8\";\"R$ 322,10\";\"411,21\"\n\"04/2021\";\"eSocial\";\"R$ 4.818,06\";\"\";\"8\";\"R$ 385,44\";\"490,86\"\n\"05/2021\";\"eSocial\";\"R$ 8.361,11\";\"\";\"8\";\"R$ 668,88\";\"849,73\"\n\"06/2021\";\"eSocial\";\"R$ 8.515,43\";\"\";\"8\";\"R$ 681,23\";\"863,29\"\n\"07/2021\";\"eSocial\";\"R$ 6.210,86\";\"\";\"8\";\"R$ 496,86\";\"628,09\"\n\"08/2021\";\"eSocial\";\"R$ 7.505,21\";\"\";\"8\";\"R$ 600,41\";\"757,13\"\n\"09/2021\";\"eSocial\";\"R$ 7.091,22\";\"\";\"8\";\"R$ 567,29\";\"713,60\"\n\"10/2021\";\"eSocial\";\"R$ 6.926,62\";\"\";\"8\";\"R$ 554,12\";\"695,32\"\n\"11/2021\";\"eSocial\";\"R$ 7.304,55\";\"R$ 3.656,43\";\"8\";\"R$ 876,87\";\"1.097,61\"\n\"12/2021\";\"eSocial\";\"R$ 8.251,64\";\"R$ 3.602,55\";\"8\";\"R$ 948,33\";\"1.183,57\"\n\"01/2022\";\"eSocial\";\"R$ 8.318,93\";\"\";\"8\";\"R$ 665,51\";\"828,05\"\n\"02/2022\";\"eSocial\";\"R$ 5.472,61\";\"\";\"8\";\"R$ 437,80\";\"543,38\"\n\"03/2022\";\"eSocial\";\"R$ 7.041,72\";\"\";\"8\";\"R$ 563,33\";\"696,79\"\n\"04/2022\";\"eSocial\";\"R$ 4.431,04\";\"\";\"8\";\"R$ 354,48\";\"437,14\"\n\"05/2022\";\"eSocial\";\"R$ 7.800,97\";\"\";\"8\";\"R$ 624,07\";\"766,43\"\n\"06/2022\";\"eSocial\";\"R$ 8.603,92\";\"\";\"8\";\"R$ 688,31\";\"841,99\"\n\"07/2022\";\"eSocial\";\"R$ 7.288,29\";\"\";\"8\";\"R$ 583,06\";\"710,33\"\n\"08/2022\";\"eSocial\";\"R$ 6.962,14\";\"\";\"8\";\"R$ 556,97\";\"675,25\"\n\"09/2022\";\"eSocial\";\"R$ 9.908,04\";\"\";\"8\";\"R$ 792,64\";\"956,88\"\n\"10/2022\";\"eSocial\";\"R$ 5.569,80\";\"\";\"8\";\"R$ 445,58\";\"535,78\"\n\"11/2022\";\"eSocial\";\"R$ 6.574,78\";\"R$ 3.844,43\";\"8\";\"R$ 833,53\";\"998,30\"\n\"12/2022\";\"eSocial\";\"R$ 9.952,51\";\"R$ 3.640,06\";\"8\";\"R$ 1.087,40\";\"1.296,46\"\n\"01/2023\";\"eSocial\";\"R$ 7.804,84\";\"\";\"8\";\"R$ 624,38\";\"741,05\"\n\"02/2023\";\"eSocial\";\"R$ 5.861,86\";\"\";\"8\";\"R$ 468,94\";\"554,73\"\n\"03/2023\";\"eSocial\";\"R$ 4.526,83\";\"\";\"8\";\"R$ 362,14\";\"426,32\"\n\"04/2023\";\"eSocial\";\"R$ 5.778,34\";\"\";\"8\";\"R$ 462,26\";\"542,40\"\n\"05/2023\";\"eSocial\";\"R$ 7.245,55\";\"\";\"8\";\"R$ 579,64\";\"677,00\"\n\"Motivo do Desligamento\";\"Valor da base para fins rescisórios\";\"Percentual da Multa\";\"Indenização Compensatória\"\n\"Rescisão sem justa causa, por iniciativa do empregador\";\"R$ 65.968,60\";\"40,00 %\";\"R$ 26.387,44\"\n"}, {"n": "ficha-remuneracao1.csv", "t": "\"Trabalhador\";\"CPF\";\"Matrícula\";\"Data de Admissão\";\"Data de Opção FGTS\";\"Data de Desligamento\";\"Empregador\";\"Local de Trabalho\"\n\"FERNANDA ROCHA DE OLIVEIRA\";\"032.612.196-02\";\"904002\";\"02/02/2015\";\"02/02/2015\";\"09/12/2026\";\"92.792.530\";\"92792530012497\"\n\"Competência\";\"Origem\";\"Remuneração\";\"Remuneração 13º\";\"Alíquota (%)\";\"FGTS\";\"FGTS Atualizado (R$)\"\n\"06/2023\";\"eSocial\";\"R$ 5.656,74\";\"\";\"8\";\"R$ 452,53\";\"526,29\"\n\"07/2023\";\"eSocial\";\"R$ 5.101,73\";\"\";\"8\";\"R$ 408,13\";\"472,74\"\n\"08/2023\";\"eSocial\";\"R$ 6.141,67\";\"\";\"8\";\"R$ 491,33\";\"566,49\"\n\"09/2023\";\"eSocial\";\"R$ 6.737,93\";\"\";\"8\";\"R$ 539,03\";\"619,26\"\n\"10/2023\";\"eSocial\";\"R$ 8.168,22\";\"\";\"8\";\"R$ 653,45\";\"748,07\"\n\"11/2023\";\"eSocial\";\"R$ 6.120,53\";\"R$ 1.889,97\";\"8\";\"R$ 640,83\";\"731,26\"\n\"12/2023\";\"eSocial\";\"R$ 6.645,55\";\"R$ 4.195,11\";\"8\";\"R$ 867,24\";\"986,50\"\n\"01/2024\";\"eSocial\";\"R$ 8.120,91\";\"\";\"8\";\"R$ 649,67\";\"736,55\"\n\"02/2024\";\"eSocial\";\"R$ 4.464,33\";\"\";\"8\";\"R$ 357,14\";\"403,87\"\n\"03/2024\";\"eSocial\";\"R$ 4.125,70\";\"\";\"8\";\"R$ 330,05\";\"371,81\"\n\"04/2024\";\"eSocial\";\"R$ 6.692,47\";\"\";\"8\";\"R$ 535,39\";\"601,04\"\n\"05/2024\";\"eSocial\";\"R$ 5.037,11\";\"\";\"8\";\"R$ 402,96\";\"450,87\"\n\"06/2024\";\"eSocial\";\"R$ 5.594,93\";\"\";\"8\";\"R$ 447,59\";\"499,39\"\n\"07/2024\";\"eSocial\";\"R$ 6.517,61\";\"\";\"8\";\"R$ 521,40\";\"579,88\"\n\"08/2024\";\"eSocial\";\"R$ 7.373,63\";\"\";\"8\";\"R$ 589,89\";\"653,98\"\n\"09/2024\";\"eSocial\";\"R$ 4.687,43\";\"\";\"8\";\"R$ 374,99\";\"414,43\"\n\"10/2024\";\"eSocial\";\"R$ 10.150,71\";\"\";\"8\";\"R$ 812,05\";\"894,38\"\n\"11/2024\";\"eSocial\";\"R$ 3.991,23\";\"R$ 1.889,97\";\"8\";\"R$ 470,48\";\"516,57\"\n\"12/2024\";\"eSocial\";\"R$ 5.577,93\";\"R$ 3.825,76\";\"8\";\"R$ 752,28\";\"823,26\"\n\"01/2025\";\"eSocial\";\"R$ 8.186,79\";\"\";\"8\";\"R$ 654,94\";\"713,77\"\n\"02/2025\";\"eSocial\";\"R$ 5.949,93\";\"\";\"8\";\"R$ 475,99\";\"516,78\"\n\"03/2025\";\"eSocial\";\"R$ 4.477,43\";\"\";\"8\";\"R$ 358,19\";\"387,51\"\n\"04/2025\";\"eSocial\";\"R$ 8.631,53\";\"\";\"8\";\"R$ 690,52\";\"743,95\"\n\"05/2025\";\"eSocial\";\"R$ 8.600,28\";\"\";\"8\";\"R$ 688,02\";\"738,17\"\n\"06/2025\";\"eSocial\";\"R$ 3.779,93\";\"\";\"8\";\"R$ 302,39\";\"323,08\"\n\"07/2025\";\"eSocial\";\"R$ 7.928,40\";\"\";\"8\";\"R$ 634,27\";\"674,82\"\n\"08/2025\";\"eSocial\";\"R$ 11.023,12\";\"\";\"8\";\"R$ 881,84\";\"934,31\"\n\"09/2025\";\"eSocial\";\"R$ 7.818,31\";\"\";\"8\";\"R$ 625,46\";\"659,89\"\n\"10/2025\";\"eSocial\";\"R$ 11.351,53\";\"\";\"8\";\"R$ 908,12\";\"954,08\"\n\"11/2025\";\"eSocial\";\"R$ 4.775,57\";\"R$ 2.022,50\";\"8\";\"R$ 543,84\";\"569,03\"\n\"12/2025\";\"eSocial\";\"R$ 10.406,80\";\"R$ 5.369,37\";\"8\";\"R$ 1.262,08\";\"1.314,99\"\n\"01/2026\";\"eSocial\";\"R$ 5.629,45\";\"\";\"8\";\"R$ 450,35\";\"467,27\"\n\"02/2026\";\"eSocial\";\"R$ 8.593,60\";\"\";\"8\";\"R$ 687,48\";\"710,70\"\n\"03/2026\";\"eSocial\";\"R$ 6.943,89\";\"\";\"8\";\"R$ 555,51\";\"571,87\"\n\"04/2026\";\"eSocial\";\"R$ 7.851,46\";\"\";\"8\";\"R$ 628,11\";\"643,94\"\n\"05/2026\";\"eSocial\";\"R$ 5.672,28\";\"\";\"8\";\"R$ 453,78\";\"463,29\"\n\"06/2026\";\"eSocial\";\"R$ 6.327,94\";\"\";\"8\";\"R$ 506,23\";\"514,68\"\n\"07/2026\";\"eSocial\";\"R$ 8.167,93\";\"\";\"8\";\"R$ 653,43\";\"661,57\"\n\"08/2026\";\"eSocial\";\"R$ 5.067,50\";\"\";\"8\";\"R$ 405,40\";\"408,74\"\n\"09/2026\";\"eSocial\";\"R$ 9.647,12\";\"R$ 411,70\";\"8\";\"R$ 804,69\";\"807,97\"\n\"10/2026\";\"eSocial\";\"R$ 12.733,89\";\"\";\"8\";\"R$ 1.018,71\";\"1.018,71\"\n\"11/2026\";\"eSocial\";\"R$ 13.877,33\";\"R$ 2.143,85\";\"8\";\"R$ 1.281,68\";\"1.281,68\"\n\"12/2026\";\"eSocial\";\"R$ 17.590,52\";\"R$ 4.371,39\";\"8\";\"R$ 1.756,94\";\"1.756,94\"\n\"Motivo do Desligamento\";\"Valor da base para fins rescisórios\";\"Percentual da Multa\";\"Indenização Compensatória\"\n\"Rescisão sem justa causa, por iniciativa do empregador\";\"R$ 65.968,60\";\"40,00 %\";\"R$ 26.387,44\"\n"}];
+const KEY='conferidorFGTS_v2';
+const g=id=>document.getElementById(id);
+const f=v=>(v==null||v==='')?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>{if(s==null)return null;s=String(s).replace(/[^\d,.-]/g,'');if(!s)return null;s=s.replace(/\./g,'').replace(',','.');const x=parseFloat(s);return isFinite(x)?x:null};
+const ord=c=>c.slice(3)+c.slice(0,2);
+let DB={trab:{},arquivos:[]},cur=null,sel=new Set(),last=null;
+// ---------- CSV ----------
+function parseCSV(t){const out=[];let row=[],v='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){v+='"';i++}else q=false}else v+=ch}
+ else if(ch=='"')q=true;else if(ch==';'){row.push(v);v=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(v);out.push(row);row=[];v=''}else v+=ch}
+ if(v!==''||row.length){row.push(v);out.push(row)}return out.filter(r=>r.some(x=>x.trim()!==''))}
+const nh=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function importar(texto,nome){
+ const R=parseCSV(texto.replace(/^\ufeff/,''));let mode=null,hdr=null,T=null,add=0,dup=0,conf=0,res=false;
+ for(const r of R){const h0=nh(r[0]);
+  if(h0==='trabalhador'){mode='trab';hdr=r.map(nh);continue}
+  if(h0==='competencia'){mode='comp';hdr=r.map(nh);continue}
+  if(h0==='motivo do desligamento'){mode='resc';hdr=r.map(nh);continue}
+  if(mode==='trab'){const o={};hdr.forEach((k,i)=>o[k]=(r[i]||'').trim());
+   const id=(o['cpf']||'')+'|'+(o['matricula']||'');
+   T=DB.trab[id]=DB.trab[id]||{id,nome:o['trabalhador'],cpf:o['cpf'],mat:o['matricula'],adm:o['data de admissao'],opc:o['data de opcao fgts'],desl:o['data de desligamento'],emp:o['empregador'],local:o['local de trabalho'],comps:{},resc:null,arqs:[]};
+   if(o['data de desligamento'])T.desl=o['data de desligamento'];if(!T.arqs.includes(nome))T.arqs.push(nome);mode=null;continue}
+  if(mode==='comp'&&T&&/^\d{2}\/\d{4}$/.test((r[0]||'').trim())){
+   const c=r[0].trim(),rv=(r[2]||'').trim();
+   const d={c,o:(r[1]||'').trim(),obs:(rv&&!/\d/.test(rv))?rv:'',rem:/\d/.test(rv)?num(rv):null,r13:num(r[3]),al:num(r[4]),fg:num(r[5]),fa:num(r[6]),arq:nome};
+   const e=T.comps[c];
+   if(!e){T.comps[c]=d;add++}
+   else{const same=['rem','r13','fg','fa'].every(k=>(e[k]||0)===(d[k]||0));
+    if(same)dup++;else{conf++;const novo=(d.fg||0)>0&&!(e.fg>0);const keep=novo?d:e;keep.conf=`Divergência entre ${e.arq} e ${nome} (FGTS ${f(e.fg)} × ${f(d.fg)})`;T.comps[c]=keep}}
+   continue}
+  if(mode==='resc'&&T){const o={};hdr.forEach((k,i)=>o[k]=r[i]);T.resc={motivo:(o['motivo do desligamento']||'').trim(),base:num(o['valor da base para fins rescisorios']),pct:num(o['percentual da multa']),multa:num(o['indenizacao compensatoria']),arq:nome};res=true;mode=null}
+ }
+ if(!T)return{nome,erro:'Layout não reconhecido (cabeçalho "Trabalhador"/"Competência" não encontrado)'};
+ const reg={nome,trab:T.nome,id:T.id,add,dup,conf,resc:res,em:new Date().toLocaleString('pt-BR')};DB.arquivos.push(reg);return reg}
+async function lerArquivo(file){const buf=await file.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);return t}
+async function importarArquivos(files){const msgs=[];let lastId=null;
+ for(const fl of files){try{const r=importar(await lerArquivo(fl),fl.name);msgs.push(r.erro?`✖ ${fl.name}: ${r.erro}`:`✔ ${fl.name}: ${r.add} novas, ${r.dup} repetidas${r.conf?`, ${r.conf} divergentes`:''}${r.resc?', com bloco rescisório':''}`);if(r.id)lastId=r.id}catch(e){msgs.push(`✖ ${fl.name}: ${e.message}`)}}
+ g('msg').innerHTML=msgs.join('<br>');if(lastId)cur=lastId;sel.clear();salvar();render()}
+// ---------- persistência ----------
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify({DB,cur}))}catch(e){g('msg').innerHTML+='<br>⚠ Não foi possível salvar no navegador ('+e.name+'). Use Backup JSON.'}}
+function carregar(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.DB&&s.DB.trab){DB=s.DB;cur=s.cur;return true}}catch(e){}return false}
+// ---------- cálculo ----------
+const lista=()=>{const T=DB.trab[cur];return T?Object.values(T.comps).sort((a,b)=>ord(a.c)<ord(b.c)?-1:1):[]};
+const S=(a,k)=>a.reduce((s,d)=>s+(d[k]||0),0);
+const r2=x=>Math.round(x*100)/100;
+function porAno(D){const Y={};D.forEach(d=>{const y=d.c.slice(3);const a=Y[y]=Y[y]||{ano:y,rem:0,r13:0,fg:0,fa:0,n:0,vz:0};a.rem+=d.rem||0;a.r13+=d.r13||0;a.fg+=d.fg||0;a.fa+=d.fa||0;if(d.fg>0)a.n++;else a.vz++});return Object.values(Y).sort((a,b)=>a.ano<b.ano?-1:1).map(a=>({...a,jam:a.fa-a.fg}))}
+// ---------- render ----------
+function render(){
+ const ids=Object.keys(DB.trab);if(!DB.trab[cur])cur=ids[0]||null;
+ g('selTrab').innerHTML=ids.length?ids.map(i=>`<option value="${i}" ${i===cur?'selected':''}>${DB.trab[i].nome} · ${DB.trab[i].mat}</option>`).join(''):'<option>Nenhum arquivo importado</option>';
+ const T=DB.trab[cur],D=lista();
+ g('hdr').textContent=T?`${T.nome} · CPF ${T.cpf} · Matrícula ${T.mat} · Admissão ${T.adm} · Desligamento ${T.desl||'—'} · Empregador ${T.emp}${T.resc?' · '+T.resc.motivo:''}`:'Importe os CSVs "ficha-remuneracao" exportados do FGTS Digital.';
+ const com=D.filter(d=>d.fg>0),sem=D.filter(d=>!(d.fg>0)),base=T&&T.resc?T.resc.base:null;
+ const somaFa=r2(S(D,'fa')),somaFg=r2(S(D,'fg'));
+ const rec=D.filter(d=>d.fg>0&&d.fa!=null&&Math.abs(d.fa-d.fg)<0.005);
+ const div8=com.filter(d=>Math.abs(r2(((d.rem||0)+(d.r13||0))*(d.al||8)/100)-d.fg)>0.02);
+ const afast=D.filter(d=>d.obs);const confl=D.filter(d=>d.conf);
+ let lac=[];if(D.length){let [m,y]=D[0].c.split('/').map(Number);const fim=ord(D[D.length-1].c),set=new Set(D.map(d=>d.c));while(String(y)+String(m).padStart(2,'0')<=fim){const c=String(m).padStart(2,'0')+'/'+y;if(!set.has(c))lac.push(c);m++;if(m>12){m=1;y++}}}
+ const faixa=a=>a.length?(a.length>3?`${a[0].c||a[0]} a ${a[a.length-1].c||a[a.length-1]}`:a.map(x=>x.c||x).join(', ')):'';
+ g('cards').innerHTML=[['Competências',D.length],['Com depósito',com.length],['Sem dado / zero',sem.length,sem.length>0],['FGTS declarado',f(somaFg)],['FGTS atualizado (soma)',f(somaFa)],['Atualização embutida',f(somaFa-somaFg)],['Base rescisória (ficha)',base!=null?f(base):'sem bloco'],['Multa '+(T&&T.resc&&T.resc.pct!=null?T.resc.pct.toLocaleString('pt-BR')+'%':''),T&&T.resc?f(T.resc.multa):'—']]
+  .map(c=>`<div class="card ${c[2]?'al':''}"><div class="k">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
+ const st=(ok,alto)=>ok?'<span class="tag t4">OK</span>':alto?'<span class="tag t1">Verificar</span>':'<span class="tag t2">Atenção</span>';
+ const dg=[];
+ if(D.length){
+  dg.push([base==null?'<span class="tag t3">Info</span>':st(Math.abs(somaFa-base)<0.02,true),'Base rescisória × soma do FGTS atualizado',base==null?'Nenhum arquivo importado tem o bloco rescisório':(Math.abs(somaFa-base)<0.02?'Base = soma exata do FGTS atualizado das competências com depósito':`Diferença de ${f(base-somaFa)} entre a base e a soma`),base!=null?f(base-somaFa):'','Se diferente, ver competências faltantes ou arquivos não importados']);
+  dg.push([st(!sem.length,true),'Competências sem depósito ("Não Preenchido"/zero)',sem.length?`${sem.length} competência(s): ${faixa(sem)} — fora da base`:'Nenhuma','', 'Se o extrato tem saldo desse período, a base da multa pode estar subestimada']);
+  dg.push([st(!lac.length,false),'Lacunas de competência entre arquivos',lac.length?`${lac.length} ausente(s): ${faixa(lac)}`:'Sequência completa','','Importar o arquivo do período faltante']);
+  dg.push([st(!div8.length,true),'FGTS = alíquota × (remuneração + 13º)',div8.length?`${div8.length} divergência(s): ${faixa(div8)}`:'Sem divergência acima de R$ 0,02','','Conferir verbas/folha da competência']);
+  dg.push([rec.length?'<span class="tag t2">Atenção</span>':st(true),'Depósitos recentes ainda sem atualização',rec.length?`${faixa(rec)} — possível crédito ainda não refletido no extrato`:'Nenhum',rec.length?f(S(rec,'fa')):'','Comprovantes das guias (GFD mensal/rescisória)']);
+  dg.push([afast.length?'<span class="tag t2">Atenção</span>':st(true),'Afastamentos',afast.length?afast.map(d=>d.c+' '+d.obs).join(', '):'Nenhum','','Confirmar tipo (maternidade/acidente exigem depósito)']);
+  dg.push([confl.length?'<span class="tag t1">Verificar</span>':st(true),'Divergências entre arquivos importados',confl.length?confl.map(d=>d.c).join(', '):'Nenhuma','','Ver tela Arquivos / detalhe da competência']);
+  dg.push(['<span class="tag t1">Verificar</span>','Saques e garantia de consignado','Não constam na ficha — só no extrato','','Extrato analítico CAIXA / app FGTS']);
+ }
+ g('diag').innerHTML=dg.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===3?'n':''}">${c}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5">Importe um arquivo.</td></tr>';
+ g('cBase').textContent=f(base!=null?base:somaFa);
+ graficos(D);tabelas(D);arquivos();somador();calc();
+}
+function graficos(D){
+ const A=porAno(D),mx=Math.max(1,...A.map(a=>a.fa));const W=Math.max(A.length*64,300);
+ g('chAno').innerHTML=A.length?`<svg viewBox="0 0 ${W} 200" width="${Math.max(W,300)}" height="210">${A.map((a,i)=>{const h=a.fa/mx*145,todos=D.filter(d=>d.c.slice(3)===a.ano&&d.fg>0),on=todos.length&&todos.every(d=>sel.has(d.c));
+  return `<rect class="bar" data-ano="${a.ano}" x="${i*64+12}" y="${170-Math.max(h,3)}" width="40" height="${Math.max(h,3)}" fill="${on?'#F2C200':a.fa?'#0083CA':'#7D0041'}"><title>${a.ano}: ${f(a.fa)}</title></rect><text x="${i*64+32}" y="185" text-anchor="middle">${a.ano}</text><text x="${i*64+32}" y="${164-h}" text-anchor="middle">${a.fa?f(a.fa):'sem dados'}</text>`}).join('')}</svg>`:'';
+ const mm=Math.max(1,...D.map(d=>d.fa||d.fg||0)),bw=14,W2=Math.max(D.length*bw+40,300);
+ g('chMes').innerHTML=D.length?`<svg width="${W2}" height="190">${D.map((d,i)=>{const v=d.fa||d.fg||0,h=v/mm*140,x=i*bw+20;const cor=sel.has(d.c)?'#F2C200':!(d.fg>0)?'#7D0041':(d.fa!=null&&Math.abs(d.fa-d.fg)<0.005)?'#6EB4DC':'#0083CA';
+  return `<rect class="bar" data-c="${d.c}" x="${x}" y="${160-Math.max(h,3)}" width="${bw-3}" height="${Math.max(h,3)}" fill="${cor}"><title>${d.c}: FGTS ${f(d.fg)} · atualizado ${f(d.fa)}</title></rect>${d.c.startsWith('01/')||i===0?`<text x="${x}" y="176">${d.c.slice(3)}</text>`:''}`}).join('')}</svg>`:'';
+ g('chAno').querySelectorAll('.bar').forEach(b=>b.addEventListener('click',()=>{const ds=lista().filter(d=>d.c.slice(3)===b.dataset.ano&&d.fg>0);const on=ds.length&&ds.every(d=>sel.has(d.c));ds.forEach(d=>on?sel.delete(d.c):sel.add(d.c));refreshSel()}));
+ g('chMes').querySelectorAll('.bar').forEach(b=>b.addEventListener('click',e=>toggle(b.dataset.c,e.shiftKey)));
+}
+function toggle(c,shift){const D=lista();if(shift&&last){const i1=D.findIndex(d=>d.c===last),i2=D.findIndex(d=>d.c===c);const [a,b]=i1<i2?[i1,i2]:[i2,i1];D.slice(a,b+1).forEach(d=>sel.add(d.c))}else{sel.has(c)?sel.delete(c):sel.add(c)}last=c;refreshSel()}
+function refreshSel(){graficos(lista());document.querySelectorAll('#tComp tbody tr').forEach(tr=>tr.classList.toggle('sel',sel.has(tr.dataset.c)));somador()}
+function somador(){const D=lista().filter(d=>sel.has(d.c));g('sN').textContent=D.length;g('sR').textContent=f(S(D,'rem'));g('s13').textContent=f(S(D,'r13'));g('sF').textContent=f(S(D,'fg'));g('sA').textContent=f(S(D,'fa'));g('sL').textContent=D.map(d=>d.c).join(', ')}
+const st={};
+function tabela(el,cols,rows,opt){opt=opt||{};const s=st[el.id]=st[el.id]||{k:null,a:1};
+ const draw=()=>{let r=[...rows];if(s.k){r.sort((x,y)=>{let p=x[s.k],q=y[s.k];if(s.k==='c'){p=ord(p);q=ord(q)}p=p??-1e15;q=q??-1e15;return(p>q?1:p<q?-1:0)*s.a})}
+  el.innerHTML='<thead><tr>'+cols.map(c=>`<th class="${c[2]?'n':''}" data-k="${c[0]}">${c[1]}${s.k===c[0]?(s.a>0?' ^':' v'):''}</th>`).join('')+'</tr></thead><tbody>'+r.map(d=>`<tr class="${opt.cls?opt.cls(d):''}" data-i="${rows.indexOf(d)}" ${d.c?`data-c="${d.c}"`:''}>`+cols.map(c=>`<td class="${c[2]?'n':''}">${c[2]?f(d[c[0]]):(d[c[0]]??'')}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  el.querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;if(s.k===k)s.a=-s.a;else{s.k=k;s.a=1}draw()}));
+  el.querySelectorAll('tbody tr').forEach(tr=>{const d=rows[tr.dataset.i];
+   if(opt.click)tr.addEventListener('click',e=>opt.click(d,e));
+   tr.addEventListener('dblclick',()=>{g('mt').textContent=d.c||d.ano||d.nome;g('mb').innerHTML='<table>'+Object.keys(d).map(k=>`<tr><td>${k}</td><td class="n">${typeof d[k]==='number'?f(d[k]):(d[k]??'')}</td></tr>`).join('')+'</table>';g('modal').style.display='flex'})})};draw()}
+function tabelas(D){const A=porAno(D);if(A.length)A.push({ano:'TOTAL',n:S(A,'n'),vz:S(A,'vz'),rem:S(A,'rem'),r13:S(A,'r13'),fg:S(A,'fg'),fa:S(A,'fa'),jam:S(A,'jam')});
+ tabela(g('tAno'),[['ano','Ano'],['n','Meses c/ depósito'],['vz','Meses sem dado'],['rem','Remuneração',1],['r13','Remuneração 13º',1],['fg','FGTS',1],['fa','FGTS atualizado',1],['jam','Atualização',1]],A,{click:a=>{if(a.ano==='TOTAL')return;const ds=lista().filter(d=>d.c.slice(3)===a.ano&&d.fg>0);const on=ds.length&&ds.every(d=>sel.has(d.c));ds.forEach(d=>on?sel.delete(d.c):sel.add(d.c));refreshSel()}});
+ tabela(g('tComp'),[['c','Competência'],['o','Origem'],['obs','Obs.'],['rem','Remuneração',1],['r13','Remuneração 13º',1],['al','Alíq. %'],['fg','FGTS',1],['fa','FGTS atualizado',1],['arq','Arquivo'],['conf','Divergência']],D,{cls:d=>(d.fg>0?'':'np')+(sel.has(d.c)?' sel':''),click:(d,e)=>toggle(d.c,e.shiftKey)});}
+function arquivos(){tabela(g('tArq'),[['em','Importado em'],['nome','Arquivo'],['trab','Trabalhador'],['add','Novas'],['dup','Repetidas'],['conf','Divergentes']],DB.arquivos.filter(a=>a.id===cur).map(a=>({...a})))}
+// ---------- conciliação ----------
+function calc(){const T=DB.trab[cur],base=T&&T.resc&&T.resc.base!=null?T.resc.base:S(lista(),'fa');const sv=g('saldo').value.trim();if(!sv){g('out').textContent='Informe o saldo do extrato.';return}
+ const n=id=>num(g(id).value)||0,ex=n('i1')+n('i2')+n('i3')+n('i4')-n('i5'),dif=base-n('saldo'),res=dif-ex;
+ g('out').innerHTML=`Diferença base × extrato: R$ ${f(dif)} · Explicado: R$ ${f(ex)} · <span class="${Math.abs(res)<1?'ok':'bad'}">Não explicado: R$ ${f(res)}</span>`}
+document.querySelectorAll('#conc input').forEach(i=>i.addEventListener('input',calc));
+g('b3').addEventListener('click',()=>{const r=lista().filter(d=>d.fg>0&&d.fa!=null&&Math.abs(d.fa-d.fg)<0.005);g('i3').value=f(S(r,'fa'));calc()});
+g('bSomaI3').addEventListener('click',()=>{g('i3').value=f(S(lista().filter(d=>sel.has(d.c)),'fa'));calc()});
+// ---------- eventos ----------
+g('fi').addEventListener('change',e=>{importarArquivos([...e.target.files]);e.target.value=''});
+const dz=g('drop');dz.addEventListener('click',()=>g('fi').click());dz.addEventListener('keydown',e=>{if(e.key==='Enter')g('fi').click()});
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('hover')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('hover')}));
+dz.addEventListener('drop',e=>importarArquivos([...e.dataTransfer.files]));
+g('selTrab').addEventListener('change',e=>{cur=e.target.value;sel.clear();salvar();render()});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');g(b.dataset.p).classList.add('on')}));
+g('mc').addEventListener('click',()=>g('modal').style.display='none');
+g('sClr').addEventListener('click',()=>{sel.clear();refreshSel()});
+g('sAll').addEventListener('click',()=>{lista().filter(d=>d.fg>0).forEach(d=>sel.add(d.c));refreshSel()});
+g('sCopy').addEventListener('click',()=>{const D=lista().filter(d=>sel.has(d.c));const t=['Competência\tRemuneração\tRem 13º\tFGTS\tFGTS atualizado',...D.map(d=>[d.c,f(d.rem),f(d.r13),f(d.fg),f(d.fa)].join('\t')),['TOTAL',f(S(D,'rem')),f(S(D,'r13')),f(S(D,'fg')),f(S(D,'fa'))].join('\t')].join('\n');
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>g('msg').textContent='Somador copiado ('+D.length+' itens).').catch(()=>{g('mt').textContent='Copie o texto';g('mb').innerHTML='<textarea style="width:60vw;height:40vh">'+t+'</textarea>';g('modal').style.display='flex'})});
+g('bDel').addEventListener('click',()=>{if(!cur||!confirm('Remover '+DB.trab[cur].nome+'?'))return;delete DB.trab[cur];DB.arquivos=DB.arquivos.filter(a=>a.id!==cur);cur=null;sel.clear();salvar();render()});
+g('bReset').addEventListener('click',()=>{if(!confirm('Apagar todos os dados importados deste navegador?'))return;DB={trab:{},arquivos:[]};cur=null;sel.clear();localStorage.removeItem(KEY);g('msg').textContent='Base limpa. Importe novos arquivos.';render()});
+const baixar=(blob,nome)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()};
+g('bJson').addEventListener('click',()=>baixar(new Blob([JSON.stringify(DB)],{type:'application/json'}),'backup_conferidor_fgts.json'));
+g('fj').addEventListener('change',async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.trab)throw Error('arquivo inválido');DB=d;cur=null;sel.clear();salvar();render();g('msg').textContent='Backup restaurado.'}catch(err){g('msg').textContent='✖ '+err.message}e.target.value=''});
+const cab=['Competência','Origem','Obs','Remuneração','Remuneração 13º','Alíquota','FGTS','FGTS Atualizado','Arquivo','Divergência','No somador'];
+const linhas=()=>lista().map(d=>[d.c,d.o,d.obs,d.rem,d.r13,d.al,d.fg,d.fa,d.arq,d.conf||'',sel.has(d.c)?'Sim':'']);
+const nomeArq=()=>{const T=DB.trab[cur];return 'conferidor_fgts_'+(T?T.mat:'vazio')};
+g('bCsv').addEventListener('click',()=>{const t='\ufeff'+[cab,...linhas()].map(r=>r.map(v=>typeof v==='number'?f(v):(v??'')).join(';')).join('\r\n');baixar(new Blob([t],{type:'text/csv;charset=utf-8'}),nomeArq()+'.csv')});
+g('bXls').addEventListener('click',()=>{if(!window.XLSX){alert('Biblioteca Excel não carregou (sem internet). Use Exportar CSV.');return}
+ const wb=XLSX.utils.book_new(),add=(n,a)=>{const ws=XLSX.utils.aoa_to_sheet(a);Object.keys(ws).forEach(k=>{if(k[0]!=='!'){ws[k].s={font:{name:'Calibri Light',sz:8}};if(typeof ws[k].v==='number')ws[k].z='#,##0.00'}});ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,n)};
+ add('Competencias',[cab,...linhas()]);const A=porAno(lista());add('Por ano',[['Ano','Meses c/ depósito','Meses sem dado','Remuneração','Rem 13º','FGTS','FGTS atualizado','Atualização'],...A.map(a=>[a.ano,a.n,a.vz,a.rem,a.r13,a.fg,a.fa,a.jam])]);
+ const D=lista().filter(d=>sel.has(d.c));add('Somador',[['Competência','Remuneração','Rem 13º','FGTS','FGTS atualizado'],...D.map(d=>[d.c,d.rem,d.r13,d.fg,d.fa]),['TOTAL',S(D,'rem'),S(D,'r13'),S(D,'fg'),S(D,'fa')]]);
+ add('Diagnostico',[['Status','Verificação','Resultado','Valor','Como confirmar'],...[...g('diag').rows].map(r=>[...r.cells].map(c=>c.textContent))]);XLSX.writeFile(wb,nomeArq()+'.xlsx')});
+// ---------- boot ----------
+if(!carregar()){SEED.forEach(s=>importar(s.t,s.n));salvar();g('msg').textContent='Carregados os 2 arquivos de exemplo. Importe novos CSVs a qualquer momento.'}
+render();
+})();
+</script></body></html>

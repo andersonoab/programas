@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferidor de 13º Salário (Avos + Médias) | Sonova</title>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rufina:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--azul:#0083CA;--azulEsc:#003C64;--verdeEsc:#005A64;--azulClaro:#6EB4DC;--vinho:#7D0041;--tijolo:#8C321E;--txt:#333333;--txt2:#646464;--card:#CCCCCC}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--txt);font-family:'Roboto','Segoe UI',Calibri,Arial,sans-serif;font-weight:300;font-size:13px}
+h1,h2,h3{font-family:'Rufina',Georgia,serif;font-weight:700;margin:0}
+button{font-family:inherit;font-size:12px;cursor:pointer;border-radius:4px;border:1px solid transparent;padding:5px 10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+.b-pri{background:var(--azul);color:#fff}.b-sec{background:var(--azulClaro);color:#fff}.b-ok{background:#2E7D32;color:#fff}
+.b-aux{background:#EDEDED;color:var(--txt);border-color:var(--card)}.b-del{background:#C62828;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.app-top{background:var(--azul);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.app-top h1{font-size:19px;color:#fff}.app-top .sub{font-size:12px;opacity:.9}
+.app-top .acoes{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.app-top .acoes button{background:#fff;color:var(--azulEsc)}
+main{padding:12px 16px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px}
+.slot{border:1px solid var(--card);border-radius:6px;padding:10px;background:#fff}
+.slot h3{font-size:14px;color:var(--azulEsc);margin-bottom:4px}
+.slot .st{font-size:12px;color:var(--txt2);min-height:32px}
+.slot{cursor:pointer;transition:background .15s,box-shadow .15s}.slot:hover,.slot:focus-visible{background:#F3F8FC;box-shadow:0 2px 8px rgba(0,131,202,.18);outline:none}.slot.over{background:#E8F3FA;outline:2px dashed var(--azul)}.slot .acao{font-size:11px;color:var(--azul);margin-top:4px;font-weight:400}.slot.ok{border-left:5px solid #2E7D32}.slot.pend{border-left:5px solid var(--vinho)}
+.drop{border:2px dashed var(--azulClaro);border-radius:8px;padding:14px;text-align:center;color:var(--txt2);margin-bottom:10px}
+.drop.over{background:#F3F8FC}
+.params{display:flex;gap:14px;flex-wrap:wrap;align-items:end;border:1px solid var(--card);border-radius:6px;padding:10px;margin-bottom:10px}
+.params label,.filtros label{display:flex;flex-direction:column;font-size:11px;color:var(--txt2);gap:3px}
+.params input,.params select,.filtros input,.filtros select{font-family:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--card);border-radius:4px;max-width:260px}
+.params input[type=number]{width:90px}
+.regra{font-size:12px;color:var(--txt2);flex-basis:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.kpi{border:1px solid var(--card);border-radius:6px;padding:8px 10px;cursor:pointer;background:#fff}
+.kpi .v{font-size:20px;font-weight:700;color:var(--azulEsc)}.kpi .l{font-size:11px;color:var(--txt2)}
+.kpi.ativo{outline:2px solid var(--azul)}
+.kpi.fb .v{color:var(--tijolo)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--azul);margin-bottom:8px;flex-wrap:wrap}
+.tabs button{background:#EDEDED;color:var(--txt);border-radius:4px 4px 0 0}
+.tabs button.on{background:var(--azul);color:#fff}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px;border:1px solid var(--card);border-radius:6px;padding:8px}
+.filtros .chk{flex-direction:row;align-items:center;gap:5px;font-size:12px;color:var(--txt)}
+.wrap{border:1px solid var(--card);border-radius:4px;overflow:auto;max-height:62vh}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{position:sticky;top:0;background:#E8F3FA;color:#003C64;font-weight:700;text-align:left;padding:5px 6px;border-bottom:1px solid var(--card);cursor:pointer;white-space:nowrap;user-select:none;z-index:1}
+td{padding:4px 6px;border-bottom:1px solid #EEE;white-space:nowrap}
+td.n,th.n{text-align:right}
+td.cx,th.cx{text-align:center;width:34px}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--azul)}
+tbody tr:nth-child(even){background:#FAFAFA}
+tbody tr:hover{background:#F0F7FC}
+tr.sel td{background:#FFF59D !important}
+tr.conf td{background:#E0E0E0 !important;color:#777}
+.tag{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;color:#fff}
+.t-OK{background:#2E7D32}.t-DIV{background:var(--vinho)}.t-SEM{background:var(--tijolo)}.t-IND{background:#C62828}.t-VER{background:#B8860B}.t-ZERO{background:#9E9E9E}
+.cl{display:inline-block;padding:0 5px;margin-right:3px;border:1px solid var(--card);border-radius:3px;font-size:11px;color:var(--txt2)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:8px;max-width:760px;width:94%;max-height:86vh;overflow:auto;padding:16px}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:3px 10px;font-size:12px}
+.kv div:nth-child(odd){color:var(--txt2)}
+.legenda{font-size:11px;color:var(--txt2);margin:6px 0}
+footer{padding:10px 16px;font-size:11px;color:var(--txt2);border-top:1px solid var(--card);margin-top:14px}
+.hide{display:none}
+/* aviso de execução */
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,.82);display:none;align-items:center;justify-content:center;z-index:20}
+.overlay.on{display:flex}
+.overlay .card{border:1px solid var(--card);border-top:5px solid var(--azul);border-radius:8px;background:#fff;padding:20px 26px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.12);min-width:300px}
+.spin{width:38px;height:38px;border:4px solid #E8F3FA;border-top-color:var(--azul);border-radius:50%;margin:0 auto 10px;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.overlay .t1{font-family:'Rufina',Georgia,serif;font-weight:700;color:var(--azulEsc);font-size:16px}
+.overlay .t2{font-size:12px;color:var(--txt2);margin-top:4px}
+.toast{position:fixed;right:16px;bottom:16px;background:#2E7D32;color:#fff;padding:10px 14px;border-radius:6px;font-size:12px;z-index:21;display:none;max-width:420px;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.toast.on{display:block}.toast.erro{background:#C62828}
+.status-bar{font-size:12px;color:var(--txt2);margin:-4px 0 10px}
+.status-bar b{color:var(--azulEsc)}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* ---- 13º: complementos ---- */
+.chk-ok{color:#2E7D32;font-weight:700}.chk-div{color:var(--vinho);font-weight:700}.chk-ver{color:#B8860B;font-weight:700}.chk-na{color:#AAA}
+.mapa-avos{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:4px 0 10px}
+.mapa-avos div{border:1px solid var(--card);border-radius:3px;text-align:center;font-size:10px;padding:3px 0;line-height:1.25}
+.ma-ok{background:#E3F1E4;color:#1B5E20}.ma-no{background:#F6E3EC;color:var(--vinho)}.ma-fora{background:#F2F2F2;color:#999}.ma-mat{background:#E8F3FA;color:var(--azulEsc)}
+.cfg{border:1px solid var(--card);border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.cfg summary{cursor:pointer;color:var(--azulEsc);font-weight:700;font-size:12px}
+.cfg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
+.cfg label{display:flex;flex-direction:column;font-size:11px;color:var(--txt2);gap:3px}
+.cfg input{font-family:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--card);border-radius:4px}
+.graf{border:1px solid var(--card);border-radius:6px;padding:8px;position:relative}
+.graf canvas{width:100%;height:440px;display:block}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--card);border-left:4px solid var(--azul);border-radius:4px;padding:6px 8px;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;max-width:280px;z-index:3}
+.faixas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0}
+.faixa{border:1px solid var(--card);border-radius:6px;padding:6px 8px;cursor:pointer}
+.faixa .v{font-size:18px;font-weight:700;color:var(--azulEsc)}.faixa .l{font-size:11px;color:var(--txt2)}
+.faixa .bar{height:5px;background:#EEF3F7;border-radius:3px;margin-top:4px}.faixa .bar i{display:block;height:5px;border-radius:3px;background:var(--azul)}
+.faixa.ativo{outline:2px solid var(--azul)}
+.ma-leg{font-size:11px;color:var(--txt2)}
+.t-NOV{background:var(--azulClaro)}
+/* v1.1: telas secundárias, ordenação, impressão */
+#modalLista .box{max-width:1200px}
+#modal{z-index:11}
+.mAcoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dica2{font-size:11px;color:var(--txt2);margin:2px 0 6px}
+#tbRes tbody tr,#tbCod tbody tr,#tbMed tbody tr,#tbLista tbody tr{cursor:zoom-in}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  .app-top .acoes,.drop,.slots,.params,#cfg,.filtros,.tabs,.toast,.overlay,.mAcoes button,.legenda,.dica2,footer button{display:none!important}
+  .wrap{max-height:none!important;overflow:visible!important}
+  th{position:static!important}
+  body.pModal main,body.pModal .app-top,body.pModal footer{display:none!important}
+  body.pModal .modal.on .box{max-height:none;overflow:visible;box-shadow:none;width:100%;max-width:none}
+  body.pModal .modal.on{position:static;background:none;display:block}
+  body.pModal.pDet #modalLista{display:none!important}
+  body.pModal.pLst #modal{display:none!important}
+  .modal:not(.on){display:none!important}
+  body:not(.pModal) .modal{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app-top">
+  <div><h1>Conferidor de 13º Salário</h1><div class="sub">Avos × Salário × 1ª parcela × Médias × Líquido · Valores Código de Folha × Base Ativos × Afastados</div></div>
+  <div class="acoes">
+    <button type="button" id="btnCsv">Exportar CSV</button>
+    <button type="button" id="btnXls">Exportar Excel</button>
+    <button type="button" id="btnCopiar">Copiar selecionados</button>
+    <button type="button" id="btnPrint" title="Imprime / salva em PDF a tela atual (aba aberta, com filtros aplicados)">Imprimir tela</button>
+    <button type="button" id="btnLimparMarcas" class="b-del">Limpar marcas</button>
+  </div>
+</div>
+<main>
+  <div class="drop" id="drop">Arraste aqui os relatórios (ou <label style="color:var(--azul);cursor:pointer;text-decoration:underline">clique para selecionar<input type="file" id="fi" multiple hidden accept=".csv,.txt,.xls,.xlsx,.xlsm,.xlsb,.xml,.htm,.html"></label>). O tipo de cada arquivo é identificado pelo cabeçalho.</div>
+  <div class="slots" id="slots"></div><input type="file" id="fiSlot" hidden accept=".csv,.txt,.xls,.xlsx,.xlsm,.xlsb,.xml,.htm,.html">
+
+  <div class="params">
+    <label>Competência do 13º<select id="pComp"></select></label>
+    <label>Comparar médias com<select id="pAnt"></select></label>
+    <label>Tolerância (R$)<input type="number" id="pTol" value="0.10" step="0.01" min="0"></label>
+    <label>Dias mínimos p/ avo<input type="number" id="pDias" value="15" step="1" min="1" max="31"></label>
+    <label>Mês dividido c/ INSS<select id="pMaior"><option value="s">Prevalece o maior período</option><option value="n">Só a regra dos dias</option></select></label>
+    <label title="Vazio = inferido pelo relatório (última admissão do ano que recebeu 1ª parcela)">Corte 1ª parcela (vazio = automático)<input type="date" id="pCorte" value=""></label>
+    <label>Média: var. relevante %<input type="number" id="pVar1" value="30" step="1" min="0"></label>
+    <label>e acima de (R$)<input type="number" id="pAbs1" value="200" step="10" min="0"></label>
+    <label>Média: var. extrema %<input type="number" id="pVar2" value="98" step="1" min="0"></label>
+    <label>e acima de (R$)<input type="number" id="pAbs2" value="500" step="10" min="0"></label>
+    <label>Outlier dispersão (σ)<input type="number" id="pZ" value="2" step="0.5" min="0.5"></label>
+    <button type="button" class="b-pri" id="btnProc">Executar auditoria</button>
+    <div class="regra" id="regra"></div>
+  </div>
+
+  <details class="cfg" id="cfg"><summary>Códigos de folha usados na conferência (editável · reaproveitável para outras conferências com avos)</summary>
+    <div class="grid">
+      <label>13º salário-base (Hora = avos)<input id="cBase" value="0512"></label>
+      <label>13º maternidade – salário (Hora = avos)<input id="cMat" value="0422"></label>
+      <label>13º afastado INSS (Hora = avos, base)<input id="cAfast" value="0738,0825"></label>
+      <label>Média total<input id="cMedia" value="0517"></label>
+      <label>Componentes da média<input id="cMedComp" value="6620,6621"></label>
+      <label>Desconto 1ª parcela (inclui parte maternidade)<input id="cAdiant" value="0514,0552"></label>
+      <label>Adicionais fixos integrais (somam ao salário)<input id="cAdic" value="6954,6955,6956"></label>
+      <label>Desconto média da 1ª parcela<input id="cAdMed" value="0521"></label>
+      <label>Líquido<input id="cLiq" value="9957"></label>
+      <label>Vínculos sem 13º (regex)<input id="cSem" value="estagi|autonom|pro.?labore"></label>
+      <label>Afastamentos que tiram avo – INSS (siglas, 15 dias empresa)<input id="cInss" value="BE,SE"></label>
+      <label>Afastamentos que tiram avo – integrais (siglas)<input id="cInteg" value="LN,SC"></label>
+      <label>Licença-maternidade (siglas)<input id="cLM" value="LM"></label>
+    </div>
+    <div class="legenda">Classe do código (PGTO/DESC) vem do próprio relatório e é usada para reconstituir o líquido. Alterou um código? Clique em "Executar auditoria".</div>
+  </details>
+  <div class="status-bar" id="statusBar" aria-live="polite">Nenhuma auditoria executada ainda.</div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-t="cons" class="on">Consolidado</button>
+    <button type="button" data-t="med">Variância das médias</button>
+    <button type="button" data-t="res">Resumo por estabelecimento</button>
+    <button type="button" data-t="cod">Totais por código</button>
+  </div>
+  <div id="vCons">
+    <div class="filtros">
+      <label>Busca<input type="search" id="fBusca" placeholder="Nome, matrícula, CPF, estab." style="min-width:220px"></label>
+      <label>Status<select id="fStatus"><option value="">Todos</option></select></label>
+      <label>Falha em<select id="fChk"><option value="">Qualquer</option><option value="cAvos">Avos</option><option value="cSal">Salário-base</option><option value="cAd">1ª parcela</option><option value="cMed">Média</option><option value="cLiq">Líquido</option></select></label>
+      <label>Classificação<select id="fClasse"><option value="">Todas</option></select></label>
+      <label>Alerta média<select id="fMed"><option value="">Todos</option></select></label>
+      <label>Vínculo com a base<select id="fBase"><option value="">Todos</option><option value="dentro">Somente na Base Ativos</option><option value="fora">Fora da base</option></select></label>
+      <label>Empresa<select id="fEmp"><option value="">Todas</option></select></label>
+      <label>Estabelecimento<select id="fEstab"><option value="">Todos</option></select></label>
+      <label>Conferência<select id="fConf"><option value="">Conferidos e pendentes</option><option value="p">Somente pendentes</option><option value="c">Somente conferidos</option></select></label>
+      <label class="chk"><input type="checkbox" id="fSoSel"> Só selecionados</label>
+      <button type="button" class="b-aux" id="btnLimparFiltros">Limpar filtros</button>
+      <span id="cont" class="legenda"></span>
+    </div>
+    <div class="legenda">Caixinha <b>Sel.</b> = selecionar (amarelo, para copiar/exportar) · Caixinha <b>Conferido</b> = cinza · Duplo clique na linha = detalhe com mapa de avos, imagem e texto para questionamento · Cabeçalho: 1º clique ▲, 2º ▼ · Checks: <span class="chk-ok">✓</span> ok <span class="chk-div">✗</span> divergente <span class="chk-ver">!</span> verificar <span class="chk-na">–</span> não se aplica.</div>
+    <div class="wrap"><table id="tb"><thead></thead><tbody></tbody></table></div>
+  </div>
+  <div id="vMed" class="hide">
+    <div class="filtros">
+      <label>Eixos<select id="gModo"><option value="ant">Média por avo: anterior × atual</option><option value="sal">Salário × média mensal (por avo)</option></select></label>
+      <label>Escala<select id="gEsc"><option value="lin">Linear</option><option value="log">Logarítmica</option></select></label>
+      <label class="chk"><input type="checkbox" id="gSoAlerta"> Só pontos com alerta</label>
+      <span class="legenda" id="gInfo"></span>
+    </div>
+    <div class="faixas" id="faixas"></div>
+    <div class="graf" id="graf"><canvas id="cv" aria-label="Gráfico de dispersão das médias"></canvas><div class="tip" id="tip"></div></div>
+    <div class="legenda">Pontos <b style="color:#7D0041">vinho</b> = outlier de dispersão (resíduo da linha de tendência ≥ σ definido) · <b style="color:#B8860B">mostarda</b> = variação extrema/relevante · <b style="color:#0083CA">azul</b> = normal · linha tracejada = y = x (sem variação) · linha contínua = tendência (mínimos quadrados). Clique num ponto para abrir o detalhe.</div>
+    <h3 style="font-size:14px;color:var(--azulEsc);margin:10px 0 6px">Maiores variações de média (por avo)</h3>
+    <div class="dica2">Cabeçalho: 1º clique ▲, 2º ▼ · Duplo clique na linha = detalhe da pessoa</div>
+    <div class="wrap" style="max-height:40vh"><table id="tbMed"><thead></thead><tbody></tbody></table></div>
+  </div>
+  <div id="vRes" class="hide"><div class="dica2">Cabeçalho: 1º clique ▲, 2º ▼ · Duplo clique no estabelecimento = lista das pessoas (duplo clique na pessoa = detalhe)</div><div class="wrap"><table id="tbRes"><thead></thead><tbody></tbody></table></div></div>
+  <div id="vCod" class="hide"><div class="dica2">Cabeçalho: 1º clique ▲, 2º ▼ · Duplo clique no código = quem recebeu o código, com valor atual × anterior (duplo clique na pessoa = detalhe)</div><div class="wrap"><table id="tbCod"><thead></thead><tbody></tbody></table></div></div>
+</main>
+<div class="modal" id="modalLista"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap"><h2 id="lTit" style="font-size:16px;color:var(--azulEsc)"></h2><div class="mAcoes"><button type="button" class="b-sec" id="lCsv">Exportar CSV</button><button type="button" class="b-pri" id="lPrint">Imprimir / PDF</button><button type="button" class="b-aux" id="lFechar">Fechar</button></div></div><div class="dica2" id="lSub"></div><div class="wrap" style="max-height:66vh"><table id="tbLista"><thead></thead><tbody></tbody></table></div></div></div>
+<div class="modal" id="modal"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><h2 id="mTit" style="font-size:16px;color:var(--azulEsc)"></h2><div class="mAcoes"><button type="button" class="b-pri" id="mImg" title="Gera imagem do detalhe e copia para colar no e-mail/Teams (se o navegador bloquear, baixa o PNG)">Copiar imagem</button><button type="button" class="b-sec" id="mPng">Baixar PNG</button><button type="button" class="b-sec" id="mTxt" title="Texto pronto para questionar a ADP / analista">Copiar questionamento</button><button type="button" class="b-aux" id="mPrint">Imprimir / PDF</button><button type="button" class="b-aux" id="mFechar">Fechar</button></div></div><div id="mMapa"></div><div class="kv" id="mKv"></div></div></div>
+<div class="overlay" id="overlay" role="status" aria-live="assertive"><div class="card"><div class="spin"></div><div class="t1" id="ovT1">Executando auditoria…</div><div class="t2" id="ovT2">Aguarde, cruzando os relatórios.</div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer>Anderson Souza · Conferidor de 13º Salário v1.1 (motor de avos reaproveitável) · processamento 100% local no navegador; nenhum dado é enviado.</footer>
+<script>
+/* =====================================================================
+   MOTOR DE AVOS – módulo independente (reaproveitável)
+   Uso: Avos.calcular({ano, adm, desl, mesIni:0, mesFim:11, diasMin:15,
+          prevaleceMaior:true, periodos:[{ini,fim,modo:'inss'|'integral'|'neutro'}]})
+   modo 'inss'     → 15 primeiros dias do afastamento ficam com a empresa; o resto sai do avo
+   modo 'integral' → todos os dias saem do avo (LNR, suspensão)
+   modo 'neutro'   → não tira avo (ex.: licença-maternidade; só marca no mapa)
+   Retorno: {avos, avosExcl, meses:[{m,diasContrato,diasEmp,diasExcl,neutro,conta,fora}]}
+   Base legal: Lei 4.090/1962 art.1º §2º (fração ≥ 15 dias = mês integral).
+   ===================================================================== */
+const Avos=(function(){
+  const dia=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const mais=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const sobre=(a1,a2,b1,b2)=>{const i=a1>b1?a1:b1,f=a2<b2?a2:b2;return f>=i?Math.round((f-i)/864e5)+1:0};
+  function calcular(o){
+    const ano=o.ano,mi=o.mesIni==null?0:o.mesIni,mf=o.mesFim==null?11:o.mesFim,min=o.diasMin||15,maior=o.prevaleceMaior!==false;
+    const adm=o.adm?dia(o.adm):new Date(1900,0,1),desl=o.desl?dia(o.desl):new Date(2999,0,1);
+    const per=(o.periodos||[]).map(p=>{const ini=dia(p.ini),fim=p.fim?dia(p.fim):new Date(2999,0,1);
+      const exIni=p.modo==='inss'?mais(ini,15):ini;return{ini,fim,exIni,modo:p.modo}});
+    const meses=[];let avos=0,avosExcl=0;
+    for(let m=mi;m<=mf;m++){const a=new Date(ano,m,1),z=new Date(ano,m+1,0);
+      const dc=sobre(a,z,adm,desl);if(!dc){meses.push({m,diasContrato:0,diasEmp:0,diasExcl:0,neutro:0,conta:false,fora:true});continue}
+      const ci=adm>a?adm:a,cf=desl<z?desl:z;
+      const marca=new Uint8Array(32);let neutro=0;
+      per.forEach(p=>{if(p.modo==='neutro'){neutro+=sobre(ci,cf,p.ini,p.fim);return}
+        const i=p.exIni>ci?p.exIni:ci,f=p.fim<cf?p.fim:cf;for(let d=new Date(i);d<=f;d=mais(d,1))marca[d.getDate()]=1});
+      let ex=0;for(let i=1;i<32;i++)ex+=marca[i];
+      const emp=dc-ex;let conta=emp>=min;if(conta&&maior&&ex>emp)conta=false;
+      if(conta)avos++;else if(ex>0&&ex>=min)avosExcl++;
+      meses.push({m,diasContrato:dc,diasEmp:emp,diasExcl:ex,neutro,conta,fora:false})}
+    return{avos,avosExcl,meses}}
+  return{calcular}
+})();
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const LS='conferidor13_v1';
+const TIPOS={folha:'Valores Código de Folha (13º)',base:'Base Ativos (SRA)',afast:'Empregados Afastados'};
+const OBRIG={folha:1,base:1};
+const raw={folha:null,base:null,afast:null};
+const nomes={};
+let linhas=[],sortCol='status',sortAsc=true,selec=new Set(),kpiFiltro='',faixaFiltro='',marcas=carregar(),ultimaExec=null,totCod=[],ptsGraf=[],detAtual=null;
+const CFG_IDS=['cAdic','cBase','cMat','cAfast','cMedia','cMedComp','cAdiant','cAdMed','cLiq','cSem','cInss','cInteg','cLM'];
+const PAR_IDS=['pTol','pDias','pMaior','pCorte','pVar1','pAbs1','pVar2','pAbs2','pZ'];
+
+function carregar(){try{return JSON.parse(localStorage.getItem(LS))||{conf:{},params:{},cfg:{}}}catch(e){return{conf:{},params:{},cfg:{}}}}
+function salvar(){try{localStorage.setItem(LS,JSON.stringify(marcas))}catch(e){}}
+
+const espera=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+function aviso(t1,t2){$('ovT1').textContent=t1;$('ovT2').textContent=t2||'';$('overlay').classList.add('on')}
+function fimAviso(){$('overlay').classList.remove('on')}
+let tTimer=null;
+function toast(msg,erro){const t=$('toast');t.textContent=msg;t.classList.toggle('erro',!!erro);t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),6000)}
+
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function num(v){if(v==null||v==='')return 0;if(typeof v==='number')return v;let s=String(v).trim().replace(/\s/g,'');if(!s)return 0;
+  if(s.indexOf(',')>=0){s=s.replace(/\./g,'').replace(',','.')}const n=parseFloat(s);return isFinite(n)?n:0}
+function dt(v){if(v==null||v==='')return null;if(v instanceof Date)return v;if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+  let m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);
+  m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);if(m)return new Date(2000+ +m[3],+m[2]-1,+m[1]);
+  const i=String(v).match(/(\d{4})-(\d{2})-(\d{2})/);if(i)return new Date(+i[1],+i[2]-1,+i[3]);return null}
+const fd=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';
+const brl=v=>(v==null||v===''||!isFinite(v))?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(v==null||!isFinite(v))?'':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+const chave=(e,m)=>(parseInt(e,10)||0)+'|'+(parseInt(m,10)||0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lista=id=>String($(id).value||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^0+(?=\d)/,'').padStart(4,'0'));
+const codN=c=>String(c==null?'':c).trim().replace(/^0+(?=\d)/,'').padStart(4,'0');
+const MESN=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const MESES={JAN:0,FEV:1,MAR:2,ABR:3,MAI:4,JUN:5,JUL:6,AGO:7,SET:8,OUT:9,NOV:10,DEZ:11};
+
+/* ---------- leitura universal ---------- */
+function decodificar(bytes){let t=new TextDecoder('utf-8').decode(bytes);if(t.indexOf('\uFFFD')>=0)t=new TextDecoder('windows-1252').decode(bytes);return t}
+function parseCSV(t){const sep=(t.split(/\r?\n/)[0].split(';').length>=t.split(/\r?\n/)[0].split(',').length)?';':',';const out=[];let row=[],cur='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}else if(c==='\n'){row.push(cur.replace(/\r$/,''));out.push(row);row=[];cur=''}else cur+=c}
+  if(cur||row.length){row.push(cur.replace(/\r$/,''));out.push(row)}return out.filter(r=>r.some(x=>String(x).trim()!==''))}
+function decodQP(t){const bin=t.replace(/=\r?\n/g,'');const bytes=[];for(let i=0;i<bin.length;i++){if(bin[i]==='='&&/^[0-9A-Fa-f]{2}$/.test(bin.substr(i+1,2))){bytes.push(parseInt(bin.substr(i+1,2),16));i+=2}else bytes.push(bin.charCodeAt(i)&255)}
+  return decodificar(new Uint8Array(bytes))}
+function parseHTMLTabela(html){const doc=new DOMParser().parseFromString(html,'text/html');let melhor=null;
+  doc.querySelectorAll('table').forEach(tb=>{if(!melhor||tb.rows.length>melhor.rows.length)melhor=tb});if(!melhor)return[];
+  return Array.from(melhor.rows).map(r=>Array.from(r.cells).map(c=>c.textContent.replace(/\u00a0/g,' ').trim()))}
+function parseXML2003(t){const doc=new DOMParser().parseFromString(t,'application/xml');const NS='urn:schemas-microsoft-com:office:spreadsheet';const out=[];
+  Array.from(doc.getElementsByTagNameNS(NS,'Row')).forEach(r=>{const row=[];Array.from(r.getElementsByTagNameNS(NS,'Cell')).forEach(c=>{const idx=c.getAttributeNS(NS,'Index');if(idx)while(row.length<+idx-1)row.push('');
+    const d=c.getElementsByTagNameNS(NS,'Data')[0];row.push(d?d.textContent.trim():'')});out.push(row)});return out}
+async function lerArquivo(f){const buf=new Uint8Array(await f.arrayBuffer());const ini=new TextDecoder('latin1').decode(buf.slice(0,600));
+  const ext=f.name.split('.').pop().toLowerCase();let aoa;
+  if(/^MIME-Version|Content-Type: multipart/i.test(ini)){const t=new TextDecoder('latin1').decode(buf);const ix=t.search(/<html/i);let corpo=t.slice(ix);
+    if(/quoted-printable/i.test(t.slice(0,ix)))corpo=decodQP(corpo);aoa=parseHTMLTabela(corpo)}
+  else if(/<\?xml/i.test(ini)&&/office:spreadsheet/i.test(ini)){aoa=parseXML2003(decodificar(buf))}
+  else if(/<html|<table/i.test(ini)){aoa=parseHTMLTabela(decodificar(buf))}
+  else if(ext==='csv'||ext==='txt'){aoa=parseCSV(decodificar(buf))}
+  else{if(typeof XLSX==='undefined')throw new Error('SheetJS não carregou (sem internet?)');const wb=XLSX.read(buf,{type:'array',cellDates:true});
+    aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+  return aoa}
+function paraObjetos(aoa,marcador){let h=aoa.findIndex(r=>r.some(c=>norm(c)===marcador));if(h<0)h=0;
+  const cab=aoa[h].map(c=>String(c).trim());const out=[];for(let i=h+1;i<aoa.length;i++){const r=aoa[i];if(norm(r[cab.findIndex(c=>norm(c)===marcador)])===marcador)continue;const o={};cab.forEach((c,j)=>{if(c&&!(c in o))o[c]=r[j]});out.push(o)}return{cab,linhas:out}}
+
+function classificar(aoa){const topo=aoa.slice(0,15).map(r=>r.map(norm).join('|')).join('||');
+  if(topo.includes('processo')&&topo.includes('descricao')&&/[a-z]{3}\/\d{2} - valor/.test(topo))return'folha';
+  if(topo.includes('tipo de afastamento'))return'afast';
+  if(topo.includes('salario mensal')&&topo.includes('nome empregado'))return'base';
+  return null}
+function col(o,...nomesC){const ks=Object.keys(o);for(const n of nomesC){const k=ks.find(k=>norm(k)===norm(n));if(k)return o[k]}
+  for(const n of nomesC){if(norm(n).length<5)continue;const k=ks.find(k=>norm(k).includes(norm(n)));if(k)return o[k]}return''}
+
+async function receber(files,alvo){if(!files.length)return;aviso('Lendo relatórios…',files.length+' arquivo(s) recebido(s)');await espera();
+  const naoId=[];
+  for(let i=0;i<files.length;i++){const f=files[i];$('ovT2').textContent='Lendo '+(i+1)+'/'+files.length+': '+f.name;await espera();
+    try{const aoa=await lerArquivo(f);let t=classificar(aoa);
+      if(alvo&&t&&t!==alvo)naoId.push('"'+f.name+'" é '+TIPOS[t]+' (não '+TIPOS[alvo]+'); carregado no card correto');
+      if(!t&&alvo){if(!confirm('Não reconheci o cabeçalho de "'+f.name+'". Carregar mesmo assim como '+TIPOS[alvo]+'?'))continue;t=alvo}
+      if(!t){naoId.push(f.name+' (tipo não reconhecido – ex.: Férias Programadas não é usado no 13º)');continue}
+      raw[t]=paraObjetos(aoa,'matricula');nomes[t]=f.name}catch(e){naoId.push(f.name+' ('+e.message+')')}}
+  montarComp();desenharSlots();fimAviso();
+  if(naoId.length)toast('Atenção: '+naoId.join(' · '),true);
+  if(raw.folha&&raw.base)await executar();else if(!naoId.length)toast('Arquivos lidos. Faltam relatórios obrigatórios (Valores Código de Folha e Base Ativos).',true)}
+
+function desenharSlots(){$('slots').innerHTML=Object.keys(TIPOS).map(t=>{const ok=!!raw[t];
+  const obrig=OBRIG[t]?'obrigatório':'opcional (recomendado p/ avos)';
+  return `<div class="slot ${ok?'ok':'pend'}" data-t="${t}" role="button" tabindex="0" title="Clique para ${ok?'substituir':'carregar'} o relatório ${TIPOS[t]} (ou arraste o arquivo aqui)"><h3>${TIPOS[t]}</h3><div class="st">${ok?esc(nomes[t])+'<br>'+raw[t].linhas.length+' linhas':'Pendente – '+obrig}</div><div class="acao">${ok?'↻ Clique para substituir':'\uD83D\uDCC2 Clique para carregar'}</div></div>`}).join('')}
+
+function montarComp(){if(!raw.folha)return;const s1=$('pComp'),s2=$('pAnt'),a1=s1.value,a2=s2.value;
+  const meses=raw.folha.cab.filter(c=>/^[A-Z]{3}\/\d{2} - Valor$/i.test(c.trim())).map(c=>c.trim().slice(0,6).toUpperCase());
+  const comValor=meses.filter(m=>raw.folha.linhas.some(l=>num(col(l,m+' - Valor'))!==0));
+  s1.innerHTML=meses.map(m=>`<option value="${m}">${m}${comValor.includes(m)?'':' (vazio)'}</option>`).join('');
+  s1.value=a1&&meses.includes(a1)?a1:(comValor[comValor.length-1]||meses[meses.length-1]||'');
+  s2.innerHTML='<option value="">(sem comparação)</option>'+meses.map(m=>`<option value="${m}">${m}${comValor.includes(m)?'':' (vazio)'}</option>`).join('');
+  const cand=comValor.filter(m=>m!==s1.value);const mesmoMes=cand.filter(m=>m.slice(0,3)===s1.value.slice(0,3));
+  s2.value=a2&&meses.includes(a2)&&a2!==s1.value?a2:(mesmoMes[mesmoMes.length-1]||cand[cand.length-1]||'')}
+
+async function executar(){if(!raw.folha||!raw.base){toast('Carregue ao menos Valores Código de Folha e Base Ativos.',true);return}
+  aviso('Executando auditoria do 13º…','Competência '+$('pComp').value+' · avos, salário, 1ª parcela, médias e líquido');$('btnProc').disabled=true;await espera();
+  try{processar();ultimaExec=new Date();
+    const c={};linhas.forEach(l=>c[l.status]=(c[l.status]||0)+1);
+    const pend=(c.DIV||0)+(c.SEM||0)+(c.IND||0)+(c.VER||0);
+    const msg='Auditoria 13º '+$('pComp').value+' concluída às '+ultimaExec.toLocaleTimeString('pt-BR')+': '+linhas.length+' pessoas, '+pend+' ponto(s) de atenção.';
+    $('statusBar').innerHTML='<b>✔ '+esc(msg)+'</b>';toast(msg)}
+  catch(e){console.error(e);$('statusBar').textContent='Erro na auditoria: '+e.message;toast('Erro na auditoria: '+e.message,true)}
+  finally{fimAviso();$('btnProc').disabled=false}}
+
+function sigla(t){const s=String(t||'').trim();const m=s.match(/^([A-Z]{2})\s*-/);if(m)return m[1];
+  const n=norm(s);if(n.includes('auxilio doenca'))return'BE';if(n.includes('acidente'))return'SE';if(n.includes('nao remunerada'))return'LN';
+  if(n.includes('suspens'))return'SC';if(n.includes('maternidade'))return'LM';if(n.includes('ferias'))return'FE';if(n.includes('atestado'))return'AT';return s.slice(0,2).toUpperCase()}
+
+function processar(){
+  const comp=$('pComp').value,ant=$('pAnt').value;if(!comp)throw new Error('Competência não identificada no relatório de valores');
+  const ano=2000+parseInt(comp.slice(4,6),10),mesComp=MESES[comp.slice(0,3)];
+  const tol=Math.max(0,num($('pTol').value)),diasMin=Math.max(1,Math.min(31,parseInt($('pDias').value,10)||15)),maior=$('pMaior').value==='s';
+  let corte=$('pCorte').value?dt($('pCorte').value):null;const corteAuto=!corte;
+  const v1=num($('pVar1').value)/100,a1=num($('pAbs1').value),v2=num($('pVar2').value)/100,a2=num($('pAbs2').value),zLim=Math.max(.5,num($('pZ').value)||2);
+  const C={base:lista('cBase'),mat:lista('cMat'),afast:lista('cAfast'),media:lista('cMedia'),medComp:lista('cMedComp'),adiant:lista('cAdiant'),adic:lista('cAdic'),adMed:lista('cAdMed'),liq:lista('cLiq')};
+  let reSem;try{reSem=new RegExp($('cSem').value||'^$','i')}catch(e){reSem=/estagi/i}
+  const SG=id=>String($(id).value||'').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+  const sgInss=SG('cInss'),sgInteg=SG('cInteg'),sgLM=SG('cLM');
+  marcas.params={};PAR_IDS.forEach(i=>marcas.params[i]=$(i).value);marcas.cfg={};CFG_IDS.forEach(i=>marcas.cfg[i]=$(i).value);salvar();
+  const regraTxt=()=>`<b>Regras aplicadas:</b> (1) <b>Avos</b> = meses de ${ano} com ≥ ${diasMin} dias de contrato efetivo (Lei 4.090/62, art. 1º §2º); afastamentos ${sgInss.join('/')} tiram avo a partir do 16º dia; ${sgInteg.join('/')} tiram avo integral; ${sgLM.join('/')} não tira avo (vai para o código de maternidade)${maior?'; mês dividido: prevalece o maior período':''}. Comparado com a Hora dos códigos ${C.base.join('+')}+${C.mat.join('+')}.
+   (2) <b>Salário-base</b>: ${C.base.join('+')}+${C.mat.join('+')} = (Salário Mensal + adicionais fixos ${C.adic.join('+')}) × avos ADP ÷ 12. (3) <b>1ª parcela</b>: ${C.adiant.join('+')} = 50% × Salário × avos ÷ 12 (admitidos após ${fd(corte)} = sem 1ª parcela; corte ${corteAuto?'inferido do relatório':'informado'}). (4) <b>Média</b>: ${C.media.join('+')} = soma de ${C.medComp.join('+')||'–'}; variância por avo vs ${ant||'(sem comparação)'} — relevante ≥ ${pct(v1)} e ≥ R$ ${brl(a1)}, extrema ≥ ${pct(v2)} e ≥ R$ ${brl(a2)}. (5) <b>Líquido</b>: Σ PGTO − Σ DESC = ${C.liq.join('+')}. Tolerância R$ ${brl(tol)}.`;
+  const S=(o,cs)=>cs.reduce((s,c)=>s+(o[c]||0),0);
+  const pg={};totCod=[];const tc={};
+  raw.folha.linhas.forEach(l=>{const cod=codN(col(l,'Código'));const e=col(l,'Empresa'),m=col(l,'Matrícula');if(!m||isNaN(parseInt(m,10))||!/^\d+$/.test(cod))return;const k=chave(e,m);
+    if(!pg[k])pg[k]={emp:e,mat:m,nome:col(l,'Nome'),cpf:col(l,'CPF'),estab:col(l,'Estabelecimento'),adm:col(l,'Data Admissão'),resc:col(l,'Data Rescisão'),v:{},h:{},va:{},ha:{},cls:{},desc:{}};
+    const P=pg[k];const v=num(col(l,comp+' - Valor')),h=num(col(l,comp+' - Hora'));const va=ant?num(col(l,ant+' - Valor')):0,ha=ant?num(col(l,ant+' - Hora')):0;
+    P.v[cod]=(P.v[cod]||0)+v;P.h[cod]=(P.h[cod]||0)+h;P.va[cod]=(P.va[cod]||0)+va;P.ha[cod]=(P.ha[cod]||0)+ha;P.cls[cod]=String(col(l,'Clas.')).trim().toUpperCase();P.desc[cod]=col(l,'Descrição');
+    if(!tc[cod])tc[cod]={cod,desc:col(l,'Descrição'),cls:P.cls[cod],n:0,v:0,va:0,na:0};if(v){tc[cod].n++;tc[cod].v+=v}if(va){tc[cod].na++;tc[cod].va+=va}});
+  if(corteAuto){let mx=null;Object.keys(pg).forEach(k=>{const P=pg[k];if(S(P.v,C.adiant)>0){const a=dt(P.adm);if(a&&a.getFullYear()===ano&&(!mx||a>mx))mx=a}});corte=mx||new Date(ano,10,30)}
+  $('regra').innerHTML=regraTxt();
+  totCod=Object.values(tc).sort((a,b)=>a.cod.localeCompare(b.cod));
+
+  const bs={};raw.base.linhas.forEach(l=>{const k=chave(col(l,'Empresa - Código'),col(l,'Matrícula'));if(k.endsWith('|0'))return;bs[k]=l});
+
+  const af={};const addAf=(k,ini,ret,tipo,origem)=>{if(!ini)return;const sg=sigla(tipo);if(!af[k])af[k]=[];
+    const ja=af[k].find(a=>a.ini.getTime()===ini.getTime()&&a.sg===sg);if(ja){if(!ja.ret&&ret)ja.ret=ret;return}
+    af[k].push({ini,ret,sg,tipo:String(tipo||''),origem})};
+  (raw.afast?raw.afast.linhas:[]).forEach(l=>addAf(chave(col(l,'Empresa'),col(l,'Matrícula')),dt(col(l,'Data de Afastamento')),dt(col(l,'Data de Retorno')),col(l,'Tipo de Afastamento'),'Afastados'));
+  raw.base.linhas.forEach(l=>{const k=chave(col(l,'Empresa - Código'),col(l,'Matrícula'));
+    const ua=dt(col(l,'Ultimo Afastamento - Data Afas'));if(ua)addAf(k,ua,dt(col(l,'Ultimo Afastamento - Data Ret')),col(l,'Ultimo Afastamento - Motivo'),'Base (último afast.)');
+    const s=String(col(l,'Situação do Empregado'));const m=s.match(/(\d{2}\/\d{2}\/\d{4})/);if(m&&!/^ativo/i.test(s))addAf(k,dt(m[1]),null,s.split(' - ')[0],'Base (situação)')});
+
+  const ks=new Set([...Object.keys(pg),...Object.keys(bs)]);linhas=[];
+  ks.forEach(k=>{const p=pg[k]||{v:{},h:{},va:{},ha:{},cls:{},desc:{}},b=bs[k];
+    const temValor=Object.keys(p.v).some(c=>p.v[c]!==0);
+    if(!b&&!temValor)return;
+    const salBase=b?num(col(b,'Salário Mensal')):0,adicI=S(p.v,C.adic),sal=r2(salBase+adicI),salAnt=b?num(col(b,'Salario Anterior')):0;
+    const vinc=b?String(col(b,'Vínculo Empregatício - Nome')):'';const semDireito=reSem.test(vinc);
+    const adm=dt(b?col(b,'Data da Admissão'):p.adm),desl=dt(b?col(b,'Data de Desligamento'):p.resc);
+    const admMes=!!(adm&&adm.getFullYear()===ano&&adm.getMonth()===mesComp);
+    const sitTxt=b?String(col(b,'Situação do Empregado')):'';
+    const lst=(af[k]||[]).filter(a=>a.sg&&!/^(FE|AT|NJ)$/.test(a.sg));
+    const periodos=lst.map(a=>({ini:a.ini,fim:a.ret?new Date(a.ret.getFullYear(),a.ret.getMonth(),a.ret.getDate()-1):null,modo:sgInss.includes(a.sg)?'inss':sgInteg.includes(a.sg)?'integral':sgLM.includes(a.sg)?'neutro':'ignorar'})).filter(p=>p.modo!=='ignorar');
+    const AV=Avos.calcular({ano,adm,desl,mesIni:0,mesFim:mesComp,diasMin,prevaleceMaior:maior,periodos});
+    const avBase=S(p.h,C.base),avMat=S(p.h,C.mat),avAdp=avBase+avMat,avInss=S(p.h,C.afast);
+    const vBase=S(p.v,C.base),vMat=S(p.v,C.mat),vAfast=S(p.v,C.afast),vMed=S(p.v,C.media),vMedComp=S(p.v,C.medComp),vAd=S(p.v,C.adiant),vAdMed=S(p.v,C.adMed),vLiq=S(p.v,C.liq);
+    let sPg=0,sDs=0;Object.keys(p.v).forEach(c=>{if(p.cls[c]==='PGTO')sPg+=p.v[c];else if(p.cls[c]==='DESC')sDs+=p.v[c]});
+    const motivos=[],ck={};const mark=(n,s,txt)=>{ck[n]=s;if(txt)motivos.push(txt)};
+    // 1 avos
+    if(!b){mark('cAvos','na')}
+    else if(semDireito){mark('cAvos',avAdp>0?'div':'na',avAdp>0?'vínculo '+vinc+' com 13º lançado':'')}
+    else if(avAdp===AV.avos)mark('cAvos','ok');
+    else if(avAdp===0&&admMes)mark('cAvos','ver');
+    else{const temAf=periodos.length>0;const AVc=Avos.calcular({ano,adm,desl,mesIni:0,mesFim:mesComp,diasMin,prevaleceMaior:maior,periodos:[]}).avos;const fechaInss=avInss>0&&avAdp+avInss===AVc;
+      mark('cAvos',(temAf||fechaInss)?'ver':'div','avos ADP '+avAdp+' × calculado '+AV.avos+(fechaInss?' (avos ADP + INSS = '+AVc+' do contrato: afastamento INSS'+(temAf?'':' não consta nos relatórios carregados')+')':temAf?' (há afastamento: conferir regra do mês dividido)':''))}
+    // 2 salário-base
+    const espBase=b&&!semDireito?r2(sal*avAdp/12):0;const difBase=r2(vBase+vMat-espBase);const salImpl=avAdp?r2((vBase+vMat)*12/avAdp):null;
+    if(!b||semDireito)mark('cSal',vBase+vMat>0&&semDireito?'div':'na');
+    else if(avAdp===0&&vBase+vMat===0)mark('cSal',avInss>0?'ok':'na');
+    else if(Math.abs(difBase)<=tol)mark('cSal','ok');
+    else if(adicI>0&&Math.abs(r2(vBase+vMat-salBase*avAdp/12))<=tol)mark('cSal','ver','adicional por tempo de serviço '+brl(adicI)+' NÃO integrado ao 13º (pago só sobre salário)');
+    else{const bateAnt=salAnt>0&&(Math.abs(salImpl-salAnt)<=0.05||Math.abs(salImpl-salAnt-adicI)<=0.05);const mat=vMat>0;
+      mark('cSal',(bateAnt||mat)?'ver':'div','salário-base dif. '+brl(difBase)+' · salário implícito '+brl(salImpl)+(bateAnt?' = Salário Anterior da base (alteração salarial após cálculo?)':'')+(mat?' (maternidade: conferir rateio salário × média)':''))}
+    // 3 1ª parcela
+    let espAd=null,difAd=null;
+    if(!b||semDireito)mark('cAd',vAd>0&&semDireito?'div':'na');
+    else{const admAposCorte=adm&&corte&&adm>corte;const avAd=Avos.calcular({ano,adm,desl,mesIni:0,mesFim:11,diasMin,prevaleceMaior:maior,periodos}).avos;
+      espAd=admAposCorte?0:r2(sal*0.5*avAd/12);difAd=r2(vAd-espAd);
+      if(Math.abs(difAd)<=Math.max(tol,0.05))mark('cAd','ok',admAposCorte&&!vAd&&!admMes?'admitido após corte da 1ª parcela':'');
+      else{const salAd=avAd?r2(vAd*24/avAd):0;const bateAnt=salAnt>0&&Math.abs(salAd-salAnt)<=0.05;const semAdic=adicI>0&&Math.abs(salAd-salBase)<=0.05;
+        const admPerto=!vAd&&adm&&corte&&Math.abs(adm-corte)<=31*864e5;
+        mark('cAd',(bateAnt||semAdic||admPerto||periodos.length||vMat>0||avInss>0)?'ver':'div',(admPerto?'sem 1ª parcela – admitido em '+fd(adm)+', próximo ao corte '+fd(corte)+' · ':semAdic?'1ª parcela calculada sem o adicional por tempo de serviço · ':'')+'1ª parcela dif. '+brl(difAd)+' · salário implícito '+brl(salAd)+(bateAnt?' = Salário Anterior (reajuste entre 1ª e 2ª parcela)':''))}}
+    // 4 média
+    const medAnt=S(p.va,C.media),avAnt=S(p.ha,C.base)+S(p.ha,C.mat);
+    const mAvo=avAdp?vMed/avAdp:(vMed?vMed:0),mAvoAnt=avAnt?medAnt/avAnt:(medAnt?medAnt/12:0);
+    const varMed=mAvoAnt?(mAvo-mAvoAnt)/mAvoAnt:null,varAbs=r2(vMed-medAnt);
+    let alertaMed='Sem média';
+    if(vMed>0||medAnt>0){if(!ant||!(medAnt>0))alertaMed=vMed>0?'Sem histórico':'Média zerada';
+      else if(!(vMed>0))alertaMed='Média zerada';
+      else{const va=Math.abs(varMed),ab=Math.abs((mAvo-mAvoAnt)*(avAdp||12));
+        alertaMed=(va>=v2&&ab>=a2)?'Variação extrema':(va>=v1&&ab>=a1)?'Variação relevante':'Normal'}}
+    if(C.medComp.length&&Math.abs(vMed-vMedComp)>tol&&(vMed||vMedComp))mark('cMed','div','média '+brl(vMed)+' ≠ componentes '+brl(vMedComp));
+    else if(alertaMed==='Variação extrema'||(alertaMed==='Média zerada'&&medAnt>a2))mark('cMed','ver','média: '+alertaMed.toLowerCase()+' ('+pct(varMed)+' por avo)');
+    else if(vMed>0&&!b)mark('cMed','ver');
+    else mark('cMed',vMed>0||medAnt>0?'ok':'na');
+    // 5 líquido
+    if(!temValor||!C.liq.length)mark('cLiq','na');
+    else{const dl=r2(sPg-sDs-vLiq);mark('cLiq',Math.abs(dl)<=tol?'ok':'div',Math.abs(dl)<=tol?'':'líquido recomposto '+brl(sPg-sDs)+' ≠ '+brl(vLiq))}
+    let status;const v=Object.values(ck);
+    if(!b)status=temValor&&(vBase+vMat+vMed)>0?'IND':'VER';
+    else if(semDireito)status=(vBase+vMat+vAd)>0?'IND':'ZERO';
+    else if(!temValor)status=AV.avos>0?(admMes?'VER':'SEM'):'ZERO';
+    else status=v.includes('div')?'DIV':v.includes('ver')?'VER':'OK';
+    if(!b)motivos.unshift('Fora da Base Ativos'+(p.resc?' (rescisão '+p.resc+')':''));
+    if(b&&!temValor&&AV.avos>0&&!semDireito)motivos.push(admMes?'admitido no próprio mês do 13º ('+fd(adm)+'): avo de '+MESN[mesComp]+' costuma entrar como diferença na folha do mês – confirmar':'sem 13º na competência com '+AV.avos+' avos calculados');
+    if(avInss)motivos.push(avInss+' avo(s) em afastamento INSS ('+brl(vAfast)+' base)');
+    const cls=[];
+    if(!b)cls.push('Fora da base');
+    else{if(semDireito)cls.push('Sem direito ('+vinc+')');
+      if(adm&&adm.getFullYear()===ano)cls.push(admMes?'Admitido no mês do 13º':'Admitido no ano');
+      if(adm&&corte&&adm>corte)cls.push('Admitido após 1ª parcela');
+      if(lst.some(a=>sgInss.includes(a.sg)))cls.push('Afastamento INSS');
+      if(lst.some(a=>sgInteg.includes(a.sg)))cls.push('LNR / suspensão');
+      if(vMat>0||lst.some(a=>sgLM.includes(a.sg)))cls.push('Licença-maternidade');
+      if(adicI>0)cls.push('Adicional tempo serviço');
+      if(salAnt>0&&salAnt!==salBase&&salImpl&&Math.abs(salImpl-salAnt)<=0.05)cls.push('Salário alterado');
+      if(vMed>0)cls.push('Com média');
+      if(!cls.length)cls.push('Ano completo regular')}
+    linhas.push({k,emp:b?col(b,'Empresa - Código'):p.emp,mat:b?col(b,'Matrícula'):p.mat,nome:b?col(b,'Nome Empregado'):p.nome,
+      cpf:String(b?col(b,'CPF Empregado'):p.cpf||'').replace(/\D/g,'').padStart(11,'0'),
+      estab:p.estab||(b?col(b,'Código - Filial')+' - '+col(b,'Nome Comercial'):''),funcao:b?col(b,'Função - Nome'):'',vinc,situacao:b?sitTxt:'Fora da base',
+      adm:fd(adm),desl:fd(desl),sal,salBase,adicI,salAnt,salImpl,avCalc:AV.avos,avAdp,avInss,mapa:AV.meses,afTxt:lst.map(a=>fd(a.ini)+(a.ret?' a '+fd(a.ret):'')+' '+a.sg+' ['+a.origem+']').join('; '),
+      vBase:r2(vBase+vMat),espBase,difBase,vAd,espAd,difAd,vAdMed,vMed,medAnt,mAvo:r2(mAvo),mAvoAnt:r2(mAvoAnt),varMed,varAbs,alertaMed,vLiq,sPg:r2(sPg),sDs:r2(sDs),
+      ck,status,motivo:motivos.join(' · '),naBase:!!b,cls,classe:cls.join(' | '),cv:p.v,cva:p.va,ch:p.h,
+      codigos:Object.keys(p.v).filter(c=>p.v[c]||p.h[c]).sort().map(c=>c+' '+(p.desc[c]||'')+' ['+(p.cls[c]||'')+']: '+brl(p.v[c])+(p.h[c]?' ('+p.h[c]+'h)':''))})});
+  marcarOutliers(zLim);
+  montarFiltros();desenhar()}
+
+function regressao(pts){const n=pts.length;if(n<3)return null;let sx=0,sy=0,sxx=0,sxy=0;pts.forEach(p=>{sx+=p.x;sy+=p.y;sxx+=p.x*p.x;sxy+=p.x*p.y});
+  const d=n*sxx-sx*sx;if(!d)return null;const b=(n*sxy-sx*sy)/d,a=(sy-b*sx)/n;let ss=0;pts.forEach(p=>{const r=p.y-(a+b*p.x);ss+=r*r});
+  let st=0;const my=sy/n;pts.forEach(p=>st+=(p.y-my)*(p.y-my));return{a,b,sd:Math.sqrt(ss/(n-2)),r2:st?1-ss/st:0}}
+let reg=null;
+function marcarOutliers(z){const pts=linhas.filter(l=>l.mAvo>0&&l.mAvoAnt>0).map(l=>({x:l.mAvoAnt,y:l.mAvo,l}));reg=regressao(pts);
+  linhas.forEach(l=>{l.resid=null;l.outlier=false});
+  if(reg&&reg.sd>0)pts.forEach(p=>{p.l.resid=(p.y-(reg.a+reg.b*p.x))/reg.sd;p.l.outlier=Math.abs(p.l.resid)>=z;if(p.l.outlier)p.l.alertaMed+=' · outlier'})}
+const ST={OK:'OK',DIV:'Divergente',VER:'Verificar',SEM:'Sem lançamento',IND:'Indevido / fora da base',ZERO:'Sem direito / zero'};
+const CK={ok:'<span class="chk-ok" title="ok">✓</span>',div:'<span class="chk-div" title="divergente">✗</span>',ver:'<span class="chk-ver" title="verificar">!</span>',na:'<span class="chk-na">–</span>'};
+const CKTXT={ok:'OK',div:'Divergente',ver:'Verificar',na:'N/A'};
+const CKNOME={cAvos:'Avos',cSal:'Salário-base',cAd:'1ª parcela',cMed:'Média',cLiq:'Líquido'};
+const COLS=[['sel','Sel.'],['conf','Conferido'],['status','Status'],['cAvos','Avos'],['cSal','Sal.'],['cAd','1ª p.'],['cMed','Méd.'],['cLiq','Líq.'],['classe','Classificação'],['emp','Emp.'],['mat','Matrícula'],['nome','Nome'],['estab','Estabelecimento'],['situacao','Situação'],
+  ['sal','Salário cálculo',1],['avCalc','Avos calc.',1],['avAdp','Avos ADP',1],['avInss','Avos INSS',1],['espBase','Esperado base',1],['vBase','13º base pago',1],['difBase','Dif. base',1],['espAd','1ª parc. esperada',1],['vAd','1ª parc. descontada',1],['difAd','Dif. 1ª parc.',1],
+  ['vMed','Média atual',1],['medAnt','Média anterior',1],['varMed','Var. média/avo',1],['alertaMed','Alerta média'],['vLiq','Líquido',1],['motivo','Motivo / evidência']];
+const NUMINT=['avCalc','avAdp','avInss'];
+
+/* ---------- tabela genérica ordenável (telas secundárias) ----------
+   cols: [chave, rótulo, tipo] tipo: 'm'=moeda 'i'=inteiro 'p'=percentual 'f'=decimal ''=texto
+   Cabeçalho: 1º clique ▲ (ascendente), 2º ▼ (descendente). Linhas com data-k/data-x para duplo clique. */
+const TS={tbMed:{c:'absVar',a:false},tbRes:{c:'estab',a:true},tbCod:{c:'cod',a:true},tbLista:{c:'nome',a:true}};
+const TD={};
+function fmtT(v,t){if(v==null||v==='')return'';if(t==='m')return brl(v);if(t==='p')return pct(v);if(t==='f')return Number(v).toFixed(2);if(t==='i')return String(v);return esc(v)}
+function tabela(id,cols,rows,attr){TD[id]={cols,rows,attr};const s=TS[id]||(TS[id]={c:cols[0][0],a:true});
+  const o=rows.slice().sort((x,y)=>{let a=x[s.c],b=y[s.c];const num_=typeof a==='number'||typeof b==='number';
+    const r=num_?((a??-1e15)-(b??-1e15)):String(a??'').localeCompare(String(b??''),'pt-BR',{numeric:true});return s.a?r:-r});
+  TD[id].ord=o;const t=$(id);
+  t.tHead.innerHTML='<tr>'+cols.map(c=>`<th data-c="${c[0]}" class="${c[2]&&c[2]!==''?'n':''}" title="Clique para ordenar (1º ▲, 2º ▼)">${esc(c[1])}${s.c===c[0]?(s.a?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  t.tBodies[0].innerHTML=o.map(r=>`<tr ${attr(r)} class="${r._k&&marcas.conf[r._k]?'conf':''} ${r._k&&selec.has(r._k)?'sel':''}">`+cols.map(c=>`<td class="${c[2]?'n':''}">${fmtT(r[c[0]],c[2])}</td>`).join('')+'</tr>').join('')}
+function ordenarTabela(id,c){const s=TS[id];if(s.c===c)s.a=!s.a;else{s.c=c;s.a=true}const d=TD[id];if(d)tabela(id,d.cols,d.rows,d.attr)}
+['tbMed','tbRes','tbCod','tbLista'].forEach(id=>$(id).tHead.addEventListener('click',ev=>{const th=ev.target.closest('th');if(th&&th.dataset.c)ordenarTabela(id,th.dataset.c)}));
+
+function preencher(id,ops,todos){const s=$(id),v=s.value;s.innerHTML=`<option value="">${todos}</option>`+ops.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');s.value=ops.some(o=>o[0]===v)?v:''}
+function montarFiltros(){
+  preencher('fStatus',Object.keys(ST).map(s=>[s,ST[s]]),'Todos');
+  const cc={};linhas.forEach(l=>l.cls.forEach(c=>cc[c]=(cc[c]||0)+1));preencher('fClasse',Object.keys(cc).sort().map(c=>[c,c+' ('+cc[c]+')']),'Todas');
+  const mc={};linhas.forEach(l=>mc[l.alertaMed]=(mc[l.alertaMed]||0)+1);preencher('fMed',Object.keys(mc).sort().map(c=>[c,c+' ('+mc[c]+')']),'Todos');
+  preencher('fEmp',[...new Set(linhas.map(l=>String(parseInt(l.emp,10)||l.emp)))].sort((a,b)=>a-b).map(e=>[e,e]),'Todas');
+  preencher('fEstab',[...new Set(linhas.map(l=>l.estab||'(sem estab.)'))].sort().map(e=>[e,e]),'Todos')}
+function filtradas(){const q=norm($('fBusca').value),s=$('fStatus').value||kpiFiltro,e=$('fEmp').value,c=$('fConf').value,
+    cl=$('fClasse').value,bs=$('fBase').value,fm=$('fMed').value,es=$('fEstab').value,so=$('fSoSel').checked,ch=$('fChk').value;
+  return linhas.filter(l=>(!s||l.status===s)&&(!e||String(parseInt(l.emp,10)||l.emp)===e)&&(!c||(c==='c')===!!marcas.conf[l.k])
+    &&(!cl||l.cls.includes(cl))&&(!fm||l.alertaMed===fm)&&(!ch||l.ck[ch]==='div'||l.ck[ch]==='ver')
+    &&(!bs||(bs==='dentro'&&l.naBase)||(bs==='fora'&&!l.naBase))
+    &&(!es||(l.estab||'(sem estab.)')===es)&&(!so||selec.has(l.k))
+    &&(!q||norm([l.nome,l.mat,l.cpf,l.estab].join(' ')).includes(q)))
+   .sort((a,b)=>{const ck=x=>sortCol==='conf'?(marcas.conf[x.k]?1:0):sortCol==='sel'?(selec.has(x.k)?1:0):/^c[A-Z]/.test(sortCol)?({div:0,ver:1,ok:2,na:3}[x.ck[sortCol]]):x[sortCol];let x=ck(a),y=ck(b);if(sortCol==='status'){x=ST[x];y=ST[y]}
+     const r=(typeof x==='number'||typeof y==='number')?((x??-1e15)-(y??-1e15)):String(x??'').localeCompare(String(y??''),'pt-BR',{numeric:true});return sortAsc?r:-r})}
+function celula(l,c){const v=l[c[0]];
+  if(c[0]==='sel')return`<td class="cx"><input type="checkbox" class="csel" data-k="${l.k}" aria-label="Selecionar ${esc(l.nome)}" ${selec.has(l.k)?'checked':''}></td>`;
+  if(c[0]==='conf')return`<td class="cx"><input type="checkbox" class="cconf" data-k="${l.k}" aria-label="Conferido ${esc(l.nome)}" ${marcas.conf[l.k]?'checked':''}></td>`;
+  if(c[0]==='status')return`<td><span class="tag t-${v}">${ST[v]}</span></td>`;
+  if(/^c[A-Z]/.test(c[0]))return`<td class="cx">${CK[l.ck[c[0]]||'na']}</td>`;
+  if(c[0]==='classe')return`<td>${l.cls.map(x=>`<span class="cl">${esc(x)}</span>`).join('')}</td>`;
+  if(c[0]==='varMed')return`<td class="n">${pct(v)}</td>`;
+  if(c[2])return`<td class="n">${NUMINT.includes(c[0])?(v??''):brl(v)}</td>`;return`<td>${esc(v)}</td>`}
+function desenhar(){const cnt={};Object.keys(ST).forEach(s=>cnt[s]=0);let tBase=0,tMed=0,tMedAnt=0,tLiq=0,tAd=0,nOut=0;
+  linhas.forEach(l=>{cnt[l.status]++;tBase+=l.vBase;tMed+=l.vMed;tMedAnt+=l.medAnt;tLiq+=l.vLiq;tAd+=l.vAd;if(l.outlier)nOut++});
+  $('kpis').innerHTML=`<div class="kpi" data-s=""><div class="v">${linhas.length}</div><div class="l">Pessoas analisadas</div></div>`+
+   Object.keys(ST).map(s=>`<div class="kpi ${kpiFiltro===s?'ativo':''}" data-s="${s}"><div class="v">${cnt[s]}</div><div class="l">${ST[s]}</div></div>`).join('')+
+   `<div class="kpi" data-s=""><div class="v">${brl(tBase)}</div><div class="l">13º salário-base · 1ª parcela descontada ${brl(tAd)}</div></div>`+
+   `<div class="kpi fb" data-g="1"><div class="v">${brl(tMed)}</div><div class="l">Médias · anterior ${brl(tMedAnt)} (${pct(tMedAnt?(tMed-tMedAnt)/tMedAnt:null)}) · ${nOut} outlier(s)</div></div>`+
+   `<div class="kpi" data-s=""><div class="v">${brl(tLiq)}</div><div class="l">Líquido do 13º</div></div>`;
+  const f=filtradas();$('cont').textContent=f.length+' linha(s) · '+Object.keys(marcas.conf).length+' conferida(s) · '+selec.size+' selecionada(s)';
+  const todosSel=f.length>0&&f.every(l=>selec.has(l.k));
+  $('tb').tHead.innerHTML='<tr>'+COLS.map(c=>{if(c[0]==='sel')return`<th class="cx" data-c="sel" title="Selecionar todos os filtrados"><input type="checkbox" id="chkTodos" aria-label="Selecionar todos os filtrados" ${todosSel?'checked':''}></th>`;
+    return`<th data-c="${c[0]}" class="${c[2]?'n':''}${(c[0]==='conf'||/^c[A-Z]/.test(c[0]))?' cx':''}">${c[1]}${sortCol===c[0]?(sortAsc?' ▲':' ▼'):''}</th>`}).join('')+'</tr>';
+  $('tb').tBodies[0].innerHTML=f.map(l=>`<tr data-k="${l.k}" class="${marcas.conf[l.k]?'conf':''} ${selec.has(l.k)?'sel':''}">`+COLS.map(c=>celula(l,c)).join('')+'</tr>').join('');
+  resumo();codigos();if(!$('vMed').classList.contains('hide'))grafico();else tabelaMed()}
+function resumo(){const g={};linhas.forEach(l=>{const e=l.estab||'(sem estab.)';if(!g[e])g[e]={estab:e,n:0,base:0,med:0,ant:0,liq:0,pend:0,out:0,div:0};const x=g[e];x.n++;x.base+=l.vBase;x.med+=l.vMed;x.ant+=l.medAnt;x.liq+=l.vLiq;if(!['OK','ZERO'].includes(l.status))x.pend++;if(l.status==='DIV')x.div++;if(l.outlier)x.out++});
+  const rows=Object.values(g).map(x=>Object.assign(x,{base:r2(x.base),med:r2(x.med),ant:r2(x.ant),liq:r2(x.liq),var:x.ant?(x.med-x.ant)/x.ant:null}));
+  tabela('tbRes',[['estab','Estabelecimento',''],['n','Pessoas','i'],['base','13º base','m'],['med','Média atual','m'],['ant','Média anterior','m'],['var','Var. média','p'],['liq','Líquido','m'],['div','Divergentes','i'],['pend','Pendências','i'],['out','Outliers média','i']],rows,r=>`data-x="${esc(r.estab)}"`)}
+function codigos(){const c1=$('pComp').value,c2=$('pAnt').value;
+  const rows=totCod.map(t=>({cod:t.cod,desc:t.desc,cls:t.cls,n:t.n,v:r2(t.v),na:t.na,va:r2(t.va),dv:r2(t.v-t.va),var:t.va?(t.v-t.va)/t.va:null}));
+  tabela('tbCod',[['cod','Código',''],['desc','Descrição',''],['cls','Clas.',''],['n','Pessoas '+c1,'i'],['v','Valor '+c1,'m'],['na','Pessoas '+c2,'i'],['va','Valor '+c2,'m'],['dv','Δ R$','m'],['var','Variação','p']],rows,r=>`data-x="${r.cod}"`)}
+
+/* ---------- gráfico de dispersão das médias ---------- */
+const FAIXAS=[['qx','Queda > 50%',v=>v<=-.5],['q','Queda 30–50%',v=>v>-.5&&v<=-.3],['e','Estável ±30%',v=>v>-.3&&v<.3],['s','Alta 30–98%',v=>v>=.3&&v<.98],['sx','Alta ≥ 98%',v=>v>=.98]];
+function faixas(){const base=linhas.filter(l=>l.varMed!=null&&l.mAvo>0);const tot=base.length||1;
+  const nov=linhas.filter(l=>l.alertaMed.startsWith('Sem histórico')).length,zer=linhas.filter(l=>l.alertaMed.startsWith('Média zerada')).length;
+  $('faixas').innerHTML=FAIXAS.map(f=>{const n=base.filter(l=>f[2](l.varMed)).length;return`<div class="faixa ${faixaFiltro===f[0]?'ativo':''}" data-f="${f[0]}" role="button" tabindex="0"><div class="v">${n}</div><div class="l">${f[1]}</div><div class="bar"><i style="width:${(n/tot*100).toFixed(1)}%"></i></div></div>`}).join('')+
+   `<div class="faixa ${faixaFiltro==='nov'?'ativo':''}" data-f="nov" role="button" tabindex="0"><div class="v">${nov}</div><div class="l">Média nova (sem histórico)</div></div><div class="faixa ${faixaFiltro==='zer'?'ativo':''}" data-f="zer" role="button" tabindex="0"><div class="v">${zer}</div><div class="l">Média zerada</div></div>`;
+  return base}
+function filtroFaixa(l){if(!faixaFiltro)return true;if(faixaFiltro==='nov')return l.alertaMed.startsWith('Sem histórico');if(faixaFiltro==='zer')return l.alertaMed.startsWith('Média zerada');
+  const f=FAIXAS.find(x=>x[0]===faixaFiltro);return l.varMed!=null&&l.mAvo>0&&f[2](l.varMed)}
+function grafico(){faixas();const cv=$('cv'),ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1;const W=cv.clientWidth||800,H=cv.clientHeight||440;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const modo=$('gModo').value,log=$('gEsc').value==='log',so=$('gSoAlerta').checked;
+  let pts=linhas.filter(filtroFaixa).map(l=>modo==='ant'?{x:l.mAvoAnt,y:l.mAvo,l}:{x:l.sal,y:l.mAvo,l}).filter(p=>p.x>0&&p.y>0);
+  if(so)pts=pts.filter(p=>p.l.outlier||/extrema|relevante/i.test(p.l.alertaMed));
+  const tf=v=>log?Math.log10(v):v,itf=v=>log?Math.pow(10,v):v;
+  if(!pts.length){ctx.fillStyle='#646464';ctx.font='13px Roboto,Arial';ctx.fillText('Sem pontos para exibir (carregue os relatórios e escolha uma competência de comparação).',20,40);ptsGraf=[];$('gInfo').textContent='';tabelaMed();return}
+  const xs=pts.map(p=>tf(p.x)),ys=pts.map(p=>tf(p.y));let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if(modo==='ant'){x0=y0=Math.min(x0,y0);x1=y1=Math.max(x1,y1)}if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
+  const pdx=(x1-x0)*.04,pdy=(y1-y0)*.04;x0-=pdx;x1+=pdx;y0-=pdy;y1+=pdy;if(!log){x0=Math.max(0,x0);y0=Math.max(0,y0)}
+  const L=70,R=16,T=14,B=42,px=v=>L+(tf(v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-(tf(v)-y0)/(y1-y0)*(H-T-B);
+  ctx.font='11px Roboto,Arial';ctx.strokeStyle='#E6E6E6';ctx.fillStyle='#646464';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){const vx=itf(x0+(x1-x0)*i/5),vy=itf(y0+(y1-y0)*i/5);const X=px(vx),Y=py(vy);
+    ctx.beginPath();ctx.moveTo(X,T);ctx.lineTo(X,H-B);ctx.stroke();ctx.beginPath();ctx.moveTo(L,Y);ctx.lineTo(W-R,Y);ctx.stroke();
+    ctx.textAlign='center';ctx.fillText(Math.round(vx).toLocaleString('pt-BR'),X,H-B+14);ctx.textAlign='right';ctx.fillText(Math.round(vy).toLocaleString('pt-BR'),L-6,Y+4)}
+  ctx.textAlign='center';ctx.fillStyle='#003C64';ctx.fillText(modo==='ant'?'Média por avo – '+$('pAnt').value:'Salário mensal (base)',L+(W-L-R)/2,H-8);
+  ctx.save();ctx.translate(14,T+(H-T-B)/2);ctx.rotate(-Math.PI/2);ctx.fillText('Média por avo – '+$('pComp').value,0,0);ctx.restore();
+  if(modo==='ant'){ctx.setLineDash([5,4]);ctx.strokeStyle='#9E9E9E';ctx.beginPath();ctx.moveTo(px(itf(x0)),py(itf(x0)));ctx.lineTo(px(itf(x1)),py(itf(x1)));ctx.stroke();ctx.setLineDash([])}
+  const rg=regressao(pts.map(p=>({x:tf(p.x),y:tf(p.y)})));
+  if(rg){ctx.strokeStyle='#0083CA';ctx.lineWidth=2;ctx.beginPath();const ya=rg.a+rg.b*x0,yb=rg.a+rg.b*x1;ctx.moveTo(px(itf(x0)),py(itf(ya)));ctx.lineTo(px(itf(x1)),py(itf(yb)));ctx.stroke();ctx.lineWidth=1}
+  ptsGraf=pts.map(p=>{const l=p.l;const cor=selec.has(l.k)?'#F9A825':l.outlier?'#7D0041':/extrema|relevante/i.test(l.alertaMed)?'#B8860B':'#0083CA';
+    const X=px(p.x),Y=py(p.y);ctx.beginPath();ctx.fillStyle=cor;ctx.globalAlpha=marcas.conf[l.k]?.3:.8;ctx.arc(X,Y,l.outlier?5:3.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;return{X,Y,l}});
+  $('gInfo').textContent=pts.length+' pontos'+(rg?' · tendência: y = '+rg.b.toFixed(3)+'x + '+rg.a.toFixed(2)+' · R² '+rg.r2.toFixed(3):'')+(reg?' · outliers pela tendência ant.×atual (σ resíduo '+brl(reg.sd)+')':'');
+  tabelaMed()}
+function tabelaMed(){const rows=linhas.filter(l=>(l.vMed>0||l.medAnt>0)&&filtroFaixa(l)).map(l=>({_k:l.k,mat:l.mat,nome:l.nome,estab:l.estab,funcao:l.funcao,sal:l.sal,av:l.avAdp,vMed:l.vMed,medAnt:l.medAnt,varAbs:l.varAbs,absVar:Math.abs(l.varAbs),mAvo:l.mAvo,mAvoAnt:l.mAvoAnt,varMed:l.varMed,resid:l.resid,alerta:l.alertaMed}));
+  tabela('tbMed',[['mat','Matrícula',''],['nome','Nome',''],['estab','Estabelecimento',''],['funcao','Função',''],['sal','Salário','m'],['av','Avos','i'],['vMed','Média atual','m'],['medAnt','Média anterior','m'],['varAbs','Δ R$','m'],['absVar','|Δ| R$','m'],['mAvo','Média/avo atual','m'],['mAvoAnt','Média/avo anterior','m'],['varMed','Var./avo','p'],['resid','Resíduo (σ)','f'],['alerta','Alerta','']],rows,r=>`data-k="${r._k}"`)}
+
+/* ---------- detalhe da pessoa ---------- */
+function kvPessoa(l){return[['Status',ST[l.status]],['Checks',Object.keys(CKNOME).map(c=>CKNOME[c]+': '+CKTXT[l.ck[c]||'na']).join(' · ')],['Classificação',l.classe],['Empresa',l.emp],['CPF',l.cpf],['Estabelecimento',l.estab],['Função',l.funcao],['Vínculo',l.vinc],['Situação (base)',l.situacao],['Admissão',l.adm],['Desligamento',l.desl],
+   ['Salário mensal (base)',brl(l.salBase)],['Adicionais fixos integrais',brl(l.adicI)],['Salário de cálculo',brl(l.sal)],['Salário anterior (base)',brl(l.salAnt)],['Salário implícito no 13º',brl(l.salImpl)],['Afastamentos considerados',l.afTxt||'—'],
+   ['Avos calculados',l.avCalc],['Avos ADP (base + maternidade)',l.avAdp],['Avos em afastamento INSS (ADP)',l.avInss],
+   ['13º salário-base esperado',brl(l.espBase)],['13º salário-base pago',brl(l.vBase)],['Diferença base',brl(l.difBase)],
+   ['1ª parcela esperada',brl(l.espAd)],['1ª parcela descontada',brl(l.vAd)],['Diferença 1ª parcela',brl(l.difAd)],['Desconto média 1ª parcela',brl(l.vAdMed)],
+   ['Média atual',brl(l.vMed)],['Média anterior',brl(l.medAnt)],['Média por avo (atual / anterior)',brl(l.mAvo)+' / '+brl(l.mAvoAnt)],['Variação média por avo',pct(l.varMed)],['Resíduo na tendência (σ)',l.resid==null?'—':l.resid.toFixed(2)],['Alerta média',l.alertaMed],
+   ['Σ PGTO − Σ DESC',brl(l.sPg)+' − '+brl(l.sDs)+' = '+brl(l.sPg-l.sDs)],['Líquido do relatório',brl(l.vLiq)],['Motivo / evidência',l.motivo||'—'],['Códigos da pessoa',l.codigos.join(' | ')||'—']]}
+function abrir(k){const l=linhas.find(x=>x.k===k);if(!l)return;detAtual=l;
+  $('mTit').textContent=l.mat+' – '+l.nome;
+  $('mMapa').innerHTML='<div class="ma-leg"><b>Mapa de avos (motor)</b> · verde = conta avo · vinho = não conta · cinza = fora do contrato · azul = maternidade no mês</div><div class="mapa-avos">'+
+    l.mapa.map(m=>`<div class="${m.fora?'ma-fora':m.conta?(m.neutro?'ma-mat':'ma-ok'):'ma-no'}" title="${MESN[m.m]}: contrato ${m.diasContrato}d · contam ${m.diasEmp}d · excluídos ${m.diasExcl}d${m.neutro?' · maternidade '+m.neutro+'d':''}">${MESN[m.m]}<br>${m.fora?'–':m.diasEmp+'d'}</div>`).join('')+'</div>';
+  $('mKv').innerHTML=kvPessoa(l).map(x=>`<div>${esc(x[0])}</div><div>${esc(x[1])}</div>`).join('');$('modal').classList.add('on')}
+
+/* ---------- imagem do detalhe (para questionamento) ---------- */
+function linhasTxt(ctx,txt,w){const out=[];String(txt).split('\n').forEach(par=>{let cur='';par.split(' ').forEach(p=>{const t=cur?cur+' '+p:p;if(ctx.measureText(t).width>w&&cur){out.push(cur);cur=p}else cur=t});out.push(cur)});return out}
+function imagemDetalhe(l){const W=1100,P=24,LBL=250,VW=W-P*2-LBL-10,LH=17,esc2=2;const cv=document.createElement('canvas');let ctx=cv.getContext('2d');
+  const kv=kvPessoa(l);ctx.font='13px Roboto, Segoe UI, Arial';
+  const blocos=kv.map(x=>({lab:x[0],ls:linhasTxt(ctx,x[1]==null||x[1]===''?'—':x[1],VW)}));
+  const H=78+60+blocos.reduce((s,b)=>s+b.ls.length*LH+3,0)+50;
+  cv.width=W*esc2;cv.height=H*esc2;ctx=cv.getContext('2d');ctx.scale(esc2,esc2);
+  ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,W,H);ctx.fillStyle='#0083CA';ctx.fillRect(0,0,W,64);
+  ctx.fillStyle='#FFFFFF';ctx.font='bold 20px Rufina, Georgia, serif';ctx.fillText('Conferência 13º Salário '+$('pComp').value+' · '+l.mat+' – '+l.nome,P,30);
+  ctx.font='12px Roboto, Segoe UI, Arial';ctx.fillText('Questionamento · '+ST[l.status]+' · comparação de médias com '+($('pAnt').value||'—')+' · gerado em '+new Date().toLocaleString('pt-BR'),P,50);
+  let y=78;const bw=(W-P*2-11*4)/12;ctx.font='11px Roboto, Arial';
+  l.mapa.forEach((m,i)=>{const x=P+i*(bw+4);const c=m.fora?['#F2F2F2','#999999']:m.conta?(m.neutro?['#E8F3FA','#003C64']:['#E3F1E4','#1B5E20']):['#F6E3EC','#7D0041'];
+    ctx.fillStyle=c[0];ctx.fillRect(x,y,bw,36);ctx.strokeStyle='#CCCCCC';ctx.strokeRect(x+.5,y+.5,bw-1,35);ctx.fillStyle=c[1];ctx.textAlign='center';
+    ctx.fillText(MESN[m.m],x+bw/2,y+15);ctx.fillText(m.fora?'–':m.diasEmp+'d'+(m.conta?' ✓':' ✗'),x+bw/2,y+29)});
+  ctx.textAlign='left';y+=56;
+  blocos.forEach((b,i)=>{const h=b.ls.length*LH+3;if(i%2===0){ctx.fillStyle='#FAFAFA';ctx.fillRect(P-6,y-13,W-P*2+12,h)}
+    ctx.fillStyle='#646464';ctx.font='13px Roboto, Segoe UI, Arial';ctx.fillText(b.lab,P,y);
+    const forte=/^(Status|Checks|Motivo|Diferença|Alerta)/.test(b.lab);ctx.fillStyle=forte&&l.status!=='OK'?'#7D0041':'#333333';ctx.font=(forte?'bold ':'')+'13px Roboto, Segoe UI, Arial';
+    b.ls.forEach((t,j)=>ctx.fillText(t,P+LBL+10,y+j*LH));y+=h});
+  ctx.fillStyle='#0083CA';ctx.fillRect(0,H-30,W,30);ctx.fillStyle='#FFFFFF';ctx.font='11px Roboto, Arial';ctx.fillText('Anderson Souza · Conferidor de 13º Salário · Sonova',P,H-11);
+  return cv}
+const nomePng=l=>'Questionamento_13o_'+$('pComp').value.replace('/','-')+'_'+l.mat+'.png';
+function baixarPng(l){imagemDetalhe(l).toBlob(b=>{baixar(b,nomePng(l));toast('Imagem baixada: '+nomePng(l))},'image/png')}
+$('mPng').addEventListener('click',()=>{if(detAtual)baixarPng(detAtual)});
+$('mImg').addEventListener('click',()=>{const l=detAtual;if(!l)return;const cv=imagemDetalhe(l);
+  cv.toBlob(b=>{if(navigator.clipboard&&window.ClipboardItem){navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(()=>toast('Imagem copiada. Cole (Ctrl+V) no e-mail ou no Teams.'),()=>{baixar(b,nomePng(l));toast('O navegador bloqueou a cópia; a imagem foi baixada como PNG.',true)})}
+    else{baixar(b,nomePng(l));toast('Cópia de imagem não suportada; PNG baixado.',true)}},'image/png')});
+function textoQuest(l){const c=$('pComp').value;const pts=l.motivo?l.motivo.split(' · '):[];
+  return['Questionamento – 13º Salário '+c,'',
+   'Colaborador(a): '+l.mat+' – '+l.nome+' | Empresa '+l.emp+' | '+l.estab,
+   'Admissão: '+(l.adm||'—')+(l.desl?' | Desligamento: '+l.desl:'')+' | Situação: '+l.situacao,'',
+   'Status da conferência: '+ST[l.status],
+   ...(pts.length?['Pontos identificados:',...pts.map(p=>'- '+p)]:[]),'',
+   'Valores conferidos:',
+   '- Avos: calculado '+l.avCalc+' | ADP '+l.avAdp+(l.avInss?' | INSS '+l.avInss:''),
+   '- Salário de cálculo: R$ '+brl(l.sal)+(l.adicI?' (inclui adicional R$ '+brl(l.adicI)+')':'')+' | salário implícito no 13º: R$ '+brl(l.salImpl),
+   '- 13º salário-base: esperado R$ '+brl(l.espBase)+' | pago R$ '+brl(l.vBase)+' | diferença R$ '+brl(l.difBase),
+   '- 1ª parcela: esperada R$ '+brl(l.espAd)+' | descontada R$ '+brl(l.vAd)+' | diferença R$ '+brl(l.difAd),
+   '- Média: atual R$ '+brl(l.vMed)+' | anterior R$ '+brl(l.medAnt)+(l.varMed!=null?' | variação por avo '+pct(l.varMed):'')+' | '+l.alertaMed,
+   '- Líquido: R$ '+brl(l.vLiq),'',
+   'Por favor, verificar o cálculo e me retornar com a correção ou a justificativa. Se houver risco de impacto no pagamento, sinalize imediatamente.','','Anderson Souza'].join('\n')}
+$('mTxt').addEventListener('click',()=>{if(!detAtual)return;navigator.clipboard.writeText(textoQuest(detAtual)).then(()=>toast('Texto do questionamento copiado. Cole junto com a imagem.'),()=>toast('Não foi possível copiar.',true))});
+
+/* ---------- impressão ---------- */
+function imprimir(modo){document.body.classList.remove('pModal','pDet','pLst');if(modo){document.body.classList.add('pModal',modo)}
+  if(!$('vMed').classList.contains('hide'))grafico();setTimeout(()=>window.print(),60)}
+window.addEventListener('afterprint',()=>document.body.classList.remove('pModal','pDet','pLst'));
+$('mPrint').addEventListener('click',()=>imprimir('pDet'));
+$('lPrint').addEventListener('click',()=>imprimir('pLst'));
+$('btnPrint').addEventListener('click',()=>{if($('modal').classList.contains('on'))imprimir('pDet');else if($('modalLista').classList.contains('on'))imprimir('pLst');else imprimir('')});
+
+/* ---------- lista secundária (estabelecimento / código) ---------- */
+let listaAtual=null;
+const COLS_PES=[['status','Status',''],['falhas','Falhas',''],['mat','Matrícula',''],['nome','Nome',''],['funcao','Função',''],['sal','Salário','m'],['avCalc','Avos calc.','i'],['avAdp','Avos ADP','i'],['vBase','13º base','m'],['difBase','Dif. base','m'],['vAd','1ª parcela','m'],['difAd','Dif. 1ª p.','m'],['vMed','Média atual','m'],['medAnt','Média ant.','m'],['varMed','Var./avo','p'],['vLiq','Líquido','m'],['motivo','Motivo','']];
+const pesRow=l=>({_k:l.k,status:ST[l.status],falhas:Object.keys(CKNOME).filter(c=>l.ck[c]==='div'||l.ck[c]==='ver').map(c=>CKNOME[c]).join(', '),mat:l.mat,nome:l.nome,funcao:l.funcao,estab:l.estab,sal:l.sal,avCalc:l.avCalc,avAdp:l.avAdp,vBase:l.vBase,difBase:l.difBase,vAd:l.vAd,difAd:l.difAd,vMed:l.vMed,medAnt:l.medAnt,varMed:l.varMed,vLiq:l.vLiq,motivo:l.motivo});
+function abrirLista(tit,sub,cols,rows,nomeArq){listaAtual={tit,cols,rows,nomeArq};$('lTit').textContent=tit;$('lSub').textContent=sub+' · Cabeçalho: 1º clique ▲, 2º ▼ · Duplo clique na pessoa = detalhe';
+  TS.tbLista={c:cols.some(c=>c[0]==='nome')?'nome':cols[0][0],a:true};tabela('tbLista',cols,rows,r=>`data-k="${r._k}"`);$('modalLista').classList.add('on')}
+function listaEstab(e){const ps=linhas.filter(l=>(l.estab||'(sem estab.)')===e);
+  abrirLista(e,ps.length+' pessoa(s) · '+ps.filter(l=>!['OK','ZERO'].includes(l.status)).length+' pendência(s)',COLS_PES,ps.map(pesRow),'Estab_'+e.split(' ')[0])}
+function listaCodigo(cod){const t=totCod.find(x=>x.cod===cod);const ps=linhas.filter(l=>(l.cv[cod]||0)!==0||(l.cva[cod]||0)!==0);
+  const rows=ps.map(l=>{const v=l.cv[cod]||0,va=l.cva[cod]||0;return{_k:l.k,status:ST[l.status],mat:l.mat,nome:l.nome,estab:l.estab,h:l.ch[cod]||0,v:r2(v),va:r2(va),dv:r2(v-va),var:va?(v-va)/va:null,sal:l.sal,avAdp:l.avAdp}});
+  abrirLista(cod+' – '+(t?t.desc:''),rows.length+' pessoa(s) com valor em '+$('pComp').value+' ou '+($('pAnt').value||'—')+' · total atual R$ '+brl(t?t.v:0)+' · anterior R$ '+brl(t?t.va:0),
+   [['status','Status',''],['mat','Matrícula',''],['nome','Nome',''],['estab','Estabelecimento',''],['sal','Salário','m'],['avAdp','Avos ADP','i'],['h','Hora/qtd '+$('pComp').value,'f'],['v','Valor '+$('pComp').value,'m'],['va','Valor '+($('pAnt').value||'ant.'),'m'],['dv','Δ R$','m'],['var','Variação','p']],rows,'Codigo_'+cod)}
+$('tbRes').tBodies[0].addEventListener('dblclick',ev=>{const tr=ev.target.closest('tr');if(tr&&tr.dataset.x!=null)listaEstab(tr.dataset.x)});
+$('tbCod').tBodies[0].addEventListener('dblclick',ev=>{const tr=ev.target.closest('tr');if(tr&&tr.dataset.x)listaCodigo(tr.dataset.x)});
+$('tbLista').tBodies[0].addEventListener('dblclick',ev=>{const tr=ev.target.closest('tr');if(tr&&tr.dataset.k)abrir(tr.dataset.k)});
+$('tbMed').tBodies[0].addEventListener('dblclick',ev=>{const tr=ev.target.closest('tr');if(tr&&tr.dataset.k)abrir(tr.dataset.k)});
+$('lFechar').addEventListener('click',()=>$('modalLista').classList.remove('on'));
+$('modalLista').addEventListener('click',ev=>{if(ev.target.id==='modalLista')$('modalLista').classList.remove('on')});
+$('lCsv').addEventListener('click',()=>{if(!listaAtual)return;const d=TD.tbLista.ord;const h=listaAtual.cols;
+  const txt=[h.map(c=>c[1]).join(';')].concat(d.map(r=>h.map(c=>{let v=r[c[0]];if(typeof v==='number')v=String(c[2]==='p'?r2(v*100)/100:v).replace('.',',');v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';'))).join('\r\n');
+  baixar(new Blob(['\uFEFF'+txt],{type:'text/csv;charset=utf-8'}),'Conferencia_13o_'+listaAtual.nomeArq.replace(/[^\w-]+/g,'_')+'.csv')});
+
+/* ---------- exportação ---------- */
+function dadosExport(){return filtradas().map(l=>{const o={};COLS.forEach(c=>{if(c[0]==='sel')o['Selecionado']=selec.has(l.k)?'Sim':'Não';else if(c[0]==='conf')o['Conferido']=marcas.conf[l.k]?'Sim':'Não';else if(c[0]==='status')o['Status']=ST[l.status];
+    else if(/^c[A-Z]/.test(c[0]))o['Check '+c[1]]=CKTXT[l.ck[c[0]]||'na'];else if(c[0]==='varMed')o[c[1]]=l.varMed==null?'':r2(l.varMed*100)/100;else o[c[1]]=l[c[0]]});
+  o['CPF']=l.cpf;o['Admissão']=l.adm;o['Desligamento']=l.desl;o['Salário anterior']=l.salAnt;o['Salário implícito']=l.salImpl;o['Média/avo atual']=l.mAvo;o['Média/avo anterior']=l.mAvoAnt;o['Resíduo σ']=l.resid==null?'':r2(l.resid);o['Afastamentos']=l.afTxt;
+  o['Mapa de avos']=l.mapa.map(m=>MESN[m.m]+(m.fora?'-':m.conta?'✓':'✗')).join(' ');return o})}
+function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const nomeArq=ext=>'Conferencia_13Salario_'+$('pComp').value.replace('/','-')+'.'+ext;
+$('btnCsv').addEventListener('click',()=>{const d=dadosExport();if(!d.length){toast('Nada para exportar.',true);return}const h=Object.keys(d[0]);
+  const txt=[h.join(';')].concat(d.map(o=>h.map(c=>{let v=o[c];if(typeof v==='number')v=String(v).replace('.',',');v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';'))).join('\r\n');
+  baixar(new Blob(['\uFEFF'+txt],{type:'text/csv;charset=utf-8'}),nomeArq('csv'))});
+function estilo(ws){if(!ws['!ref'])return ws;const rg=XLSX.utils.decode_range(ws['!ref']);
+  for(let R=rg.s.r;R<=rg.e.r;R++)for(let C=rg.s.c;C<=rg.e.c;C++){const a=XLSX.utils.encode_cell({r:R,c:C});if(!ws[a])continue;ws[a].s={font:{name:'Calibri Light',sz:8,bold:R===0}};if(ws[a].t==='n')ws[a].z='#,##0.00'}
+  ws['!autofilter']={ref:ws['!ref']};return ws}
+const tdSheet=id=>{const d=TD[id];if(!d)return[];return d.ord.map(r=>{const o={};d.cols.forEach(c=>{let v=r[c[0]];if(c[2]==='p'&&v!=null)v=r2(v*100)/100;o[c[1]]=v??''});return o})};
+$('btnXls').addEventListener('click',()=>{if(typeof XLSX==='undefined'){toast('SheetJS não carregou. Use Exportar CSV.',true);return}const d=dadosExport();if(!d.length){toast('Nada para exportar.',true);return}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,estilo(XLSX.utils.json_to_sheet(d)),'Conferência 13º');
+  const med=tdSheet('tbMed');if(med.length)XLSX.utils.book_append_sheet(wb,estilo(XLSX.utils.json_to_sheet(med)),'Variância médias');
+  XLSX.utils.book_append_sheet(wb,estilo(XLSX.utils.json_to_sheet(tdSheet('tbRes'))),'Resumo Estab');
+  XLSX.utils.book_append_sheet(wb,estilo(XLSX.utils.json_to_sheet(tdSheet('tbCod'))),'Totais por código');
+  XLSX.writeFile(wb,nomeArq('xlsx'))});
+$('btnCopiar').addEventListener('click',()=>{const sel=linhas.filter(l=>selec.has(l.k));if(!sel.length){toast('Nenhuma linha selecionada. Marque as caixinhas "Sel.".',true);return}
+  const txt=['Matrícula\tNome\tStatus\tAvos calc.\tAvos ADP\tEsperado base\tPago base\tDif.\tMédia atual\tMédia anterior\tAlerta média\tMotivo'].concat(sel.map(l=>[l.mat,l.nome,ST[l.status],l.avCalc,l.avAdp,brl(l.espBase),brl(l.vBase),brl(l.difBase),brl(l.vMed),brl(l.medAnt),l.alertaMed,l.motivo].join('\t'))).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>toast(sel.length+' linha(s) copiadas.'),()=>toast('Não foi possível copiar.',true))});
+$('btnLimparMarcas').addEventListener('click',()=>{if(!confirm('Limpar conferidos e seleção?'))return;marcas.conf={};selec.clear();salvar();desenhar()});
+
+/* ---------- eventos ---------- */
+const drop=$('drop');['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',ev=>{ev.preventDefault();receber(Array.from(ev.dataTransfer.files))});
+$('fi').addEventListener('change',ev=>{receber(Array.from(ev.target.files));ev.target.value=''});
+$('btnProc').addEventListener('click',executar);
+let slotAlvo=null;
+const abrirSlot=el=>{slotAlvo=el.dataset.t;$('fiSlot').click()};
+$('slots').addEventListener('click',ev=>{const el=ev.target.closest('.slot');if(el)abrirSlot(el)});
+$('slots').addEventListener('keydown',ev=>{const el=ev.target.closest('.slot');if(el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();abrirSlot(el)}});
+$('fiSlot').addEventListener('change',ev=>{const f=Array.from(ev.target.files);ev.target.value='';if(f.length&&slotAlvo)receber(f,slotAlvo)});
+$('slots').addEventListener('dragover',ev=>{const el=ev.target.closest('.slot');if(!el)return;ev.preventDefault();document.querySelectorAll('.slot.over').forEach(x=>x!==el&&x.classList.remove('over'));el.classList.add('over')});
+$('slots').addEventListener('dragleave',ev=>{const el=ev.target.closest('.slot');if(el&&!el.contains(ev.relatedTarget))el.classList.remove('over')});
+$('slots').addEventListener('drop',ev=>{const el=ev.target.closest('.slot');if(!el)return;ev.preventDefault();el.classList.remove('over');receber(Array.from(ev.dataTransfer.files).slice(0,1),el.dataset.t)});
+['pComp','pAnt','pMaior'].forEach(i=>$(i).addEventListener('change',()=>{if(raw.folha&&raw.base)executar()}));
+const FIL=['fBusca','fStatus','fChk','fClasse','fMed','fBase','fEmp','fEstab','fConf','fSoSel'];
+FIL.forEach(i=>$(i).addEventListener(i==='fBusca'?'input':'change',()=>{if(i==='fStatus')kpiFiltro='';desenhar()}));
+$('btnLimparFiltros').addEventListener('click',()=>{FIL.forEach(i=>{if(i==='fSoSel')$(i).checked=false;else $(i).value=''});kpiFiltro='';desenhar()});
+function aba(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['cons','med','res','cod'].forEach(v=>$('v'+v[0].toUpperCase()+v.slice(1)).classList.toggle('hide',v!==t));if(t==='med')grafico()}
+$('kpis').addEventListener('click',ev=>{const k=ev.target.closest('.kpi');if(!k)return;if(k.dataset.g){aba('med');return}
+  kpiFiltro=kpiFiltro===k.dataset.s?'':k.dataset.s;$('fStatus').value='';desenhar()});
+$('tb').addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='chkTodos'){const f=filtradas();if(t.checked)f.forEach(l=>selec.add(l.k));else f.forEach(l=>selec.delete(l.k));desenhar();return}
+  if(t.classList.contains('csel')){t.checked?selec.add(t.dataset.k):selec.delete(t.dataset.k);desenhar();return}
+  if(t.classList.contains('cconf')){const k=t.dataset.k;if(t.checked){marcas.conf[k]=1;selec.delete(k)}else delete marcas.conf[k];salvar();desenhar()}});
+$('tb').addEventListener('click',ev=>{if(ev.target.tagName==='INPUT')return;const th=ev.target.closest('th');if(th&&th.dataset.c&&th.dataset.c!=='sel'){const c=th.dataset.c;if(sortCol===c)sortAsc=!sortAsc;else{sortCol=c;sortAsc=true}desenhar()}});
+$('tb').addEventListener('dblclick',ev=>{if(ev.target.tagName==='INPUT')return;const tr=ev.target.closest('tbody tr');if(tr)abrir(tr.dataset.k)});
+$('mFechar').addEventListener('click',()=>$('modal').classList.remove('on'));
+$('modal').addEventListener('click',ev=>{if(ev.target.id==='modal')$('modal').classList.remove('on')});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if($('modal').classList.contains('on'))$('modal').classList.remove('on');else $('modalLista').classList.remove('on')});
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)aba(b.dataset.t)});
+['gModo','gEsc','gSoAlerta'].forEach(i=>$(i).addEventListener('change',grafico));
+$('faixas').addEventListener('click',ev=>{const f=ev.target.closest('.faixa');if(!f)return;faixaFiltro=faixaFiltro===f.dataset.f?'':f.dataset.f;grafico()});
+$('faixas').addEventListener('keydown',ev=>{const f=ev.target.closest('.faixa');if(f&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();faixaFiltro=faixaFiltro===f.dataset.f?'':f.dataset.f;grafico()}});
+const perto=ev=>{const r=$('cv').getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let m=null,d=64;ptsGraf.forEach(p=>{const q=(p.X-x)**2+(p.Y-y)**2;if(q<d){d=q;m=p}});return{m,x,y}};
+$('cv').addEventListener('mousemove',ev=>{const{m,x,y}=perto(ev),t=$('tip');if(!m){t.style.display='none';$('cv').style.cursor='default';return}$('cv').style.cursor='pointer';const l=m.l;
+  t.innerHTML=`<b>${esc(l.mat)} – ${esc(l.nome)}</b><br>${esc(l.estab)}<br>Média ${brl(l.vMed)} (ant. ${brl(l.medAnt)})<br>Por avo ${brl(l.mAvo)} × ${brl(l.mAvoAnt)} · ${pct(l.varMed)}<br>Salário ${brl(l.sal)} · ${esc(l.alertaMed)}`;
+  t.style.display='block';t.style.left=Math.min(x+14,$('graf').clientWidth-290)+'px';t.style.top=(y+14)+'px'});
+$('cv').addEventListener('mouseleave',()=>$('tip').style.display='none');
+$('cv').addEventListener('click',ev=>{const{m}=perto(ev);if(m)abrir(m.l.k)});
+window.addEventListener('resize',()=>{if(!$('vMed').classList.contains('hide'))grafico()});
+
+if(marcas.params)PAR_IDS.forEach(i=>{if(marcas.params[i]!=null&&marcas.params[i]!=='')$(i).value=marcas.params[i]});
+if(marcas.cfg)CFG_IDS.forEach(i=>{if(marcas.cfg[i]!=null&&marcas.cfg[i]!=='')$(i).value=marcas.cfg[i]});
+desenharSlots();
+})();
+</script>
+</body>
+</html>

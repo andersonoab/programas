@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRCT - Termo de Rescisão do Contrato de Trabalho</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  /* ===== PALETA IGARAPÉ ===== */
+  --brand-primary:#121C4E;          /* Igarapé Navy (primária) */
+  --brand-primary-dark:#0D153A;     /* Igarapé Navy hover */
+  --brand-primary-light:#EEF2FF;    /* Igarapé Navy tint (backgrounds suaves) */
+  --graphite:#121C4E;        /* Igarapé Navy headers */
+  --graphite-2:#1E2A78;      /* Igarapé azul secundário */
+  --gray-900:#1F2937;
+  --gray-700:#475569;
+  --gray-500:#64748B;
+  --gray-300:#D9DCE5;
+  --gray-200:#E5E7EB;
+  --gray-100:#F7F8FA;
+  --gray-50:#FFFFFF;
+  /* ===== aliases usados pelo layout ===== */
+  --bg:var(--gray-100);
+  --card:#fff;
+  --border:var(--gray-300);
+  --bf:var(--brand-primary);
+  --text:var(--gray-900);
+  --tm:var(--gray-500);
+  --label:var(--gray-700);
+  --accent:var(--brand-primary);
+  --al:var(--brand-primary-light);
+  --danger:var(--brand-primary);
+  --success:var(--brand-primary);
+  --sbg:var(--brand-primary-light);
+  --dbg:var(--brand-primary-light);
+  --hbg:var(--graphite);
+  --ht:#fff;
+  --secbg:var(--gray-50);
+  --ra:var(--gray-50);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;}
+
+.sf{max-width:1100px;margin:20px auto;padding:0 16px;}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--graphite);color:#fff;border-radius:8px;margin-bottom:16px;}
+.brand-logo{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:16px;letter-spacing:.3px;}
+.brand-logo .dot{width:12px;height:12px;background:var(--brand-primary);border-radius:2px;display:inline-block;}
+.brand-tag{font-size:11px;font-weight:500;color:var(--gray-300);text-transform:uppercase;letter-spacing:.8px;}
+.sf h1{text-align:center;font-size:18px;font-weight:700;color:var(--graphite);margin-bottom:6px;}
+.sub{text-align:center;color:var(--tm);font-size:12px;margin-bottom:20px;}
+
+.cd{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.ch{background:var(--hbg);color:var(--ht);padding:10px 16px;font-weight:600;font-size:13px;}
+.cb{padding:16px;}
+
+.fg{display:grid;gap:10px;}
+.g2{grid-template-columns:1fr 1fr;}.g3{grid-template-columns:1fr 1fr 1fr;}.g4{grid-template-columns:1fr 1fr 1fr 1fr;}.g21{grid-template-columns:2fr 1fr;}
+
+.fi{display:flex;flex-direction:column;gap:2px;}
+.fi label{font-size:10px;font-weight:600;color:var(--label);text-transform:uppercase;letter-spacing:.3px;}
+.fi input,.fi select{font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:6px 8px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text);}
+.fi input:focus,.fi select:focus{outline:none;border-color:var(--brand-primary);box-shadow:0 0 0 3px rgba(18,28,78,.12);}
+.cn{font-size:9px;color:var(--tm);font-weight:400;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}
+
+.vt{width:100%;border-collapse:collapse;font-size:12px;}
+.vt th{background:var(--hbg);color:var(--ht);padding:7px 8px;text-align:left;font-weight:600;font-size:10.5px;text-transform:uppercase;}
+.vt th:last-child,.vt td:last-child{text-align:right;}
+.vt td{padding:5px 8px;border-bottom:1px solid #e5e7eb;}
+.vt tr:nth-child(even) td{background:var(--ra);}
+.vt input{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 6px;border:1px solid var(--border);border-radius:4px;width:100%;background:#fff;}
+.vt input:focus{outline:none;border-color:var(--brand-primary);box-shadow:0 0 0 2px rgba(18,28,78,.12);}
+.vt input.vi{text-align:right;width:120px;}.vt input.qi{text-align:center;width:70px;}.vt input.ci{text-align:center;width:55px;}
+.vt .rx{background:none;border:none;color:var(--brand-primary);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:3px;}
+.vt .rx:hover{background:var(--brand-primary-light);}
+.tr td{font-weight:700;background:var(--secbg)!important;border-top:2px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+
+.br{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.btn{font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 14px;border:none;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;}
+.bp{background:var(--brand-primary);color:#fff;}.bp:hover{background:var(--brand-primary-dark);}
+.bs{background:var(--graphite);color:#fff;}.bs:hover{background:#000;}
+.bo{background:#fff;color:var(--graphite);border:1px solid var(--gray-300);}.bo:hover{background:var(--gray-100);border-color:var(--graphite);}
+
+.sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;}
+.sb{padding:14px;border-radius:8px;text-align:center;background:#fff;border:1px solid var(--gray-200);}
+.sb.sp{border-left:4px solid var(--graphite);}
+.sb.sd{border-left:4px solid var(--gray-500);}
+.sb.sl{background:var(--brand-primary-light);border:1px solid #C7D2FE;border-left:4px solid var(--brand-primary);}
+.sb .sbl{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;color:var(--gray-700);}
+.sb.sl .sbl{color:var(--brand-primary-dark);}
+.sb .sbv{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--graphite);}
+.sb.sl .sbv{color:var(--brand-primary);}
+
+.ab{display:flex;gap:10px;justify-content:center;margin:24px 0;flex-wrap:wrap;}.ab .btn{font-size:13px;padding:10px 24px;}
+
+.cs{background:var(--gray-50);border:1px solid var(--gray-200);border-left:4px solid var(--brand-primary);border-radius:8px;padding:16px;margin-bottom:16px;}
+.cs h3{font-size:13px;color:var(--graphite);margin-bottom:10px;}
+.cg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.ci2{display:flex;flex-direction:column;gap:3px;}
+.ci2 label{font-size:10px;font-weight:600;color:var(--gray-700);text-transform:uppercase;}
+.ci2 input{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:6px 8px;border:1px solid var(--gray-300);border-radius:4px;background:#fff;}
+.ci2 input:focus{outline:none;border-color:var(--brand-primary);box-shadow:0 0 0 2px rgba(18,28,78,.12);}
+
+@media(max-width:768px){.g2,.g3,.g4,.g21{grid-template-columns:1fr;}.cg,.sg{grid-template-columns:1fr;}}
+
+/* ===== PRINT ===== */
+.print-trct{display:none;}
+@media print{
+  body{background:#fff;margin:0;padding:0;font-size:9pt;}
+  .sf{display:none!important;}
+  .print-trct{display:block!important;width:100%;max-width:210mm;margin:0 auto;font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pt{background:#000!important;color:#fff!important;text-align:center;font-size:10pt;font-weight:bold;padding:5px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .ps{background:#bbb!important;text-align:center;font-weight:bold;font-size:7.5pt;padding:2px 0;border:1px solid #000;border-top:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .ptb{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .ptb td{border:1px solid #000;padding:1px 3px;vertical-align:top;font-size:7pt;height:22px;}
+  .ptb .fl{font-size:6pt;color:#444;display:block;}.ptb .fv{font-size:8pt;font-weight:bold;display:block;}
+  .vg{width:100%;border-collapse:collapse;}
+  .vg td{border:1px solid #000;padding:1px 3px;font-size:7pt;vertical-align:top;height:20px;}
+  .vg .sh{font-weight:bold;font-size:7.5pt;background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .vg .rv{text-align:right;font-weight:bold;font-size:7.5pt;white-space:nowrap;}
+  .vg .rl{font-size:6.5pt;}
+  .vg .tl{font-weight:bold;font-size:8pt;background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .vg .tv{text-align:right;font-weight:bold;font-size:9pt;background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .vg .filled{background:#f5f5f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+
+  /* Page 2 - Homologação */
+  .homolog-page{page-break-before:always;padding-top:0;}
+  .homolog-page .pt{margin-bottom:0;}
+  .h-tbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .h-tbl td{border:1px solid #000;padding:2px 4px;vertical-align:top;font-size:7.5pt;min-height:20px;}
+  .h-tbl .fl{font-size:6pt;color:#444;display:block;}.h-tbl .fv{font-size:8.5pt;font-weight:bold;display:block;}
+  .h-legal{font-size:7.5pt;line-height:1.4;padding:8px 4px;text-align:justify;}
+  /* Assinaturas em grid 2 colunas — padrão MTE */
+  .h-sig-grid{width:100%;border-collapse:collapse;margin-top:14px;table-layout:fixed;}
+  .h-sig-grid td{padding:18px 10px 4px 10px;vertical-align:bottom;width:50%;}
+  .h-sig-grid .h-sig-line{border-bottom:1px solid #000;width:100%;height:1px;margin-bottom:3px;}
+  .h-sig-grid .h-sig-label{font-size:7pt;color:#000;text-align:center;line-height:1.2;}
+  .h-sig-grid td.full{width:100%;}
+  .h-ressalvas{border:1px solid #000;min-height:40px;padding:4px;margin-top:10px;}
+  .h-ressalvas .fl{font-size:6.5pt;color:#444;display:block;margin-bottom:2px;}
+  .h-info{border:1px solid #000;padding:4px;margin-top:4px;font-size:6.5pt;line-height:1.3;}
+  .h-info .fl{font-size:6.5pt;color:#444;display:block;margin-bottom:2px;}
+  .h-local{font-size:8pt;padding:8px 4px;margin-top:6px;}
+  .h-local-line{border-bottom:1px solid #000;display:inline-block;width:50px;margin:0 4px;}
+}
+</style>
+</head>
+<body>
+
+<div class="sf">
+  <div class="brand">
+    <div class="brand-logo"><span class="dot"></span>IGARAPÉ DIGITAL <span class="brand-tag">RH / Rescisão TRCT</span></div>
+    <div class="brand-tag">Sistema interno — Igarapé Digital</div>
+  </div>
+  <h1>TERMO DE RESCISÃO DO CONTRATO DE TRABALHO</h1>
+  <p class="sub">Preencha os dados e calcule as verbas — Impressão no formato oficial MTE</p>
+
+  <div class="cd"><div class="ch">IMPORTAR BASE DE FUNCIONÁRIOS</div><div class="cb">
+    <div class="fg g3">
+      <div class="fi">
+        <label>ARQUIVO (Excel ou CSV)</label>
+        <input type="file" id="file_importar" accept=".xlsx,.xls,.csv" style="padding:5px 8px;">
+      </div>
+      <div class="fi">
+        <label>AÇÃO</label>
+        <button class="btn bp" type="button" onclick="importarArquivo()">Importar Arquivo</button>
+      </div>
+      <div class="fi">
+        <label>STATUS DA IMPORTAÇÃO</label>
+        <input id="status_import" value="Aguardando arquivo..." readonly>
+      </div>
+    </div>
+    <p style="font-size:10.5px;color:var(--gray-500);margin-top:8px;">
+      Formatos aceitos: <strong>.xlsx</strong>, <strong>.xls</strong> ou <strong>.csv</strong> (separador <code>;</code>). Colunas esperadas: Matrícula, CPF Empregado, Nome Empregado, PIS, CNPJ, Salário Mensal, Data da Admissão, Nome da Mãe, Endereço — Logradouro/Bairro/CEP/Município/UF/Número, CTPS Nro/Série/UF, Data de Nascimento, Sindicato — Razão Social, Categoria Profissional — Cód, Razao Social Empresa Origem, Nro de Horas.
+    </p>
+  </div></div>
+
+  <div class="cd"><div class="ch">CARGA AUTOMÁTICA POR MATRÍCULA</div><div class="cb">
+    <div class="fg g3">
+      <div class="fi">
+        <label>MATRÍCULA</label>
+        <input id="busca_matricula" list="lista_matriculas" placeholder="Digite ou escolha a matrícula" onkeydown="if(event.key==='Enter'){event.preventDefault();carregarPorMatricula();}">
+        <datalist id="lista_matriculas"></datalist>
+      </div>
+      <div class="fi">
+        <label>AÇÃO</label>
+        <button class="btn bp" type="button" onclick="carregarPorMatricula()">Carregar dados</button>
+      </div>
+      <div class="fi">
+        <label>STATUS</label>
+        <input id="status_matricula" value="Aguardando seleção da matrícula" readonly>
+      </div>
+    </div>
+  </div></div>
+
+
+  <div class="cd"><div class="ch">DADOS DO EMPREGADOR</div><div class="cb">
+    <div class="fg g21">
+      <div class="fi"><label><span class="cn">01</span> CNPJ/CEI</label><input id="emp_cnpj" value="29.170.110/0001-83"></div>
+      <div class="fi"><label><span class="cn">08</span> CNAE</label><input id="emp_cnae" value="4773-3/00"></div>
+    </div>
+    <div class="fg mt8" style="grid-template-columns:1fr"><div class="fi"><label><span class="cn">02</span> RAZÃO SOCIAL</label><input id="emp_razao" value="OUVIRMAX COMERCIO DE APARELHOS AUDITIVOS LTDA"></div></div>
+    <div class="fg g3 mt8">
+      <div class="fi"><label><span class="cn">03</span> ENDEREÇO</label><input id="emp_endereco" value="AV PADRE ANTONIO TOMAS"></div>
+      <div class="fi"><label><span class="cn">04</span> BAIRRO</label><input id="emp_bairro" value="ALDEOTA"></div>
+      <div class="fi"><label><span class="cn">05</span> MUNICÍPIO</label><input id="emp_municipio" value="Fortaleza"></div>
+    </div>
+    <div class="fg g4 mt8">
+      <div class="fi"><label><span class="cn">06</span> UF</label><input id="emp_uf" value="CE" maxlength="2"></div>
+      <div class="fi"><label><span class="cn">07</span> CEP</label><input id="emp_cep" value="60.140-160"></div>
+      <div class="fi"><label><span class="cn">09</span> CNPJ/CEI TOMADOR</label><input id="emp_tomador" value=""></div>
+      <div class="fi"><label><span class="cn">31</span> CÓD. SINDICAL</label><input id="emp_cod_sindical" value="1"></div>
+    </div>
+    <div class="fg mt8" style="grid-template-columns:1fr"><div class="fi"><label><span class="cn">32</span> CNPJ E NOME ENTIDADE SINDICAL</label><input id="emp_sindicato" value="SINDICATO EMPREGADOS NO COMERCIO DE FORTALEZA"></div></div>
+  </div></div>
+
+  <div class="cd"><div class="ch">DADOS DO EMPREGADO</div><div class="cb">
+    <div class="fg g21">
+      <div class="fi"><label><span class="cn">11</span> NOME</label><input id="trab_nome" value="JULIANA GOMES PAIVA"></div>
+      <div class="fi"><label><span class="cn">10</span> PIS-PASEP</label><input id="trab_pis" value="15677203118"></div>
+    </div>
+    <div class="fg g4 mt8">
+      <div class="fi"><label><span class="cn">18</span> CPF</label><input id="trab_cpf" value="014.064.013-40"></div>
+      <div class="fi"><label><span class="cn">17</span> CTPS (Nº/Série/UF)</label><input id="trab_ctps" value="8396680/0050/CE"></div>
+      <div class="fi"><label><span class="cn">19</span> DATA NASCIMENTO</label><input type="date" id="trab_nascimento" value="1988-02-27"></div>
+      <div class="fi"><label><span class="cn">20</span> NOME DA MÃE</label><input id="trab_mae" value="LUCIA DE FÁTIMA PAIVA GOMES"></div>
+    </div>
+    <div class="fg g3 mt8">
+      <div class="fi"><label><span class="cn">12</span> ENDEREÇO</label><input id="trab_endereco" value="TAVARES COUTINHO"></div>
+      <div class="fi"><label><span class="cn">13</span> BAIRRO</label><input id="trab_bairro" value="VARJOTA"></div>
+      <div class="fi"><label><span class="cn">14</span> MUNICÍPIO</label><input id="trab_municipio" value="Fortaleza"></div>
+    </div>
+    <div class="fg g4 mt8">
+      <div class="fi"><label><span class="cn">15</span> UF</label><input id="trab_uf" value="CE" maxlength="2"></div>
+      <div class="fi"><label><span class="cn">16</span> CEP</label><input id="trab_cep" value="60.160-130"></div>
+      <div class="fi"><label>MATRÍCULA</label><input id="trab_matricula" value="13"></div>
+      <div class="fi"><label><span class="cn">30</span> CATEGORIA</label><input id="trab_categoria" value="01"></div>
+    </div>
+    <div class="fg g4 mt8">
+      <div class="fi"><label>19.1 RAÇA/ETNIA</label><select id="trab_raca"><option value="Branca">Branca</option><option value="Preta">Preta</option><option value="Parda" selected>Parda</option><option value="Amarela">Amarela</option><option value="Indígena">Indígena</option><option value="Não informado">Não informado</option></select></div>
+      <div class="fi"><label>CÓD. AFAST. eSocial</label><input id="trab_cod_afast_esocial" value="SJ1"></div>
+      <div class="fi"><label>DESCRIÇÃO AFAST.</label><input id="trab_desc_afast" value="Rescisão contratual a pedido do empregado"></div>
+      <div class="fi"></div>
+    </div>
+  </div></div>
+
+  <div class="cd"><div class="ch">DADOS DO CONTRATO / RESCISÃO</div><div class="cb">
+    <div class="fg g4">
+      <div class="fi"><label><span class="cn">23</span> REMUNERAÇÃO MÊS ANT.</label><input id="cont_remuneracao" value="4074.66"></div>
+      <div class="fi"><label><span class="cn">24</span> DATA ADMISSÃO</label><input type="date" id="cont_admissao" value="2023-11-08"></div>
+      <div class="fi"><label><span class="cn">25</span> DATA AVISO PRÉVIO</label><input type="date" id="cont_aviso" value="2026-04-07"></div>
+      <div class="fi"><label><span class="cn">26</span> DATA AFASTAMENTO</label><input type="date" id="cont_afastamento" value="2026-04-07"></div>
+    </div>
+    <div class="fg g4 mt8">
+      <div class="fi"><label><span class="cn">21</span> TIPO CONTRATO</label><select id="cont_tipo_contrato"><option value="Indeterminado" selected>Prazo Indeterminado</option><option value="Determinado">Prazo Determinado</option></select></div>
+      <div class="fi"><label><span class="cn">22</span> CAUSA AFASTAMENTO</label><select id="cont_causa"><option value="pedido_demissao" selected>Pedido de Demissão</option><option value="dispensa_sem_justa">Dispensa s/ Justa Causa</option><option value="dispensa_com_justa">Dispensa c/ Justa Causa</option><option value="termino_contrato">Término de Contrato</option><option value="acordo_mutuo">Acordo Mútuo (Art. 484-A)</option></select></div>
+      <div class="fi"><label><span class="cn">27</span> CÓD. AFASTAMENTO</label><input id="cont_cod_afastamento" value="PSJC"></div>
+      <div class="fi"><label>Nº HORAS</label><input id="cont_horas" value="220"></div>
+    </div>
+    <div class="fg g4 mt8">
+      <div class="fi"><label><span class="cn">28</span> PENSÃO (%) TRCT</label><input id="cont_pensao" value="0"></div>
+      <div class="fi"><label><span class="cn">29</span> PENSÃO (%) FGTS</label><input id="cont_pensao_fgts" value="0"></div>
+      <div class="fi"><label>TIPO AVISO</label><select id="cont_tipo_aviso"><option value="indenizado" selected>Indenizado</option><option value="trabalhado">Trabalhado</option><option value="ausencia">Ausência/Dispensa</option></select></div>
+      <div class="fi"><label>DIAS AVISO</label><input type="number" id="cont_dias_aviso" value="0"></div>
+    </div>
+  </div></div>
+
+  <div class="cs">
+    <h3>Calculadora Auxiliar</h3>
+    <div class="cg">
+      <div class="ci2"><label>Dias Trab. no Mês</label><input type="number" id="calc_dias_trab" value="0" min="0" max="31"></div>
+      <div class="ci2"><label>Meses 13º Proporcional</label><input type="number" id="calc_meses_13" value="0" min="0" max="12"></div>
+      <div class="ci2"><label>Meses Férias Proporcionais</label><input type="number" id="calc_meses_ferias" value="0" min="0" max="12"></div>
+      <div class="ci2"><label>Média Variável (mensal)</label><input id="calc_media_var" value="0.00"></div>
+      <div class="ci2"><label>Dias no Mês Atual</label><input type="number" id="calc_dias_mes" value="30" min="28" max="31"></div>
+      <div class="ci2"><label>Férias Vencidas (per.)</label><input type="number" id="calc_ferias_venc" value="0" min="0"></div>
+      <div class="ci2"><label>Base de cálculo provisória</label><input id="calc_base_info" value="Hoje" readonly></div>
+      <div class="ci2"><label>Dependentes IRRF</label><input type="number" id="calc_dependentes" value="0" min="0"></div>
+      <div class="ci2"><label>Outras Deduções IRRF</label><input id="calc_outras_ded_irrf" value="0,00"></div>
+    </div>
+    <div class="br mt12">
+      <button class="btn bp" onclick="calcularVerbas()">Calcular Verbas</button>
+      <button class="btn bo" type="button" onclick="atualizarCamposProvisorios(true)">Recalcular sugestão automática</button>
+      <button class="btn bo" onclick="limparVerbas()">Limpar</button>
+    </div>
+    <p style="font-size:10.5px;color:var(--gray-500);margin-top:8px;">
+      Os campos de dias, avos e aviso abaixo ficam editáveis. O sistema sugere um valor provisório pela data atual, mas você pode sobrescrever manualmente antes do cálculo.
+    </p>
+  </div>
+
+  <div class="cd"><div class="ch">PAGAMENTOS</div><div class="cb" style="padding:0">
+    <table class="vt"><thead><tr>
+      <th style="width:55px">Cód</th><th>Descrição</th><th style="width:80px">Qtd/Ref</th><th style="width:130px;text-align:right">Valor (R$)</th><th style="width:36px"></th>
+    </tr></thead><tbody id="tbody_pagamentos"></tbody>
+    <tfoot><tr class="tr"><td colspan="3">TOTAL BRUTO</td><td style="text-align:right" id="total_pagamentos">0,00</td><td></td></tr></tfoot></table>
+    <div class="br" style="padding:10px 16px"><button class="btn bo" onclick="addRowPagamento()">+ Adicionar Verba</button></div>
+  </div></div>
+
+  <div class="cd"><div class="ch">DEDUÇÕES</div><div class="cb" style="padding:0">
+    <table class="vt"><thead><tr>
+      <th style="width:55px">Cód</th><th>Descrição</th><th style="width:80px">Qtd/Ref</th><th style="width:130px;text-align:right">Valor (R$)</th><th style="width:36px"></th>
+    </tr></thead><tbody id="tbody_deducoes"></tbody>
+    <tfoot><tr class="tr"><td colspan="3">TOTAL DEDUÇÕES</td><td style="text-align:right" id="total_deducoes">0,00</td><td></td></tr></tfoot></table>
+    <div class="br" style="padding:10px 16px"><button class="btn bo" onclick="addRowDeducao()">+ Adicionar Dedução</button></div>
+  </div></div>
+
+  <div class="sg">
+    <div class="sb sp"><div class="sbl">Total Pagamentos</div><div class="sbv" id="sum_pagamentos">R$ 0,00</div></div>
+    <div class="sb sd"><div class="sbl">Total Deduções</div><div class="sbv" id="sum_deducoes">R$ 0,00</div></div>
+    <div class="sb sl"><div class="sbl">Líquido a Receber</div><div class="sbv" id="sum_liquido">R$ 0,00</div></div>
+  </div>
+
+  <div class="ab">
+    <button class="btn bp" onclick="recalcularTotais()">Recalcular</button>
+    <button class="btn bs" onclick="gerarImpressao()">Imprimir TRCT Oficial (MTE)</button>
+    <button class="btn bo" onclick="exportarTexto()">Copiar Resumo</button>
+  </div>
+
+  <div class="cd"><div class="ch">TABELAS INSS E IRRF EDITÁVEIS</div><div class="cb">
+    <div class="fg g2">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <strong>Faixas INSS</strong>
+          <button class="btn bo" type="button" onclick="addFaixaINSS()">+ Faixa INSS</button>
+        </div>
+        <table class="vt">
+          <thead><tr><th>Limite até</th><th style="text-align:right">Alíquota (%)</th><th style="width:36px"></th></tr></thead>
+          <tbody id="tbody_inss"></tbody>
+        </table>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <strong>Faixas IRRF</strong>
+          <button class="btn bo" type="button" onclick="addFaixaIRRF()">+ Faixa IRRF</button>
+        </div>
+        <table class="vt">
+          <thead><tr><th>Limite até</th><th style="text-align:right">Alíquota (%)</th><th style="text-align:right">Dedução</th><th style="width:36px"></th></tr></thead>
+          <tbody id="tbody_irrf"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="fg g4 mt12">
+      <div class="fi"><label>Dedução por dependente</label><input id="cfg_dep_deducao" value="189,59"></div>
+      <div class="fi"><label>Desconto simplificado mensal</label><input id="cfg_desc_simplificado" value="607,20"></div>
+      <div class="fi"><label>Redução fixa até faixa</label><input id="cfg_red_fixa" value="312,89"></div>
+      <div class="fi"><label>Aplicar redução 2026</label><select id="cfg_aplica_reducao"><option value="sim" selected>Sim</option><option value="nao">Não</option></select></div>
+    </div>
+    <div class="fg g3 mt12">
+      <div class="fi"><label>Faixa redução início base</label><input id="cfg_red_inicio" value="5000,00"></div>
+      <div class="fi"><label>Faixa redução fim base</label><input id="cfg_red_fim" value="7350,00"></div>
+      <div class="fi"><label>Observação</label><input id="cfg_obs_tabelas" value="As faixas podem ser alteradas manualmente antes do cálculo." readonly></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="print-trct" id="print_trct"></div>
+
+
+<script>
+let FUNCIONARIOS_CSV = [{"matricula": "9", "cnpj": "00.000.000/0001-91", "nomeEmpresarialFallback": "IGARAPE DIGITAL EMPRESA EXEMPLO", "nome": "PESSOA TESTE 01", "cpf": "11111111111", "pis": "12345678901", "ctps": "00000001/0001SP", "nascimento": "09/04/1974", "mae": "RESPONSAVEL TESTE 01", "admissao": "01/03/1993", "salario": "13.994,00", "horas": "220", "sindicato": "ENTIDADE SINDICAL EXEMPLO", "categoria": "1", "end_logradouro": "RUA EXEMPLO A", "end_numero": "100", "end_bairro": "BAIRRO EXEMPLO A", "end_cep": "01001000", "end_municipio": "São Paulo", "end_uf": "SP"}, {"matricula": "19", "cnpj": "00.000.000/0001-91", "nomeEmpresarialFallback": "IGARAPE DIGITAL EMPRESA EXEMPLO", "nome": "PESSOA TESTE 02", "cpf": "22222222222", "pis": "23456789012", "ctps": "00000002/0002SP", "nascimento": "28/10/1978", "mae": "RESPONSAVEL TESTE 02", "admissao": "02/09/1996", "salario": "11.970,00", "horas": "220", "sindicato": "ENTIDADE SINDICAL EXEMPLO", "categoria": "1", "end_logradouro": "RUA EXEMPLO B", "end_numero": "200", "end_bairro": "BAIRRO EXEMPLO B", "end_cep": "02002000", "end_municipio": "São Paulo", "end_uf": "SP"}, {"matricula": "30", "cnpj": "00.000.000/0001-91", "nomeEmpresarialFallback": "IGARAPE DIGITAL EMPRESA EXEMPLO", "nome": "PESSOA TESTE 03", "cpf": "33333333333", "pis": "34567890123", "ctps": "00000003/0003SP", "nascimento": "17/04/1979", "mae": "RESPONSAVEL TESTE 03", "admissao": "03/01/2000", "salario": "7.349,00", "horas": "220", "sindicato": "ENTIDADE SINDICAL EXEMPLO", "categoria": "1", "end_logradouro": "RUA EXEMPLO C", "end_numero": "300", "end_bairro": "BAIRRO EXEMPLO C", "end_cep": "03003000", "end_municipio": "São Paulo", "end_uf": "SP"}];
+
+function digits(v){return String(v||'').replace(/\D/g,'');}
+function pv(s){if(s===null||s===undefined)return 0;let txt=String(s).trim();if(!txt)return 0;if(txt.includes(',')&&txt.includes('.')){txt=txt.replace(/\./g,'').replace(',','.');}else if(txt.includes(',')){txt=txt.replace(',','.');}return parseFloat(txt)||0;}
+function fb(n){return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fd(d){if(!d)return '';return new Date(d+'T00:00:00').toLocaleDateString('pt-BR');}
+function rc(n){return Math.round((Number(n)||0)*100)/100;}
+function formatCPF(v){const d=digits(v).padStart(11,'0').slice(-11);return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');}
+function formatCEP(v){const d=digits(v).padStart(8,'0').slice(-8);return d.replace(/(\d{5})(\d{3})/,'$1-$2');}
+function brDateToIso(v){if(!v) return ''; const m=String(v).match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : '';}
+function moneyStr(v){return fb(pv(v));}
+function setIf(id, value){const el=document.getElementById(id); if(el && value!==undefined && value!==null) el.value=String(value);}
+
+function getTodayLocal(){
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+function isoFromDate(d){
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function addMonths(date, months){
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDate();
+  d.setMonth(d.getMonth()+months, 1);
+  const lastDay = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, lastDay));
+  return d;
+}
+function monthDiff(start, end){
+  return (end.getFullYear()-start.getFullYear())*12 + (end.getMonth()-start.getMonth());
+}
+function calcMesesFeriasProporcionais(admissao, dataBase){
+  if(!(admissao instanceof Date) || isNaN(admissao)) return 0;
+  const aniversarioAno = new Date(dataBase.getFullYear(), admissao.getMonth(), admissao.getDate());
+  let inicioPeriodo = aniversarioAno;
+  if(dataBase < aniversarioAno) inicioPeriodo = new Date(dataBase.getFullYear()-1, admissao.getMonth(), admissao.getDate());
+  let meses = monthDiff(inicioPeriodo, dataBase);
+  const ancora = addMonths(inicioPeriodo, meses);
+  const diasRestantes = Math.floor((dataBase - ancora)/86400000) + 1;
+  if(diasRestantes >= 15) meses += 1;
+  if(meses < 0) meses = 0;
+  if(meses > 11) meses = 11;
+  return meses;
+}
+function calcMeses13Proporcional(dataBase){
+  let meses = dataBase.getMonth();
+  if(dataBase.getDate() >= 15) meses += 1;
+  if(meses < 0) meses = 0;
+  if(meses > 12) meses = 12;
+  return meses;
+}
+function calcDiasAvisoProvisorio(admissao, causa){
+  if(!(admissao instanceof Date) || isNaN(admissao)) return 30;
+  const hoje = getTodayLocal();
+  let anos = hoje.getFullYear() - admissao.getFullYear();
+  const aniversario = new Date(hoje.getFullYear(), admissao.getMonth(), admissao.getDate());
+  if(hoje < aniversario) anos -= 1;
+  anos = Math.max(0, anos);
+  if(causa === 'dispensa_sem_justa'){
+    return Math.min(90, 30 + anos*3);
+  }
+  if(causa === 'acordo_mutuo'){
+    return Math.min(90, 30 + anos*3);
+  }
+  return 30;
+}
+function atualizarCamposProvisorios(forcarCampos=false){
+  const hoje = getTodayLocal();
+  const hojeIso = isoFromDate(hoje);
+  const avisoInput = document.getElementById('cont_aviso');
+
+  if(!String(avisoInput.value||'').trim()) setIf('cont_aviso', hojeIso);
+
+  const dataBaseStr = String(avisoInput.value || hojeIso).trim();
+  const dataBase = dataBaseStr ? new Date(dataBaseStr+'T00:00:00') : hoje;
+  const adm = document.getElementById('cont_admissao').value ? new Date(document.getElementById('cont_admissao').value+'T00:00:00') : null;
+  const diasNoMes = new Date(dataBase.getFullYear(), dataBase.getMonth()+1, 0).getDate();
+
+  const sugestaoDiasTrab = dataBase.getDate();
+  const sugestao13 = calcMeses13Proporcional(dataBase);
+  const sugestaoFerias = adm ? calcMesesFeriasProporcionais(adm, dataBase) : 0;
+  const sugestaoAviso = adm ? calcDiasAvisoProvisorio(adm, document.getElementById('cont_causa').value) : 30;
+
+  const fDiasTrab = document.getElementById('calc_dias_trab');
+  const fMeses13 = document.getElementById('calc_meses_13');
+  const fMesesFerias = document.getElementById('calc_meses_ferias');
+  const fDiasMes = document.getElementById('calc_dias_mes');
+  const fDiasAviso = document.getElementById('cont_dias_aviso');
+
+  if(forcarCampos || !String(fDiasMes.value||'').trim()) fDiasMes.value = diasNoMes;
+  if(forcarCampos || !String(fDiasTrab.value||'').trim() || Number(fDiasTrab.value)===0) fDiasTrab.value = sugestaoDiasTrab;
+  if(forcarCampos || !String(fMeses13.value||'').trim() || Number(fMeses13.value)===0) fMeses13.value = sugestao13;
+  if(forcarCampos || !String(fMesesFerias.value||'').trim() || Number(fMesesFerias.value)===0) fMesesFerias.value = sugestaoFerias;
+  if(forcarCampos || !String(fDiasAviso.value||'').trim() || Number(fDiasAviso.value)===0) fDiasAviso.value = sugestaoAviso;
+
+  const info = `Sugestão com base em ${fd(isoFromDate(dataBase))} | Dias: ${sugestaoDiasTrab} | 13º: ${sugestao13}/12 | Férias: ${sugestaoFerias}/12 | Aviso: ${sugestaoAviso} dias | Data do aviso pode ser alterada manualmente e fica fixa até nova edição`; 
+  setIf('calc_base_info', info);
+}
+function addFaixaINSS(limite='', aliquota=''){
+  const tbody = document.getElementById('tbody_inss');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input value="${limite}" oninput="recalcularTotais()"></td><td><input class="vi" value="${aliquota}" oninput="recalcularTotais()"></td><td><button class="rx" onclick="this.closest('tr').remove();">×</button></td>`;
+  tbody.appendChild(tr);
+}
+function addFaixaIRRF(limite='', aliquota='', deducao=''){
+  const tbody = document.getElementById('tbody_irrf');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input value="${limite}" oninput="recalcularTotais()"></td><td><input class="vi" value="${aliquota}" oninput="recalcularTotais()"></td><td><input class="vi" value="${deducao}" oninput="recalcularTotais()"></td><td><button class="rx" onclick="this.closest('tr').remove();">×</button></td>`;
+  tbody.appendChild(tr);
+}
+function seedTabelasEditaveis(){
+  const inss = document.getElementById('tbody_inss');
+  const irrf = document.getElementById('tbody_irrf');
+  if(inss && !inss.children.length){
+    addFaixaINSS('1.621,00','7,5');
+    addFaixaINSS('2.902,84','9');
+    addFaixaINSS('4.354,27','12');
+    addFaixaINSS('8.475,55','14');
+  }
+  if(irrf && !irrf.children.length){
+    addFaixaIRRF('2.428,80','0','0');
+    addFaixaIRRF('2.826,65','7,5','182,16');
+    addFaixaIRRF('3.751,05','15','394,16');
+    addFaixaIRRF('4.664,68','22,5','675,49');
+    addFaixaIRRF('999.999,99','27,5','908,73');
+  }
+}
+function getFaixasINSS(){
+  return [...document.querySelectorAll('#tbody_inss tr')].map(tr=>{
+    const inp = tr.querySelectorAll('input');
+    return {lim: pv(inp[0].value), aliq: pv(inp[1].value)/100};
+  }).filter(x=>x.lim>0 && x.aliq>=0).sort((a,b)=>a.lim-b.lim);
+}
+function getFaixasIRRF(){
+  return [...document.querySelectorAll('#tbody_irrf tr')].map(tr=>{
+    const inp = tr.querySelectorAll('input');
+    return {lim: pv(inp[0].value), aliq: pv(inp[1].value)/100, ded: pv(inp[2].value)};
+  }).filter(x=>x.lim>0).sort((a,b)=>a.lim-b.lim);
+}
+
+
+function calcINSS(base){
+  const b = Math.max(0, Number(base)||0);
+  const faixas = getFaixasINSS();
+  let total=0, anterior=0;
+  for(const f of faixas){
+    if(b<=anterior) break;
+    const faixa = Math.min(b, f.lim) - anterior;
+    if(faixa>0) total += faixa * f.aliq;
+    anterior = f.lim;
+  }
+  return rc(total);
+}
+
+function calcIRRFProgressivo(base){
+  const b = Math.max(0, Number(base)||0);
+  const faixas = getFaixasIRRF();
+  for(const f of faixas){
+    if(b <= f.lim) return rc(b * f.aliq - f.ded);
+  }
+  return 0;
+}
+
+function calcReducaoIRRF2026(base){
+  if(document.getElementById('cfg_aplica_reducao').value !== 'sim') return 0;
+  const b = Math.max(0, Number(base)||0);
+  const fixa = pv(document.getElementById('cfg_red_fixa').value);
+  const inicio = pv(document.getElementById('cfg_red_inicio').value);
+  const fim = pv(document.getElementById('cfg_red_fim').value);
+  if(b <= inicio) return fixa;
+  if(b < fim){
+    const fator = (fim - b) / (fim - inicio);
+    return rc(fixa * fator);
+  }
+  return 0;
+}
+
+function calcIRRFMensal(rendimentoTributavel, inss, dependentes=0, outrasDeducoes=0){
+  const dedDependente = pv(document.getElementById('cfg_dep_deducao').value);
+  const simplificado = pv(document.getElementById('cfg_desc_simplificado').value);
+  const baseLegal = Math.max(0, rc((Number(rendimentoTributavel)||0) - (Number(inss)||0) - (dependentes*dedDependente) - (Number(outrasDeducoes)||0)));
+  const baseSimplificada = Math.max(0, rc((Number(rendimentoTributavel)||0) - simplificado));
+  const base = Math.min(baseLegal || 0, baseSimplificada || 0) > 0 ? Math.min(baseLegal, baseSimplificada) : Math.max(baseLegal, baseSimplificada);
+  const irBase = Math.max(0, calcIRRFProgressivo(base));
+  const reducao = Math.min(irBase, Math.max(0, calcReducaoIRRF2026(base)));
+  return rc(Math.max(0, irBase - reducao));
+}
+
+// === MAPPING: internal code → MTE rubrica position ===
+const CODE_TO_MTE = {
+  '0010':'50', '0001':'50',
+  '2880':'63', '2882':'63',
+  '2772':'65', '2774':'65',
+  '1922':'68', '1920':'68',
+  '0630':'69',
+  '2770':'66.1',
+  '0700':'63',
+  '5560':'112.1',
+  '9960':'112.2',
+  '1141':'114.1',
+  '1142':'114.2'
+};
+
+const MTE_ACCUMULATE = {};
+
+function createRow(tbody,cod,desc,qtd,valor){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="ci" value="${cod}"></td><td><input value="${desc}" style="width:100%"></td><td><input class="qi" value="${qtd}"></td><td><input class="vi" value="${fb(valor)}" oninput="recalcularTotais()"></td><td><button class="rx" onclick="this.closest('tr').remove();recalcularTotais();">×</button></td>`;
+  tbody.appendChild(tr);
+}
+function addRowPagamento(c='',d='',q='',v=0){createRow(document.getElementById('tbody_pagamentos'),c,d,q,v);recalcularTotais();}
+function addRowDeducao(c='',d='',q='',v=0){createRow(document.getElementById('tbody_deducoes'),c,d,q,v);recalcularTotais();}
+function sumTable(id){let t=0;document.getElementById(id).querySelectorAll('tr').forEach(r=>{const i=r.querySelectorAll('input.vi');if(i.length)t+=pv(i[0].value);});return rc(t);}
+
+function recalcularTotais(){
+  const tp=sumTable('tbody_pagamentos'),td=sumTable('tbody_deducoes'),liq=rc(tp-td);
+  document.getElementById('total_pagamentos').textContent=fb(tp);
+  document.getElementById('total_deducoes').textContent=fb(td);
+  document.getElementById('sum_pagamentos').textContent='R$ '+fb(tp);
+  document.getElementById('sum_deducoes').textContent='R$ '+fb(td);
+  document.getElementById('sum_liquido').textContent='R$ '+fb(liq);
+}
+
+function popularListaMatriculas(){
+  const dl = document.getElementById('lista_matriculas');
+  if(!dl) return;
+  dl.innerHTML = '';
+  FUNCIONARIOS_CSV
+    .slice()
+    .sort((a,b)=>Number(a.matricula)-Number(b.matricula))
+    .forEach(item=>{
+      const op = document.createElement('option');
+      op.value = item.matricula;
+      op.label = `${item.matricula} - ${item.nome}`;
+      dl.appendChild(op);
+    });
+}
+
+/* ===== IMPORTAÇÃO DE EXCEL/CSV ===== */
+function normHeader(s){
+  return String(s||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]/g,'');
+}
+function getVal(row, ...keys){
+  const normMap = {};
+  for(const colName of Object.keys(row)){
+    normMap[normHeader(colName)] = row[colName];
+  }
+  for(const k of keys){
+    const v = normMap[normHeader(k)];
+    if(v !== undefined && v !== null && String(v).trim() !== '') return v;
+  }
+  return '';
+}
+function formatDateImport(v){
+  if(!v) return '';
+  const s = String(v).trim();
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+  const n = Number(s);
+  if(!isNaN(n) && n > 20000 && n < 80000){
+    const d = new Date(Date.UTC(1899,11,30) + n*86400000);
+    const dd = String(d.getUTCDate()).padStart(2,'0');
+    const mm = String(d.getUTCMonth()+1).padStart(2,'0');
+    const yy = d.getUTCFullYear();
+    return `${dd}/${mm}/${yy}`;
+  }
+  return s;
+}
+
+function importarArquivo(){
+  const input = document.getElementById('file_importar');
+  const status = document.getElementById('status_import');
+  if(!input.files || input.files.length === 0){
+    status.value = 'Selecione um arquivo primeiro.';
+    return;
+  }
+  const file = input.files[0];
+  status.value = 'Lendo ' + file.name + '...';
+  const reader = new FileReader();
+  reader.onerror = () => { status.value = 'Erro ao ler o arquivo.'; };
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type:'array', codepage:1252, raw:false });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      if(!sheet){ status.value = 'Arquivo vazio ou inválido.'; return; }
+      const rows = XLSX.utils.sheet_to_json(sheet, { raw:false, defval:'', FS:';' });
+      if(rows.length === 0){ status.value = 'Nenhuma linha encontrada.'; return; }
+
+      const novaLista = [];
+      for(const row of rows){
+        const matricula = String(getVal(row, 'Matrícula','Matricula')).trim();
+        if(!matricula) continue;
+        const rec = {
+          matricula: matricula,
+          cnpj: String(getVal(row, 'CNPJ')).trim(),
+          nomeEmpresarialFallback: String(getVal(row, 'Razao Social Empresa Origem','Razão Social Empresa Origem','Nome Comercial')).trim(),
+          nome: String(getVal(row, 'Nome Empregado','Nome')).trim(),
+          cpf: String(getVal(row, 'CPF Empregado','CPF')).trim(),
+          pis: String(getVal(row, 'PIS','PIS/PASEP')).trim(),
+          ctps: String(getVal(row, 'CTPS Nro/Série/UF','CTPS Nro/Serie/UF','CTPS')).trim(),
+          nascimento: formatDateImport(getVal(row, 'Data de Nascimento','Nascimento')),
+          mae: String(getVal(row, 'Nome da Mãe','Nome da Mae')).trim(),
+          admissao: formatDateImport(getVal(row, 'Data da Admissão','Data da Admissao','Admissão','Admissao')),
+          salario: String(getVal(row, 'Salário Mensal','Salario Mensal','Salário','Salario')).trim(),
+          horas: String(getVal(row, 'Nro de Horas','Nº de Horas','Horas')).trim() || '220',
+          sindicato: String(getVal(row, 'Sindicato - Razão Social','Sindicato - Razao Social','Sindicato')).trim(),
+          categoria: String(getVal(row, 'Categoria Profissional - Cód','Categoria Profissional - Cod','Categoria')).trim() || '1',
+          end_logradouro: String(getVal(row, 'Endereço - Logradouro','Endereco - Logradouro','Logradouro')).trim(),
+          end_numero: String(getVal(row, 'Endereço - Número','Endereco - Numero','Número','Numero')).trim(),
+          end_bairro: String(getVal(row, 'Endereço - Bairro','Endereco - Bairro','Bairro')).trim(),
+          end_cep: String(getVal(row, 'Endereço - CEP','Endereco - CEP','CEP')).trim(),
+          end_municipio: String(getVal(row, 'Endereço - Município Nome','Endereco - Municipio Nome','Município','Municipio')).trim(),
+          end_uf: String(getVal(row, 'Endereço - UF','Endereco - UF','UF')).trim()
+        };
+        novaLista.push(rec);
+      }
+
+      if(novaLista.length === 0){
+        status.value = 'Nenhum registro válido encontrado (coluna "Matrícula" vazia em todas as linhas).';
+        return;
+      }
+
+      FUNCIONARIOS_CSV = novaLista;
+      popularListaMatriculas();
+      status.value = `${novaLista.length} funcionário(s) importado(s) com sucesso. Use o campo abaixo para selecionar a matrícula.`;
+      const buscaEl = document.getElementById('busca_matricula');
+      if(buscaEl){ buscaEl.value = ''; buscaEl.focus(); }
+    } catch(err){
+      console.error(err);
+      status.value = 'Erro no parse: ' + (err.message || err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function preencherEmpregado(rec){
+  setIf('trab_matricula', rec.matricula || '');
+  setIf('trab_nome', rec.nome || '');
+  setIf('trab_cpf', formatCPF(rec.cpf || ''));
+  setIf('trab_pis', digits(rec.pis || ''));
+  setIf('trab_ctps', rec.ctps || '');
+  setIf('trab_nascimento', brDateToIso(rec.nascimento || ''));
+  setIf('trab_mae', rec.mae || '');
+  setIf('trab_endereco', [rec.end_logradouro, rec.end_numero].filter(Boolean).join(', '));
+  setIf('trab_bairro', rec.end_bairro || '');
+  setIf('trab_municipio', rec.end_municipio || '');
+  setIf('trab_uf', rec.end_uf || '');
+  setIf('trab_cep', formatCEP(rec.end_cep || ''));
+  setIf('trab_categoria', String(rec.categoria || '01').padStart(2,'0'));
+  setIf('cont_admissao', brDateToIso(rec.admissao || ''));
+  setIf('cont_remuneracao', moneyStr(rec.salario || 0));
+  setIf('cont_horas', rec.horas || '220');
+  setIf('emp_cnpj', rec.cnpj || '');
+  setIf('emp_sindicato', rec.sindicato || '');
+}
+
+async function buscarDadosCNPJ(cnpj, fallbackName=''){
+  const d = digits(cnpj);
+  if(d.length !== 14) return false;
+  try {
+    const url = `https://brasilapi.com.br/api/cnpj/v1/${d}`;
+    const resp = await fetch(url);
+    if(!resp.ok) throw new Error('Falha ao consultar CNPJ');
+    const data = await resp.json();
+    setIf('emp_cnpj', data.cnpj || cnpj);
+    setIf('emp_razao', data.razao_social || data.nome_fantasia || fallbackName || '');
+    setIf('emp_cnae', data.cnae_fiscal || '');
+    const logradouro = [data.descricao_tipo_de_logradouro, data.logradouro, data.numero].filter(Boolean).join(' ');
+    setIf('emp_endereco', logradouro);
+    setIf('emp_bairro', data.bairro || '');
+    setIf('emp_municipio', data.municipio || '');
+    setIf('emp_uf', data.uf || '');
+    setIf('emp_cep', formatCEP(data.cep || ''));
+    return true;
+  } catch(err) {
+    if(fallbackName) setIf('emp_razao', fallbackName);
+    return false;
+  }
+}
+
+async function carregarPorMatricula(){
+  const matricula = String(document.getElementById('busca_matricula').value || '').trim();
+  const status = document.getElementById('status_matricula');
+  const rec = FUNCIONARIOS_CSV.find(x => String(x.matricula).trim() === matricula);
+  if(!rec){
+    status.value = 'Matrícula não encontrada no CSV';
+    return;
+  }
+  preencherEmpregado(rec);
+  atualizarCamposProvisorios(true);
+  status.value = 'Carregando cartão CNPJ...';
+  const ok = await buscarDadosCNPJ(rec.cnpj, rec.nomeEmpresarialFallback || '');
+  status.value = ok
+    ? `Dados carregados com sucesso para matrícula ${matricula}`
+    : `Matrícula ${matricula} carregada. CNPJ preenchido com fallback local.`;
+}
+
+function calcularVerbas(){
+  atualizarCamposProvisorios(true);
+  const sal=pv(document.getElementById('cont_remuneracao').value);
+  const dt=parseInt(document.getElementById('calc_dias_trab').value)||0;
+  const m13=parseInt(document.getElementById('calc_meses_13').value)||0;
+  const mf=parseInt(document.getElementById('calc_meses_ferias').value)||0;
+  const mv=pv(document.getElementById('calc_media_var').value);
+  const dm=parseInt(document.getElementById('calc_dias_mes').value)||30;
+  const fv=parseInt(document.getElementById('calc_ferias_venc').value)||0;
+  const dep=parseInt(document.getElementById('calc_dependentes').value)||0;
+  const outrasDedIR=pv(document.getElementById('calc_outras_ded_irrf').value);
+  const causa=document.getElementById('cont_causa').value;
+
+  document.getElementById('tbody_pagamentos').innerHTML='';
+  document.getElementById('tbody_deducoes').innerHTML='';
+
+  const ss=rc((sal/dm)*dt);
+  if(ss>0) addRowPagamento('0010','Saldo de Salário',dt+' dias',ss);
+
+  const media13 = (mv>0&&m13>0) ? rc((mv/12)*m13) : 0;
+  const d13=rc((sal/12)*m13);
+  if(d13>0) addRowPagamento('2880','13º Salário Proporcional',m13+'/12',d13);
+  if(media13>0) addRowPagamento('2882','Média 13º Salário Prop.',m13+'/12',media13);
+
+  if(fv>0) {
+    for(let i=0;i<fv;i++){
+      const fvv=rc(sal+(mv||0));
+      addRowPagamento('2770','Férias Vencidas (per.'+(i+1)+')','30',fvv);
+      addRowPagamento('1920','1/3 Const. Férias Venc.','',rc(fvv/3));
+    }
+  }
+
+  if(causa!=='dispensa_com_justa'){
+    const fp=rc((sal/12)*mf);
+    const mediaFerias = (mv>0&&mf>0) ? rc((mv/12)*mf) : 0;
+    if(fp>0) addRowPagamento('2772','Férias Indeniz. Prop.',mf+'/12',fp);
+    if(mediaFerias>0) addRowPagamento('2774','Média Férias Ind. Prop.',mf+'/12',mediaFerias);
+    const tf=rc((fp + mediaFerias)/3);
+    if(tf>0) addRowPagamento('1922','1/3 Const. Férias Prop.','',tf);
+  }
+
+  const da=parseInt(document.getElementById('cont_dias_aviso').value)||30;
+  if(causa==='dispensa_sem_justa'){
+    addRowPagamento('0630','Aviso Prévio Indenizado',da+' dias',rc((sal+(mv||0))*(da/30)));
+  } else if(causa==='acordo_mutuo'){
+    addRowPagamento('0630','Aviso Prévio Inden. (50%)',da+' dias',rc((sal+(mv||0))*0.5*(da/30)));
+  } else if(causa==='pedido_demissao' && document.getElementById('cont_tipo_aviso').value === 'indenizado'){
+    addRowDeducao('0103','Aviso Prévio Descontado',da+' dias',rc((sal+(mv||0))*(da/30)));
+  }
+
+  const baseInssMensal = ss;
+  const baseInss13 = rc(d13 + media13);
+  const inssMensal = calcINSS(baseInssMensal);
+  const inss13 = calcINSS(baseInss13);
+
+  if(inssMensal>0) addRowDeducao('5560','INSS','',inssMensal);
+  if(inss13>0) addRowDeducao('9960','INSS 13º Salário','',inss13);
+
+  const irrfMensal = calcIRRFMensal(baseInssMensal, inssMensal, dep, outrasDedIR);
+  const irrf13 = calcIRRFMensal(baseInss13, inss13, dep, 0);
+
+  if(irrfMensal>0) addRowDeducao('1141','IRRF','',irrfMensal);
+  if(irrf13>0) addRowDeducao('1142','IRRF sobre 13º','',irrf13);
+
+  recalcularTotais();
+}
+
+function limparVerbas(){document.getElementById('tbody_pagamentos').innerHTML='';document.getElementById('tbody_deducoes').innerHTML='';recalcularTotais();}
+
+function getTableData(id){
+  const rows=[];
+  document.getElementById(id).querySelectorAll('tr').forEach(tr=>{
+    const inp=tr.querySelectorAll('input');
+    if(inp.length>=4) rows.push({cod:inp[0].value.trim(),desc:inp[1].value.trim(),qtd:inp[2].value.trim(),valor:pv(inp[3].value)});
+  });
+  return rows;
+}
+
+/* ===== PRINT: Map to MTE grid ===== */
+function gerarImpressao(){
+  recalcularTotais();
+  const v=id=>(document.getElementById(id)||{}).value||'';
+  const pag=getTableData('tbody_pagamentos');
+  const ded=getTableData('tbody_deducoes');
+  const totalPag=sumTable('tbody_pagamentos');
+  const totalDed=sumTable('tbody_deducoes');
+  const liquido=rc(totalPag-totalDed);
+  const causaText=document.getElementById('cont_causa').selectedOptions[0].text;
+
+  const mteMap = {};
+  const extraPag = [];
+  for(const item of pag){
+    const mte = CODE_TO_MTE[item.cod];
+    if(mte){
+      if(!mteMap[mte]) mteMap[mte]=[];
+      mteMap[mte].push(item);
+    } else extraPag.push(item);
+  }
+
+  const mteDedMap = {};
+  const extraDed = [];
+  for(const item of ded){
+    const mte = CODE_TO_MTE[item.cod];
+    if(mte){
+      if(!mteDedMap[mte]) mteDedMap[mte]=[];
+      mteDedMap[mte].push(item);
+    } else extraDed.push(item);
+  }
+
+  function mteCell(code){
+    const items = mteMap[code];
+    if(!items || items.length===0) return {label:'', value:''};
+    const lines = items.map(it => {
+      let l = it.cod + ' ' + it.desc;
+      if(it.qtd) l += '<br>' + it.qtd;
+      return l;
+    });
+    const total = items.reduce((s,it) => s + it.valor, 0);
+    return {label: lines.join('<br>'), value: fb(rc(total))};
+  }
+
+  function mteDedCell(code){
+    const items = mteDedMap[code];
+    if(!items || items.length===0) return {label:'', value:''};
+    const lines = items.map(it => {
+      let l = it.cod + ' ' + it.desc;
+      if(it.qtd) l += '<br>' + it.qtd;
+      return l;
+    });
+    const total = items.reduce((s,it) => s + it.valor, 0);
+    return {label: lines.join('<br>'), value: fb(rc(total))};
+  }
+
+  const gridRows = [
+    [{mte:'50', label:'50 Saldo de Salário'},{mte:'51', label:'51 Comissões'},{mte:'52', label:'52 Gratificação'}],
+    [{mte:'53', label:'53 Adic. de Insalubridade %'},{mte:'54', label:'54 Adic. de Periculosidade %'},{mte:'55', label:'55 Adic. Noturno Horas a %'}],
+    [{mte:'56.1', label:'56.1 Horas Extras horas a %'},{mte:'57', label:'57 Gorjetas'},{mte:'58', label:'58 Descanso Semanal Remunerado (DSR)'}],
+    [{mte:'59', label:'59 Reflexo do DSR sobre Salário Variável'},{mte:'60', label:'60 Multa Art. 477, § 8º/CLT'},{mte:'62', label:'62 Salário-Família'}],
+    [{mte:'63', label:'63 13º Salário Proporcional'},{mte:'64.1', label:'64.1 13º Salário–Exerc. /12 avos'},{mte:'65', label:'65 Férias Proporcionais'}],
+    [{mte:'66.1', label:'66.1 Férias Venc. Per. Aquisitivo'},{mte:'68', label:'68 Terço Constituc. de Férias'},{mte:'69', label:'69 Aviso Prévio Indenizado'}],
+    [{mte:'70', label:'70 13º Sal. (Aviso Prévio Inden.)'},{mte:'71', label:'71 Férias (Aviso Prévio Inden.)'},{mte:'', label:''}]
+  ];
+
+  let verbaRows = '';
+  for(const row of gridRows){
+    verbaRows += '<tr>';
+    for(const cell of row){
+      if(!cell.mte){ verbaRows += '<td class="rl"></td><td class="rv"></td>'; continue; }
+      const data = mteCell(cell.mte);
+      verbaRows += data.value
+        ? `<td class="rl filled">${data.label}</td><td class="rv filled">${data.value}</td>`
+        : `<td class="rl">${cell.label}</td><td class="rv"></td>`;
+    }
+    verbaRows += '</tr>';
+  }
+
+  let extraPagRows = '';
+  if(extraPag.length > 0){
+    const rows = Math.ceil(extraPag.length / 3);
+    for(let r=0; r<rows; r++){
+      extraPagRows += '<tr>';
+      for(let c=0; c<3; c++){
+        const idx = r*3+c;
+        if(idx < extraPag.length){
+          const it = extraPag[idx];
+          const lbl = it.cod + ' ' + it.desc + (it.qtd ? '<br>'+it.qtd : '');
+          extraPagRows += `<td class="rl filled">${lbl}</td><td class="rv filled">${fb(it.valor)}</td>`;
+        } else extraPagRows += '<td class="rl"></td><td class="rv"></td>';
+      }
+      extraPagRows += '</tr>';
+    }
+  }
+
+  const dedGridRows = [
+    [{mte:'100', label:'100 Pensão Alimentícia'},{mte:'101', label:'101 Adiantamento Salarial'},{mte:'102', label:'102 Adiantamento 13º Salário'}],
+    [{mte:'103', label:'103 Aviso Prévio Indenizado dias'},{mte:'112.1', label:'112.1 Previdência Social'},{mte:'112.2', label:'112.2 Prev. Social - 13º Salário'}],
+    [{mte:'114.1', label:'114.1 IRRF'},{mte:'114.2', label:'114.2 IRRF sobre 13º Salário'},{mte:'', label:''}]
+  ];
+
+  let dedRows = '';
+  for(const row of dedGridRows){
+    dedRows += '<tr>';
+    for(const cell of row){
+      if(!cell.mte){ dedRows += '<td class="rl"></td><td class="rv"></td>'; continue; }
+      const data = mteDedCell(cell.mte);
+      dedRows += data.value
+        ? `<td class="rl filled">${data.label}</td><td class="rv filled">${data.value}</td>`
+        : `<td class="rl">${cell.label}</td><td class="rv"></td>`;
+    }
+    dedRows += '</tr>';
+  }
+
+  let extraDedRows = '';
+  if(extraDed.length > 0){
+    const rows = Math.ceil(extraDed.length / 3);
+    for(let r=0; r<rows; r++){
+      extraDedRows += '<tr>';
+      for(let c=0; c<3; c++){
+        const idx = r*3+c;
+        if(idx < extraDed.length){
+          const it = extraDed[idx];
+          const lbl = it.cod + ' ' + it.desc + (it.qtd ? '<br>'+it.qtd : '');
+          extraDedRows += `<td class="rl filled">${lbl}</td><td class="rv filled">${fb(it.valor)}</td>`;
+        } else extraDedRows += '<td class="rl"></td><td class="rv"></td>';
+      }
+      extraDedRows += '</tr>';
+    }
+  }
+
+  const html = `
+  <div class="pt">TERMO DE RESCISÃO DO CONTRATO DE TRABALHO</div>
+
+  <div class="ps">IDENTIFICAÇÃO DO EMPREGADOR</div>
+  <table class="ptb">
+    <tr><td style="width:35%"><span class="fl">01 CNPJ/CEI</span><span class="fv">${v('emp_cnpj')}</span></td><td><span class="fl">02 Razão Social/Nome</span><span class="fv">${v('emp_razao')}</span></td></tr>
+    <tr><td><span class="fl">03 Endereço</span><span class="fv">${v('emp_endereco')}</span></td><td><span class="fl">04 Bairro</span><span class="fv">${v('emp_bairro')}</span></td></tr>
+    <tr>
+      <td><span class="fl">05 Município</span><span class="fv">${v('emp_municipio')}</span></td>
+      <td><table style="width:100%;border-collapse:collapse"><tr>
+        <td style="border:none;border-right:1px solid #000;width:15%;padding:1px 3px"><span class="fl">06 UF</span><span class="fv">${v('emp_uf')}</span></td>
+        <td style="border:none;border-right:1px solid #000;width:25%;padding:1px 3px"><span class="fl">07 CEP</span><span class="fv">${v('emp_cep')}</span></td>
+        <td style="border:none;border-right:1px solid #000;width:25%;padding:1px 3px"><span class="fl">08 CNAE</span><span class="fv">${v('emp_cnae')}</span></td>
+        <td style="border:none;padding:1px 3px"><span class="fl">09 CNPJ/CEI Tomador/Obra</span><span class="fv">${v('emp_tomador')}</span></td>
+      </tr></table></td>
+    </tr>
+  </table>
+
+  <div class="ps">IDENTIFICAÇÃO DO TRABALHADOR</div>
+  <table class="ptb">
+    <tr><td style="width:30%"><span class="fl">10 PIS/PASEP</span><span class="fv">${v('trab_pis')}</span></td><td><span class="fl">11 Nome</span><span class="fv">${v('trab_nome')}</span></td></tr>
+    <tr><td><span class="fl">12 Endereço</span><span class="fv">${v('trab_endereco')}</span></td><td><span class="fl">13 Bairro</span><span class="fv">${v('trab_bairro')}</span></td></tr>
+    <tr>
+      <td><span class="fl">14 Município</span><span class="fv">${v('trab_municipio')}</span></td>
+      <td><table style="width:100%;border-collapse:collapse"><tr>
+        <td style="border:none;border-right:1px solid #000;width:12%;padding:1px 3px"><span class="fl">15 UF</span><span class="fv">${v('trab_uf')}</span></td>
+        <td style="border:none;border-right:1px solid #000;width:20%;padding:1px 3px"><span class="fl">16 CEP</span><span class="fv">${v('trab_cep')}</span></td>
+        <td style="border:none;border-right:1px solid #000;width:35%;padding:1px 3px"><span class="fl">17 CTPS (nº, série, UF)</span><span class="fv">${v('trab_ctps')}</span></td>
+        <td style="border:none;padding:1px 3px"><span class="fl">18 CPF</span><span class="fv">${v('trab_cpf')}</span></td>
+      </tr></table></td>
+    </tr>
+    <tr><td><span class="fl">19 Data de Nascimento</span><span class="fv">${fd(v('trab_nascimento'))}</span></td><td><span class="fl">20 Nome da Mãe</span><span class="fv">${v('trab_mae')}</span></td></tr>
+  </table>
+
+  <div class="ps">DADOS DO CONTRATO</div>
+  <table class="ptb">
+    <tr><td colspan="5"><span class="fl">21 Tipo de Contrato</span><span class="fv">${v('cont_tipo_contrato')}</span></td></tr>
+    <tr><td colspan="5"><span class="fl">22 Causa do Afastamento</span><span class="fv">${causaText}</span></td></tr>
+    <tr>
+      <td style="width:20%"><span class="fl">23 Remuneração Mês Ant.</span><span class="fv">${fb(pv(v('cont_remuneracao')))}</span></td>
+      <td style="width:20%"><span class="fl">24 Data de Admissão</span><span class="fv">${fd(v('cont_admissao'))}</span></td>
+      <td style="width:20%"><span class="fl">25 Data do Aviso Prévio</span><span class="fv">${fd(v('cont_aviso'))}</span></td>
+      <td style="width:20%"><span class="fl">26 Data de Afastamento</span><span class="fv">${fd(v('cont_afastamento'))}</span></td>
+      <td style="width:20%"><span class="fl">27 Cód. Afastamento</span><span class="fv">${v('cont_cod_afastamento')}</span></td>
+    </tr>
+    <tr>
+      <td><span class="fl">28 Pensão Alim. (%) TRCT</span><span class="fv">${v('cont_pensao')}</span></td>
+      <td><span class="fl">29 Pensão Alim. (%) FGTS</span><span class="fv">${v('cont_pensao_fgts')}</span></td>
+      <td><span class="fl">30 Categoria do Trabalhador</span><span class="fv">${v('trab_categoria')}</span></td>
+      <td colspan="2"></td>
+    </tr>
+    <tr>
+      <td><span class="fl">31 Código Sindical</span><span class="fv">${v('emp_cod_sindical')}</span></td>
+      <td colspan="4"><span class="fl">32 CNPJ e Nome da Entidade Sindical Laboral</span><span class="fv">${v('emp_sindicato')}</span></td>
+    </tr>
+  </table>
+
+  <div class="ps" style="font-size:8pt">DISCRIMINAÇÃO DAS VERBAS RESCISÓRIAS</div>
+  <table class="vg">
+    <tr><td class="sh" colspan="2" style="width:33.33%"><strong>VERBAS RESCISÓRIAS</strong></td><td class="sh" colspan="2" style="width:33.33%"></td><td class="sh" colspan="2" style="width:33.33%"></td></tr>
+    <tr><td class="sh">Rubrica</td><td class="sh" style="text-align:right">Valor</td><td class="sh">Rubrica</td><td class="sh" style="text-align:right">Valor</td><td class="sh">Rubrica</td><td class="sh" style="text-align:right">Valor</td></tr>
+    ${verbaRows}
+    ${extraPagRows}
+    <tr>
+      <td class="rl"></td><td class="rv"></td>
+      <td class="rl">99 Ajuste do saldo devedor</td><td class="rv"></td>
+      <td class="tl"><strong>TOTAL BRUTO</strong></td>
+      <td class="tv"><strong>${fb(totalPag)}</strong></td>
+    </tr>
+  </table>
+
+  <table class="vg" style="margin-top:-1px">
+    <tr><td class="sh" colspan="6"><strong>DEDUÇÕES</strong></td></tr>
+    <tr><td class="sh">Desconto</td><td class="sh" style="text-align:right">Valor</td><td class="sh">Desconto</td><td class="sh" style="text-align:right">Valor</td><td class="sh">Desconto</td><td class="sh" style="text-align:right">Valor</td></tr>
+    ${dedRows}
+    ${extraDedRows}
+    <tr>
+      <td class="rl"></td><td class="rv"></td>
+      <td class="rl"></td><td class="rv"></td>
+      <td class="tl"><strong>TOTAL DEDUÇÕES</strong></td>
+      <td class="tv"><strong>${fb(totalDed)}</strong></td>
+    </tr>
+    <tr>
+      <td colspan="4" style="border:none"></td>
+      <td class="tl" style="background:#ccc!important"><strong>VALOR LÍQUIDO</strong></td>
+      <td class="tv" style="background:#ccc!important;font-size:10pt"><strong>${fb(liquido)}</strong></td>
+    </tr>
+  </table>
+
+  <div class="homolog-page">
+    <div class="pt">TERMO DE HOMOLOGAÇÃO DE RESCISÃO DO CONTRATO DE TRABALHO</div>
+    <div class="ps">EMPREGADOR</div>
+    <table class="h-tbl">
+      <tr>
+        <td style="width:35%"><span class="fl">01 CNPJ/CEI</span><span class="fv">${v('emp_cnpj')}</span></td>
+        <td><span class="fl">02 Razão Social/Nome</span><span class="fv">${v('emp_razao')}</span></td>
+      </tr>
+    </table>
+    <div class="ps">TRABALHADOR</div>
+    <table class="h-tbl">
+      <tr>
+        <td style="width:30%"><span class="fl">10 PIS/PASEP</span><span class="fv">${v('trab_pis')}</span></td>
+        <td><span class="fl">11 Nome</span><span class="fv">${v('trab_nome')}</span></td>
+      </tr>
+      <tr>
+        <td><span class="fl">17 CTPS (nº, série, UF)</span><span class="fv">${v('trab_ctps')}</span></td>
+        <td><table style="width:100%;border-collapse:collapse"><tr>
+          <td style="border:none;border-right:1px solid #000;width:50%;padding:1px 3px"><span class="fl">18 CPF</span><span class="fv">${v('trab_cpf')}</span></td>
+          <td style="border:none;padding:1px 3px"><span class="fl">19 Data de Nascimento</span><span class="fv">${fd(v('trab_nascimento'))}</span></td>
+        </tr></table></td>
+      </tr>
+      <tr>
+        <td><span class="fl">19.1 Raça/Etnia</span><span class="fv">${v('trab_raca')}</span></td>
+        <td><span class="fl">20 Nome da Mãe</span><span class="fv">${v('trab_mae')}</span></td>
+      </tr>
+    </table>
+    <div class="ps">CONTRATO</div>
+    <table class="h-tbl">
+      <tr><td colspan="4"><span class="fl">22 Causa do Afastamento</span><span class="fv">${v('trab_cod_afast_esocial')} - ${v('trab_desc_afast')}</span></td></tr>
+      <tr>
+        <td style="width:25%"><span class="fl">24 Data de Admissão</span><span class="fv">${fd(v('cont_admissao'))}</span></td>
+        <td style="width:25%"><span class="fl">25 Data do Aviso Prévio</span><span class="fv">${fd(v('cont_aviso'))}</span></td>
+        <td style="width:25%"><span class="fl">26 Data de Afastamento</span><span class="fv">${fd(v('cont_afastamento'))}</span></td>
+        <td style="width:25%"><span class="fl">27 Cód. Afast.</span><span class="fv">${v('trab_cod_afast_esocial')}</span></td>
+      </tr>
+      <tr>
+        <td><span class="fl">29 Pensão Alimentícia (%) FGTS</span><span class="fv">${v('cont_pensao_fgts') || '0,00'}</span></td>
+        <td><span class="fl">30 Categoria do Trabalhador</span><span class="fv">${v('trab_categoria')} - Empregado</span></td>
+        <td colspan="2"></td>
+      </tr>
+      <tr>
+        <td><span class="fl">31 Código Sindical</span><span class="fv">${v('emp_cod_sindical')}</span></td>
+        <td colspan="3"><span class="fl">32 CNPJ e Nome da Entidade Sindical Laboral</span><span class="fv">${v('emp_sindicato')}</span></td>
+      </tr>
+    </table>
+    <div class="h-legal">Foi prestada, gratuitamente, assistência na rescisão do contrato de trabalho, nos termos do artigo n.º 477, § 1º, da Consolidação das Leis do Trabalho (CLT), sendo comprovado neste ato o efetivo pagamento das verbas rescisórias especificadas no corpo do TRCT, no valor líquido de <strong>R$ ${fb(liquido)}</strong>, o qual, devidamente rubricado pelas partes, é parte integrante do presente Termo de Homologação.</div>
+    <div class="h-legal" style="padding-top:0;">As partes assistidas no presente ato de rescisão contratual foram identificadas como legítimas conforme previsto na Instrução Normativa/SRT n.º 15/2010.</div>
+    <div class="h-legal" style="padding-top:0;">Fica ressalvado o direito de o trabalhador pleitear judicialmente os direitos informados no campo 155, abaixo.</div>
+    <div class="h-local">____________________________________/___<span class="h-local-line"></span>,<span class="h-local-line"></span>de<span class="h-local-line" style="width:120px"></span>de<span class="h-local-line"></span>.</div>
+    <table class="h-sig-grid">
+      <tr>
+        <td><div class="h-sig-line"></div><div class="h-sig-label">150 Assinatura do Empregador ou Preposto</div></td>
+        <td><div class="h-sig-line"></div><div class="h-sig-label">151 Assinatura do Trabalhador</div></td>
+      </tr>
+      <tr>
+        <td><div class="h-sig-line"></div><div class="h-sig-label">152 Assinatura do Responsável Legal do Trabalhador<br><span style="font-size:6pt;color:#555;">(quando for o caso)</span></div></td>
+        <td><div class="h-sig-line"></div><div class="h-sig-label">153 Carimbo e Assinatura do Assistente</div></td>
+      </tr>
+      <tr>
+        <td colspan="2" class="full"><div class="h-sig-line"></div><div class="h-sig-label">154 Nome do Órgão Homologador</div></td>
+      </tr>
+    </table>
+    <div class="h-ressalvas"><span class="fl">155 Ressalvas</span></div>
+    <div class="h-info"><span class="fl">156 Informações à CAIXA:</span>A ASSISTÊNCIA NO ATO DE RESCISÃO CONTRATUAL É GRATUITA.<br>Pode o trabalhador iniciar ação judicial quanto aos créditos resultantes das relações de trabalho até o limite de dois anos após a extinção do contrato de trabalho (Inc. XXIX, Art. 7º da Constituição Federal/1988).</div>
+  </div>`;
+  document.getElementById('print_trct').innerHTML=html;
+  setTimeout(()=>window.print(),200);
+}
+
+function exportarTexto(){
+  const nome=document.getElementById('trab_nome').value,cpf=document.getElementById('trab_cpf').value,causa=document.getElementById('cont_causa').selectedOptions[0].text;
+  let t=`TRCT - ${nome} (CPF: ${cpf})\nAdmissão: ${fd(document.getElementById('cont_admissao').value)} | Afastamento: ${fd(document.getElementById('cont_afastamento').value)} | Causa: ${causa}\n${'='.repeat(60)}\nPAGAMENTOS:\n`;
+  getTableData('tbody_pagamentos').forEach(r=>{t+=`  ${r.cod.padEnd(8)} ${r.desc.padEnd(38)} ${r.qtd.padStart(10)} ${fb(r.valor).padStart(14)}\n`;});
+  t+=`\nTotal Pagamentos: R$ ${document.getElementById('total_pagamentos').textContent}\n${'='.repeat(60)}\nDEDUÇÕES:\n`;
+  getTableData('tbody_deducoes').forEach(r=>{t+=`  ${r.cod.padEnd(8)} ${r.desc.padEnd(38)} ${r.qtd.padStart(10)} ${fb(r.valor).padStart(14)}\n`;});
+  t+=`\nTotal Deduções: R$ ${document.getElementById('total_deducoes').textContent}\n${'='.repeat(60)}\nLÍQUIDO A RECEBER: R$ ${document.getElementById('sum_liquido').textContent.replace('R$ ','')}\n`;
+  navigator.clipboard.writeText(t).then(()=>alert('Resumo copiado!')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);alert('Copiado!');});
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  popularListaMatriculas();
+  seedTabelasEditaveis();
+  atualizarCamposProvisorios();
+  document.getElementById('cont_causa').addEventListener('change', atualizarCamposProvisorios);
+  document.getElementById('cont_admissao').addEventListener('change', atualizarCamposProvisorios);
+  calcularVerbas();
+});
+</script>
+
+</body>
+</html>
