@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferidor SulAmérica Saúde · Ativos x Folha x Copay</title>
+<link href="https://fonts.googleapis.com/css2?family=Rufina:wght@700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--p:#0083CA;--d:#003C64;--t:#005A64;--l:#6EB4DC;--w:#7D0041;--o:#8C321E;--tx:#333;--tx2:#646464;--b:#CCC}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,Arial,sans-serif;font-weight:300;color:var(--tx);background:#fff;font-size:13px}
+header{background:var(--p);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-family:Rufina,serif;font-size:20px;margin:0;flex:1}header small{opacity:.85}
+.btn{border:0;border-radius:4px;padding:7px 12px;cursor:pointer;font:500 12px Roboto;color:#fff;background:var(--p)}
+.btn.g{background:#2E8B57}.btn.s{background:var(--l)}.btn.x{background:#8A8F94}.btn.r{background:#B03A2E}.btn:hover{filter:brightness(.92)}
+header .btn{background:#fff;color:var(--p)}
+nav{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid var(--b);flex-wrap:wrap}
+nav button{background:none;border:0;padding:10px 14px;cursor:pointer;font:400 13px Roboto;color:var(--tx2);border-bottom:3px solid transparent}
+nav button.on{color:var(--p);border-color:var(--p);font-weight:500}
+main{padding:16px 20px}.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--b);border-radius:6px;padding:12px;background:#fff}
+.card h3{font-family:Rufina,serif;color:var(--d);margin:0 0 6px;font-size:15px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;border:1px solid var(--b);border-radius:6px;padding:12px;text-align:center;cursor:pointer;color:var(--tx2);background:#FAFBFC;transition:.15s}
+.drop .ic{width:30px;height:30px;border-radius:50%;background:#E8F3FA;color:var(--p);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500}
+.drop small{color:#8A8F94;font-size:11px}.drop:hover,.drop.over{border-color:var(--p);background:#F2F8FC}
+.drop.ok{border-color:#2E8B57;background:#F3FAF6;color:#2E8B57}.drop.ok .ic{background:#2E8B57;color:#fff}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-top:12px}.charts canvas{max-height:300px;cursor:zoom-in}
+.charts h3 small{font:300 11px Roboto;color:#8A8F94;margin-left:6px}
+.ins{margin:0;padding-left:0;list-style:none}.ins li{padding:6px 0;border-bottom:1px solid #eee}.ins li b{color:var(--d);font-weight:500}
+.empty{color:var(--tx2);padding:30px;text-align:center;border:1px solid var(--b);border-radius:6px}
+nav .bd{background:var(--w);color:#fff;border-radius:9px;padding:0 6px;font-size:10px;margin-left:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--b);border-left:4px solid var(--p);border-radius:6px;padding:10px;cursor:pointer}
+.kpi b{display:block;font-size:22px;color:var(--d);font-weight:500}.kpi span{color:var(--tx2);font-size:12px}
+.kpi.w{border-left-color:var(--w)}.kpi.o{border-left-color:var(--o)}.kpi.t{border-left-color:var(--t)}.kpi.gr{border-left-color:#2E8B57}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input,.bar select,textarea,.cfg input{border:1px solid var(--b);border-radius:4px;padding:6px 8px;font:300 12px Roboto}
+.tw{border:1px solid var(--b);border-radius:6px;overflow:auto;max-height:62vh}
+table{border-collapse:collapse;width:100%;font-size:12px}th{position:sticky;top:0;background:#E8F3FA;color:#003C64;font-weight:500;text-align:left;padding:7px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--b);z-index:1}
+td{padding:5px 7px;border-bottom:1px solid #eee;white-space:nowrap}tr:nth-child(even) td{background:#F8FAFB}
+tr.sel td{background:#FFF6C8!important}tr.conf td{color:#9A9A9A;background:#EFEFEF!important}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:500;color:#fff}
+.ATIVO{background:#2E8B57}.DESLIGADO{background:var(--w)}.NL{background:var(--o)}.EXT{background:var(--t)}.INV{background:#8A8F94}.AL{background:#C98A00}
+.ct{display:inline-flex;gap:6px;align-items:center}.ct a{text-decoration:none;border:1px solid var(--b);border-radius:4px;padding:0 5px;font-size:11px;color:var(--p);background:#fff}.ct a.tm{color:#fff;background:#5B5FC7;border-color:#5B5FC7}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}.mbox{background:#fff;border-radius:8px;max-width:760px;width:94%;max-height:86vh;overflow:auto;padding:18px}.mbox.wide{max-width:1300px}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:4px 12px}.kv div:nth-child(odd){color:var(--tx2)}
+footer{padding:14px 20px;color:var(--tx2);border-top:1px solid var(--b);font-size:11px;display:flex;justify-content:space-between}
+.note{color:var(--tx2);font-size:12px}.cnt{color:var(--tx2);margin-left:auto}
+.dist div{display:flex;align-items:center;gap:8px;margin:3px 0}.dist i{height:10px;background:var(--p);border-radius:2px;display:inline-block}
+input.ed,select.ed{border:1px solid #6EB4DC;border-radius:3px;padding:3px 5px;font:300 12px Roboto;background:#fff}
+code{background:#F2F2F2;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<header><h1>Conferidor SulAmérica Saúde <small>· Ativos x Folha x Copay</small></h1>
+<label style="color:#fff">Competência <input id="comp" type="month" style="border:0;border-radius:4px;padding:5px"></label>
+<button class="btn" id="bSnap">Salvar snapshot KPI</button><button class="btn" id="bBk">Backup JSON</button>
+<label class="btn" style="background:#fff;color:#0083CA">Restaurar JSON<input type="file" id="fBk" accept=".json" hidden></label></header>
+<nav id="nav"></nav>
+<main>
+<section class="tab" id="t-imp">
+ <p class="note">Suba os 5 arquivos (CSV/TXT/XLSX). Arquivos SulAmérica unificados com vários blocos/cabeçalhos repetidos são lidos automaticamente. Nada sai da sua máquina: tudo roda no navegador e fica salvo localmente.</p>
+ <div class="grid" id="drops"></div>
+ <div class="bar" style="margin-top:12px"><button class="btn g" id="bRun">▶ Processar cruzamento</button><button class="btn x" id="bClr">Limpar bases</button><span class="note" id="runMsg"></span></div>
+</section>
+<section class="tab" id="t-pan"><div class="kpis" id="kpis"></div>
+ <div class="grid"><div class="card"><h3>Ações – Beneficiários</h3><div class="dist" id="dAc"></div></div>
+ <div class="card"><h3>Copay por status (R$)</h3><div class="dist" id="dCo"></div></div>
+ <div class="card"><h3>Tipos de rescisão (desligados no plano)</h3><div class="dist" id="dRe"></div></div></div>
+ <div class="card" style="margin-top:12px"><h3>Leitura para decisão</h3><ul class="ins" id="ins"></ul></div>
+ <div class="charts">
+  <div class="card"><h3>Copay por destino (R$)<small>duplo clique = análise</small></h3><canvas id="chSt"></canvas></div>
+  <div class="card"><h3>Curva de concentração – famílias (Pareto)<small>duplo clique = análise</small></h3><canvas id="chPa"></canvas></div>
+  <div class="card"><h3>Top 15 famílias por copay (R$)<small>duplo clique = análise</small></h3><canvas id="chTop"></canvas></div>
+  <div class="card"><h3>Copay por faixa etária – titular x dependente (R$)<small>duplo clique = análise</small></h3><canvas id="chIdade"></canvas></div>
+  <div class="card"><h3>Dispersão: idade x copay (outliers &gt; média + 2σ)<small>duplo clique = análise</small></h3><canvas id="chDis"></canvas></div>
+  <div class="card"><h3>Copay por centro de resultado – top 12 (R$)<small>duplo clique = análise</small></h3><canvas id="chCC"></canvas></div>
+  <div class="card"><h3>Vidas no plano por situação na folha<small>duplo clique = análise</small></h3><canvas id="chVid"></canvas></div>
+  <div class="card"><h3>Dependentes por idade de corte (18 / 21 / 24)<small>duplo clique = análise</small></h3><canvas id="chCorte"></canvas></div>
+  <div class="card"><h3>Evolução (snapshots salvos)<small>duplo clique = análise</small></h3><div id="evEmpty" class="empty" style="display:none"></div><canvas id="chEv"></canvas></div>
+ </div></section>
+<section class="tab" id="t-ben"></section><section class="tab" id="t-des"></section><section class="tab" id="t-cop"></section><section class="tab" id="t-nid"></section><section class="tab" id="t-adp"></section>
+<section class="tab" id="t-his"><div class="bar"><button class="btn s" id="bHisX">Exportar histórico Excel</button><span class="note">Cada snapshot grava a foto dos KPIs da competência (sobrescreve se repetir a competência + empresa).</span></div><div class="tw" id="hisT"></div></section>
+<section class="tab" id="t-cfg"><div class="grid">
+ <div class="card cfg"><h3>Template ativo</h3>
+  <label>Nome do template / empresa<br><input id="cNome" style="width:100%"></label><br><br>
+  <label>Rescisões com direito à extensão (uma por linha)<br><textarea id="cExt" rows="4" style="width:100%"></textarea></label><br>
+  <label><input type="checkbox" id="cDias"> Exigir Nro Dias Aviso &gt; 0 (projeção do aviso prévio)</label><br><br>
+  <label>Data de referência para "extensão vigente" e idade<br><input type="date" id="cRef"> <span class="note">(vazio = hoje)</span></label><br><br>
+  <label>Idades de corte (dependentes)<br><input id="cCorte" style="width:100%" placeholder="18,21,24"></label><br>
+  <label>Alertar quando faltar até (dias)<br><input id="cJan" type="number" min="1" style="width:90px"></label></div>
+ <div class="card cfg"><h3>Chave e colunas (layout)</h3>
+  <p class="note">Chave SulAmérica (15 dígitos) = <code>EMPRESA(4)</code>+<code>COD_MATRICULA(8)</code>+<code>DV(1)</code>+<code>RDP(2)</code>. Titular = RDP 01. Ex.: 1050|00000009|0|01 → <code>105000000009001</code>.</p>
+  <p class="note">Identificação do titular no copay (em cascata): chave no arquivo Ativos Saúde → CPF do próprio titular (com validação de dígito e correção de CPF truncado) → titular da mesma chave no copay → CPF do dependente na Base Dependentes → nome + data de nascimento na folha.</p>
+  <label>Âncoras de cabeçalho (JSON)<br><textarea id="cAnc" rows="7" style="width:100%;font-family:monospace"></textarea></label></div>
+ <div class="card"><h3>Templates</h3><p class="note">Salve o template atual e reutilize para outras empresas/operadoras. Exporte JSON para compartilhar com o time.</p>
+  <div class="bar"><select id="tplSel"></select><button class="btn" id="tplLoad">Aplicar</button><button class="btn g" id="tplSave">Salvar atual</button><button class="btn r" id="tplDel">Excluir</button></div>
+  <div class="bar"><button class="btn s" id="tplExp">Exportar templates</button><label class="btn s">Importar templates<input type="file" id="tplImp" accept=".json" hidden></label></div></div>
+</div></section>
+</main>
+<div class="modal" id="modal"><div class="mbox"><div style="display:flex;justify-content:space-between"><h3 style="font-family:Rufina;color:#003C64;margin:0" id="mT"></h3><button class="btn x" id="mX">Fechar</button></div><div class="kv" id="mB" style="margin-top:10px"></div>
+<p><label>Observação<br><textarea id="mObs" rows="3" style="width:100%"></textarea></label></p><button class="btn" id="mSave">Salvar observação</button></div></div>
+<div class="modal" id="dm"><div class="mbox wide"><div class="bar"><h3 style="font-family:Rufina;color:#003C64;margin:0" id="dmT"></h3><span class="cnt" id="dmC"></span><input id="dmQ" placeholder="Filtrar…"><button class="btn" id="dmX1">Excel</button><button class="btn s" id="dmCsv">CSV</button><button class="btn x" id="dmX">Fechar</button></div><div id="dmS" class="note" style="margin-bottom:8px"></div><div class="tw" id="dmB"></div></div></div>
+<footer><span>Conferidor SulAmérica v1.4 · regra de extensão configurável · dados locais (localStorage)</span><span>Anderson Souza</span></footer>
+<script>
+/*ENGINE_START*/
+const ENG=(()=>{
+const clean=v=>(v==null?'':String(v)).replace(/\u0000/g,'').trim().replace(/^'+|'+$/g,'').trim();
+const digits=v=>clean(v).replace(/\D/g,'');
+const cpf11=v=>{const d=digits(v);return d?d.slice(-11).padStart(11,'0'):''};
+const pad=(v,n)=>{const d=digits(v);return d?d.padStart(n,'0').slice(-n):''.padStart(n,'0')};
+const isCPF=c=>{if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;const dv=n=>{let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);return s*10%11%10};return dv(9)==+c[9]&&dv(10)==+c[10]};
+const norm=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function decode(buf){const u=new Uint8Array(buf);let enc='windows-1252';
+ if(u[0]===0xEF&&u[1]===0xBB)enc='utf-8';else if(u[0]===0xFF&&u[1]===0xFE)enc='utf-16le';
+ else{try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){}}
+ return new TextDecoder(enc).decode(u)}
+function splitLine(l,sep){const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch=='"'){if(q&&l[i+1]=='"'){c+='"';i++}else q=!q}else if(ch==sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function parse(text,anchors){const L=text.replace(/\u0000/g,'').split(/\r?\n/);const sep=(L.slice(0,5).join('').split(';').length>=L.slice(0,5).join('').split(',').length)?';':',';
+ let H=null,rows=[],blocks=0;const an=anchors.map(norm);
+ for(const l of L){if(!l.trim())continue;const p=splitLine(l,sep).map(clean);const pn=p.map(norm);
+  if(an.some(a=>pn.includes(a))&&pn.filter(x=>/^[A-Z]/.test(x)).length>=Math.min(5,p.length-2)){H=p;blocks++;continue}
+  if(!H)continue;if(p.filter(x=>x).length<3)continue;const r={};H.forEach((h,i)=>{if(h&&!(h in r&&r[h]))r[h]=p[i]??''});rows.push(r)}
+ return{rows,header:H||[],blocks}}
+const g=(r,names)=>{for(const n of names){if(n in r)return r[n];const k=Object.keys(r).find(x=>norm(x)===norm(n));if(k)return r[k]}return''};
+function brDate(s){s=clean(s);let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]);m=s.match(/^(\d{4})(\d{2})(\d{2})$/);if(m&&m[1]!=='0000')return new Date(+m[1],m[2]-1,+m[3]);return null}
+const fmtD=d=>d?d.toLocaleDateString('pt-BR'):'';
+const iso=d=>d?d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate():'';
+const num=s=>{s=clean(s);if(!s)return 0;return parseFloat(s.replace(/\./g,'').replace(',','.'))||0};
+const idadeEm=(n,ref)=>{if(!n)return null;let i=ref.getFullYear()-n.getFullYear();if(ref.getMonth()<n.getMonth()||(ref.getMonth()==n.getMonth()&&ref.getDate()<n.getDate()))i--;return i};
+const PARENT={'0':'Titular','1':'Cônjuge','2':'Filho(a)','3':'Grau 3 (a confirmar)','4':'Agregado/Outros','5':'Enteado/Outros'};
+const DEF_CFG={rescExt:'Dispensa sem Justa Causa',usarDiasAviso:true,dataRef:'',cortes:'18,21,24',janela:90};
+function run(F,cfg){cfg=Object.assign({},DEF_CFG,cfg||{});const ref=cfg.dataRef?new Date(cfg.dataRef+'T00:00:00'):new Date();ref.setHours(0,0,0,0);
+ const extList=cfg.rescExt.split(/[;\n]/).map(norm).filter(Boolean);
+ const cortes=String(cfg.cortes||'18,21,24').split(/[,;\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b),jan=+cfg.janela||90;
+ const at=new Map();(F.ativos||[]).forEach(r=>{const c=cpf11(g(r,['CPF Empregado']));if(c)at.set(c,r)});
+ const dem=new Map(),demCount=new Map();(F.demissao||[]).forEach(r=>{const c=cpf11(g(r,['CPF Empregado']));if(!c)return;const dt=brDate(g(r,['Data de Desligamento']));demCount.set(c,(demCount.get(c)||0)+1);if(!dt)return;const cur=dem.get(c);if(!cur||dt>cur._dt||(+dt==+cur._dt&&brDate(g(r,['Data da Admissão']))>brDate(g(cur,['Data da Admissão'])))){r._dt=dt;dem.set(c,r)}});
+ const conhecido=c=>at.has(c)||dem.has(c);
+ const mail=r=>r?clean(g(r,['E-Mail','Email','E-mail'])).toLowerCase():'';
+ const emailDe=c=>mail(at.get(c))||mail(dem.get(c));
+ const pk=(n,d)=>d?norm(clean(n).split(' ')[0])+'|'+iso(d):'';
+ const pessoa=new Map();(F.demissao||[]).concat(F.ativos||[]).forEach(r=>{const k=pk(g(r,['Nome Empregado']),brDate(g(r,['Data de Nascimento'])));if(k)pessoa.set(k,cpf11(g(r,['CPF Empregado'])))});
+ const depPessoa=new Map();(F.dependentes||[]).forEach(r=>{const k=pk(g(r,['Nome DEP']),brDate(g(r,['Data de Nascimento'])));if(k)depPessoa.set(k,cpf11(g(r,['CPF'])))});
+ const depMap=new Map(),depByCpf=new Map();(F.dependentes||[]).forEach(r=>{const ct=cpf11(g(r,['CPF']));depMap.set(ct+'|'+norm(g(r,['Nome DEP'])),r);
+  const nd=brDate(g(r,['Data de Nascimento']));if(nd)depMap.set(ct+'|N'+iso(nd),r);depMap.set(ct+'|F'+norm(clean(g(r,['Nome DEP'])).split(' ')[0]),r);
+  const cd=cpf11(g(r,['CPF DEP']));if(cd)depByCpf.set(cd,r)});
+ const corteDe=(nasc,tit,grau)=>{if(tit||!nasc||grau==='1'||grau==='4'||!cortes.length)return{corte:'',corteAlerta:'',corteData:''};const id=idadeEm(nasc,ref);const mx=cortes[cortes.length-1];
+  if(id>=mx){const d=new Date(nasc);d.setFullYear(d.getFullYear()+mx);return{corte:`Acima de ${mx} (desde ${fmtD(d)})`,corteAlerta:'Acima',corteData:fmtD(d)}}
+  const m=cortes.find(c=>c>id);const d=new Date(nasc);d.setFullYear(d.getFullYear()+m);const dias=Math.round((d-ref)/864e5);
+  return{corte:`Faz ${m} em ${fmtD(d)} (${dias} d)`,corteAlerta:dias<=jan?'Janela':'',corteData:fmtD(d),corteMarco:m}};
+ const ben=[],byKey=new Map();
+ (F.saude||[]).forEach(r=>{if(!clean(g(r,['BENEFICIARIO']))||!+digits(g(r,['COD_MATRICULA'])))return;const emp=pad(g(r,['EMPRESA']),4),mat=pad(g(r,['COD_MATRICULA']),8),dv=pad(g(r,['DV']),1),rdp=pad(g(r,['RDP']),2);
+  const key=emp+mat+dv+rdp,keyTit=emp+mat+dv+'01';const cpfT=cpf11(g(r,['CPF']));const grau=clean(g(r,['GRAU_PARENT']));const tit=rdp==='01'||grau==='0';const nb=brDate(g(r,['DT_NASC']));
+  const o={key,keyTit,empresaSaude:emp,matSaude:String(+mat),rdp,tipo:tit?'Titular':'Dependente',parentesco:PARENT[grau]||grau,beneficiario:clean(g(r,['BENEFICIARIO'])),cpfTitular:cpfT,
+   nasc:fmtD(nb),idade:idadeEm(nb,ref),...corteDe(nb,tit,grau),plano:clean(g(r,['PLANO'])),inclusao:fmtD(brDate(g(r,['DT_INCLUSAO']))),exclusaoSaude:fmtD(brDate(g(r,['DT_EXCLUSAO']))),motivoExcl:clean(g(r,['COD_MOTIVO_EXCLUSAO'])),local:clean(g(r,['COD_LOCAL'])),
+   grau,sexo:clean(g(r,['SEXO'])),estadoCivil:clean(g(r,['ESTADO_CIVIL'])),nomeMae:clean(g(r,['NOME_MAE'])),cns:digits(g(r,['NUMERO_CNS'])).replace(/^0+$/,''),email:emailDe(cpfT)};
+  const a=at.get(cpfT),d=dem.get(cpfT);let st,acao,baixa='',resc='',aviso='',fimAviso='',dtDes='',nomeFolha='',matFolha='',empFolha='',filial='',cc='',sit='';
+  if(a){st='ATIVO';acao='Manter';nomeFolha=g(a,['Nome Empregado']);matFolha=g(a,['Matrícula']);empFolha=g(a,['Empresa - Código']);filial=g(a,['Código - Filial']);cc=g(a,['Centro de Resultado - Nome']);sit=g(a,['Situação do Empregado - Status','Situação sem Data'])}
+  else if(d){st='DESLIGADO';nomeFolha=g(d,['Nome Empregado']);matFolha=g(d,['Matrícula']);empFolha=g(d,['Empresa - Código']);filial=g(d,['Código - Filial']);cc=g(d,['Centro de Resultado - Nome']);sit=g(d,['Situação sem Data']);
+   resc=clean(g(d,['Rescisão Nome']))||clean(g(d,['Situação sem Data']));aviso=clean(g(d,['Aviso Prévio']));const dias=num(g(d,['Nro Dias Aviso']));const fa=brDate(g(d,['Data Fim Aviso Previo Ind']));dtDes=fmtD(d._dt);
+   const temExt=extList.includes(norm(resc))&&(!cfg.usarDiasAviso||dias>0)&&fa&&fa>d._dt;
+   const dBaixa=temExt?fa:d._dt;baixa=fmtD(dBaixa);fimAviso=temExt?fmtD(fa)+' ('+dias+'d)':'';
+   if(temExt&&dBaixa>ref)acao='Extensão aviso até '+fmtD(dBaixa);else acao='Baixar'+(temExt?' (fim extensão)':' direto');
+  }else{st='NÃO LOCALIZADO';acao='Investigar'}
+  const dep=tit?null:(depMap.get(cpfT+'|'+norm(o.beneficiario))||(nb&&depMap.get(cpfT+'|N'+iso(nb)))||depMap.get(cpfT+'|F'+norm(o.beneficiario.split(' ')[0])));
+  Object.assign(o,{status:st,acao,rescisao:resc,aviso,fimAviso,dtDeslig:dtDes,dtBaixa:baixa,nomeFolha,matFolha,empFolha,filial,cc,situacao:sit,
+   depFolha:tit?'':(dep?'Sim':'Não'),cpfDep:dep?cpf11(g(dep,['CPF DEP'])):'',parentFolha:dep?g(dep,['Parentesco DEP']):'',vinculosFolha:demCount.get(cpfT)||0});
+  ben.push(o);byKey.set(key,o)});
+ const titCop=new Map();(F.copay||[]).forEach(r=>{const kd=digits(g(r,['COD.DEPENDENTE','COD DEPENDENTE'])),kt=digits(g(r,['COD.TITULAR','COD TITULAR']));if(kd&&kd===kt)titCop.set(kt,r)});
+ const resolveTit=(r,isTit)=>{const raw=digits(g(r,['CPF DEPENDENTE'])),c=cpf11(raw),nasc=brDate(g(r,['DATA NASCI','DATA NASC'])),nome=g(r,['NOME DEPENDENTE']);
+  if(isTit){if(isCPF(c)&&conhecido(c))return[c,'CPF do próprio titular (copay)'];
+   const s=raw.replace(/^0+/,'');for(let k=0;k<10;k++){const t=(s+k).padStart(11,'0');if(t.length==11&&isCPF(t)&&conhecido(t))return[t,'CPF corrigido (operadora cortou o último dígito)']}
+   const p=pessoa.get(pk(nome,nasc));if(p)return[p,'Nome + nascimento na folha (CPF da operadora divergente)'];return[isCPF(c)?c:'','']}
+  if(isCPF(c)&&depByCpf.has(c))return[cpf11(g(depByCpf.get(c),['CPF'])),'CPF dependente → Base Dependentes'];
+  const p=depPessoa.get(pk(nome,nasc));if(p)return[p,'Nome + nascimento → Base Dependentes'];return['','']};
+ const cop=[];(F.copay||[]).forEach(r=>{const kd=digits(g(r,['COD.DEPENDENTE','COD DEPENDENTE'])),kt=digits(g(r,['COD.TITULAR','COD TITULAR']));if(kd.length<10||!clean(g(r,['NOME DEPENDENTE'])))return;
+  const b=byKey.get(kd),bt=byKey.get(kt)||b;const val=num(g(r,['TOT.COPART','TOT COPART']));
+  const cpfDep=cpf11(g(r,['CPF DEPENDENTE']));let cpfT=bt?bt.cpfTitular:'';let origem=bt?'Chave saúde':'';
+  if(!cpfT&&kd===kt){[cpfT,origem]=resolveTit(r,true)}
+  if(!cpfT&&kd!==kt&&titCop.has(kt)){const[t,o]=resolveTit(titCop.get(kt),true);if(t){cpfT=t;origem='Titular da mesma chave no copay → '+o}}
+  if(!cpfT){[cpfT,origem]=resolveTit(r,false)}
+  const a=cpfT?at.get(cpfT):null,d=cpfT?dem.get(cpfT):null;const nn=brDate(g(r,['DATA NASCI','DATA NASC']));
+  cop.push({key:kd,keyTit:kt,empresa:clean(g(r,['EMP.','EMP'])),tipo:kd===kt?'Titular':'Dependente',nome:clean(g(r,['NOME DEPENDENTE'])),valor:val,cpfBenef:cpfDep,
+   cpfOperadora:/corrigido|divergente/i.test(origem)?'Divergente da folha (corrigido)':isCPF(cpfDep)?'Válido':'INVÁLIDO no arquivo',
+   depNaFolha:kd===kt?'':(depByCpf.has(cpfDep)||depPessoa.has(pk(g(r,['NOME DEPENDENTE']),nn))?'Sim':'Não'),
+   cpfTitular:cpfT,origemCpf:origem||'Não localizado',email:cpfT?emailDe(cpfT):'',
+   nomeTitular:bt?bt.beneficiario:(a?g(a,['Nome Empregado']):(d?g(d,['Nome Empregado']):'')),matFolha:a?g(a,['Matrícula']):(d?g(d,['Matrícula']):''),empFolha:a?g(a,['Empresa - Código']):(d?g(d,['Empresa - Código']):''),
+   cc:a?g(a,['Centro de Resultado - Nome']):(d?g(d,['Centro de Resultado - Nome']):''),filial:a?g(a,['Código - Filial']):(d?g(d,['Código - Filial']):''),idade:idadeEm(nn,ref),
+   status:a?'ATIVO':(d?'DESLIGADO':'NÃO LOCALIZADO'),dtDeslig:d&&!a?fmtD(d._dt):'',rescisao:d&&!a?clean(g(d,['Rescisão Nome'])):'',noArquivoSaude:b?'Sim':'Não',nasc:fmtD(nn),
+   _raw:Object.fromEntries(Object.entries(r).map(([k,v])=>[k,clean(v)])),acao:a?'Descontar em folha':(d?'Cobrar (desligado)':'Investigar chave/CPF')})});
+ return{ben,cop}}
+return{decode,parse,run,DEF_CFG,cpf11,norm,clean,isCPF}})();
+if(typeof module!=='undefined')module.exports=ENG;
+/*ENGINE_END*/
+const $=s=>document.querySelector(s),LS='confSulamerica_v1';
+const FILES=[['saude','Ativos Saúde (SulAmérica)','unificado Ativos Saude'],['copay','Copay (SulAmérica)','unificado copay'],['ativos','Base Folha Ativos','Base Folha Ativos'],['dependentes','Base Folha Dependentes','Base Folha Dependente'],['demissao','Base Folha Demissão (opcional)','Base Folha Demissao']];
+const DEF_ANC={saude:['PREFIXO EMPRESA','COD_MATRICULA'],copay:['NOME DEPENDENTE','COD.DEPENDENTE'],ativos:['CPF Empregado'],dependentes:['Nome DEP','CPF DEP'],demissao:['CPF Empregado']};
+let S={adp:{},F:{},meta:{},R:null,cfg:{nome:'Sonova – SulAmérica',rescExt:'Dispensa sem Justa Causa',usarDiasAviso:true,dataRef:'',cortes:'18,21,24',janela:90,anc:DEF_ANC},st:{},hist:[],tpl:{},comp:''};
+function save(){const o={...S};try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){try{const l={...o,F:{}};localStorage.setItem(LS,JSON.stringify(l));msg('Armazenamento cheio: bases brutas não foram salvas, resultado e controles sim. Use Backup JSON.')}catch(e2){msg('Sem espaço local – faça Backup JSON.')}}}
+function load(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)S=Object.assign(S,o);S.adp=S.adp||{};S.cfg.cortes=S.cfg.cortes||'18,21,24';S.cfg.janela=S.cfg.janela||90}catch(e){}}
+const msg=t=>$('#runMsg').textContent=t;
+const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// contato rápido: e-mail + chat do Teams com mensagem pré-preenchida
+function contato(email,assunto){if(!email)return'<span class="note">—</span>';const m=encodeURIComponent(assunto||'Olá! Sobre o plano de saúde SulAmérica: ');return`<span class="ct">${esc(email)} <a href="mailto:${esc(email)}?subject=${encodeURIComponent('Plano de saúde SulAmérica')}" title="Enviar e-mail">✉</a><a class="tm" href="https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(email)}&message=${m}" target="_blank" rel="noopener" title="Abrir chat no Teams">Teams</a></span>`}
+// ---------- Tabs
+const TABS=[['imp','1 · Importar'],['pan','Painel KPI'],['ben','Beneficiários Saúde'],['des','Desligados / Baixas'],['cop','Copay + CPF'],['nid','Não identificados'],['adp','Cadastro ADP Dependentes'],['his','Histórico'],['cfg','Configuração / Templates']];
+$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+function go(t){if(t=='nid')draw('nid');if(t=='adp')adpDraw();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id=='t-'+t));if(t=='pan')painel()}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)go(b.dataset.t)};
+// ---------- Import
+function drops(){$('#drops').innerHTML=FILES.map(([k,l,h])=>{const m=S.meta[k];return`<div class="card"><h3>${l}</h3><label class="drop ${m?'ok':''}" data-k="${k}"><span class="ic">${m?'✓':'↑'}</span>${m?`<span>${esc(m.name)}</span><small>${m.rows} linhas · ${m.blocks} bloco(s) · ${esc(m.at)}</small>`:'<span>Clique ou arraste o arquivo</span><small>'+h+'…</small>'}<input type="file" hidden accept=".csv,.txt,.xlsx,.xls,.xlsm,.xlsb"></label></div>`}).join('');
+ document.querySelectorAll('.drop').forEach(d=>{const k=d.dataset.k;d.querySelector('input').onchange=e=>readFile(k,e.target.files[0]);d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');readFile(k,e.dataTransfer.files[0])}})}
+async function readFile(k,f){if(!f)return;const buf=await f.arrayBuffer();let text;
+ if(/\.xls/i.test(f.name)){if(!window.XLSX){alert('SheetJS não carregou (sem internet?). Salve como CSV.');return}const wb=XLSX.read(buf,{type:'array'});text=wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:';'})).join('\n')}else text=ENG.decode(buf);
+ const P=ENG.parse(text,(S.cfg.anc||DEF_ANC)[k]);if(!P.rows.length){alert('Cabeçalho não reconhecido em '+f.name+'. Ajuste as âncoras em Configuração.');return}
+ S.F[k]=P.rows;S.meta[k]={name:f.name,rows:P.rows.length,blocks:P.blocks,at:new Date().toLocaleString('pt-BR')};drops();save()}
+$('#bClr').onclick=()=>{if(confirm('Limpar bases importadas? (controles e histórico ficam)')){S.F={};S.meta={};drops();save()}};
+$('#bRun').onclick=()=>{if(!S.F.saude||!S.F.ativos){alert('Mínimo: Ativos Saúde + Base Folha Ativos.');return}
+ S.R=ENG.run(S.F,S.cfg);save();msg(`OK: ${S.R.ben.length} beneficiários · ${S.R.cop.length} lançamentos copay.`);renderAll();go('pan')};
+// ---------- Tabelas
+const COLS={
+ ben:[['ctl','✓'],['status','Status'],['acao','Ação'],['tipo','Tipo'],['beneficiario','Beneficiário'],['parentesco','Parentesco'],['nasc','Nascimento'],['idade','Idade'],['corte','Corte 18/21/24'],['email','E-mail colaborador'],['cpfTitular','CPF Titular'],['nomeFolha','Titular (folha)'],['matFolha','Matrícula'],['empFolha','Emp.'],['filial','Filial'],['key','Chave SulAmérica'],['empresaSaude','Emp.SA'],['matSaude','Mat.SA'],['rdp','RDP'],['plano','Plano'],['inclusao','Inclusão'],['situacao','Situação folha'],['dtDeslig','Desligamento'],['rescisao','Tipo rescisão'],['fimAviso','Fim aviso (proj.)'],['dtBaixa','Data baixa'],['depFolha','Dep. na folha'],['cpfDep','CPF dep. (folha)'],['cc','Centro resultado'],['obs','Obs']],
+ cop:[['ctl','✓'],['status','Status'],['acao','Ação'],['tipo','Tipo'],['nome','Beneficiário'],['valor','Copay R$'],['email','E-mail colaborador'],['cpfTitular','CPF Titular'],['cpfBenef','CPF Beneficiário'],['nomeTitular','Titular'],['matFolha','Matrícula'],['empFolha','Emp.folha'],['empresa','Emp.SA'],['keyTit','Cód. Titular'],['key','Cód. Dependente'],['origemCpf','Origem do CPF'],['cpfOperadora','CPF operadora'],['depNaFolha','Dep. na folha'],['noArquivoSaude','No arq. Saúde'],['idade','Idade'],['dtDeslig','Desligamento'],['rescisao','Tipo rescisão'],['obs','Obs']],
+ nid:[['ctl','✓'],['origem','Origem'],['motivo','Motivo'],['acao','Ação sugerida'],['nome','Beneficiário'],['tipo','Tipo'],['valor','Copay R$'],['email','E-mail colaborador'],['cpfTitular','CPF Titular'],['cpfBenef','CPF Beneficiário'],['key','Chave'],['empresa','Emp.SA'],['matSaude','Mat.SA'],['status','Status'],['obs','Obs']]};
+function naoIdent(){if(!S.R)return[];const o=[];
+ const B=(r,motivo,acao)=>o.push({origem:'Ativos Saúde',motivo,acao,nome:r.beneficiario,tipo:r.tipo,valor:0,email:r.email,cpfTitular:r.cpfTitular,cpfBenef:'',key:r.key,empresa:r.empresaSaude,matSaude:r.matSaude,matFolha:r.matFolha,status:r.status});
+ const C=(r,motivo,acao)=>o.push({origem:'Copay',motivo,acao,nome:r.nome,tipo:r.tipo,valor:r.valor,email:r.email,cpfTitular:r.cpfTitular,cpfBenef:r.cpfBenef,key:r.key,empresa:r.empresa,matSaude:'',matFolha:r.matFolha,status:r.status});
+ S.R.ben.forEach(r=>{if(r.status=='NÃO LOCALIZADO')B(r,'CPF do titular não está em Ativos nem em Demissão','Investigar');
+  else if(r.tipo=='Dependente'&&r.depFolha=='Não')B(r,'Dependente no plano sem cadastro na folha','Conferir cadastro/elegibilidade');
+  if(r.corteAlerta=='Acima')B(r,'Dependente '+r.parentesco+' com '+r.idade+' anos – '+r.corte,'Conferir elegibilidade / baixa por idade')});
+ S.R.cop.forEach(r=>{if(r.status=='NÃO LOCALIZADO')C(r,r.cpfTitular?'CPF do titular não está na folha':'Chave e CPF sem titular identificado','Investigar chave/CPF');
+  else if(r.noArquivoSaude=='Não')C(r,'Chave fora do arquivo Ativos Saúde (titular identificado: '+r.origemCpf+')','Conferir inclusão no arquivo de beneficiários');
+  if(/Divergente|INVÁLIDO/.test(r.cpfOperadora))C(r,'CPF na operadora '+r.cpfOperadora.toLowerCase(),'Solicitar correção cadastral à SulAmérica');
+  if(r.depNaFolha=='Não'&&r.status!='NÃO LOCALIZADO')C(r,'Dependente com copay sem cadastro na Base Dependentes da folha','Conferir cadastro/elegibilidade')});
+ return o}
+const V={};
+function mkView(id,src,cols,pre){V[id]={id,src,cols,pre,sort:null,dir:1,f:{}};const el=$('#t-'+id);
+ el.innerHTML=`<div class="bar"><input placeholder="Buscar nome, CPF, e-mail, chave…" data-f="q" style="width:220px"><input placeholder="Matrículas em massa: 9, 19, 30" data-f="mats" style="width:220px" title="Separe por vírgula, ponto-e-vírgula ou espaço">
+ <select data-f="status"><option value="">Status: todos</option><option>ATIVO</option><option>DESLIGADO</option><option>NÃO LOCALIZADO</option></select>
+ <select data-f="tipo"><option value="">Tipo: todos</option><option>Titular</option><option>Dependente</option></select><select data-f="acao"><option value="">Ação: todas</option></select>
+ ${src=='ben'?'<select data-f="corte"><option value="">Corte idade: todos</option><option value="Janela">Faz idade de corte na janela</option><option value="Acima">Acima da idade máxima</option><option value="18">Próximo corte 18</option><option value="21">Próximo corte 21</option><option value="24">Próximo corte 24</option></select>':''}
+ <select data-f="ctl"><option value="">Controle: todos</option><option value="p">Pendentes</option><option value="c">Conferidos</option><option value="s">Selecionados</option></select>
+ <button class="btn s" data-b="selall">Selecionar filtrados</button><button class="btn x" data-b="conf">Marcar selecionados conferidos</button><button class="btn x" data-b="clrsel">Limpar seleção</button>
+ <button class="btn" data-b="xlsx">Excel</button><button class="btn s" data-b="csv">CSV</button><button class="btn s" data-b="mails" title="Copia os e-mails dos colaboradores filtrados (separados por ;) para colar no Outlook/Teams">Copiar e-mails</button>${id=='cop'?'<button class="btn g" data-b="copfull">Copay enriquecido (layout original + CPF)</button>':''}<span class="cnt"></span></div><div class="tw"></div>`;
+ el.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{V[id].f[i.dataset.f]=i.value;draw(id)});
+ el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>act(id,b.dataset.b))}
+const ctlKey=(id,r)=>(S.comp||'')+'|'+id+'|'+r.key+(id=='nid'?'|'+r.motivo:'');
+const srcRows=v=>!S.R?[]:v.src=='nid'?naoIdent():S.R[v.src];
+function rows(id){const v=V[id];if(!S.R)return[];let a=v.pre(srcRows(v));const f=v.f;
+ if(f.q){const q=ENG.norm(f.q);a=a.filter(r=>ENG.norm(Object.values(r).filter(x=>typeof x!='object').join(' ')).includes(q))}
+ if(f.mats){const m=new Set(f.mats.split(/[,;\s]+/).map(x=>x.replace(/\D/g,'').replace(/^0+/,'')).filter(Boolean));if(m.size)a=a.filter(r=>m.has(String(r.matFolha||'').replace(/^0+/,''))||m.has(String(r.matSaude||'').replace(/^0+/,'')))}
+ ['status','tipo'].forEach(k=>{if(f[k])a=a.filter(r=>r[k]==f[k])});if(f.acao)a=a.filter(r=>r.acao.startsWith(f.acao));
+ if(f.corte)a=a.filter(r=>/^\d+$/.test(f.corte)?String(r.corteMarco)==f.corte:r.corteAlerta==f.corte);
+ if(f.ctl){a=a.filter(r=>{const s=S.st[ctlKey(id,r)]||{};return f.ctl=='c'?s.c:f.ctl=='s'?s.s:!s.c})}
+ if(v.sort){const k=v.sort;a=[...a].sort((x,y)=>{let p=x[k],q=y[k];if(/^\d{2}\/\d{2}\/\d{4}/.test(p+'')||/^\d{2}\/\d{2}\/\d{4}/.test(q+'')){p=(p||'').split(' ')[0].split('/').reverse().join('');q=(q||'').split(' ')[0].split('/').reverse().join('')}if(k=='corte'){p=x.corteAlerta=='Acima'?-1:(x.corteData||'9').split('/').reverse().join('');q=y.corteAlerta=='Acima'?-1:(y.corteData||'9').split('/').reverse().join('')}return(typeof p=='number'&&typeof q=='number'?p-q:String(p??'').localeCompare(String(q??''),'pt-BR',{numeric:true}))*v.dir})}
+ return a}
+function tag(s){const c=s=='ATIVO'?'ATIVO':s=='DESLIGADO'?'DESLIGADO':'NL';return`<span class="tag ${c}">${s}</span>`}
+function tagA(s){const c=/Extens/.test(s)?'EXT':/Baixar|Cobrar/.test(s)?'DESLIGADO':/Invest|Solicitar/.test(s)?'NL':/Conferir/.test(s)?'INV':'ATIVO';return`<span class="tag ${c}">${esc(s)}</span>`}
+function cell(k,r,s,i){if(k=='ctl')return`<td><input type="checkbox" ${s.s?'checked':''} data-sel="${i}"> <a href="#" data-cf="${i}" title="Conferido">${s.c?'☑':'☐'}</a></td>`;if(k=='status')return`<td>${tag(r[k])}</td>`;if(k=='acao')return`<td>${tagA(r[k])}</td>`;
+ if(k=='valor')return`<td style="text-align:right">${(r[k]||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>`;if(k=='obs')return`<td>${esc(s.o||'')}</td>`;if(k=='email')return`<td>${contato(r.email,`Olá! Sobre o plano SulAmérica (${r.beneficiario||r.nome}): `)}</td>`;
+ if(k=='corte')return`<td>${r.corteAlerta=='Acima'?`<span class="tag DESLIGADO">${esc(r.corte)}</span>`:r.corteAlerta=='Janela'?`<span class="tag AL">${esc(r.corte)}</span>`:esc(r.corte||'')}</td>`;return`<td>${esc(r[k]??'')}</td>`}
+function draw(id){const v=V[id],el=$('#t-'+id),a=rows(id);const acs=[...new Set(v.pre(srcRows(v)).map(r=>r.acao.replace(/ até .*/,'')))].sort();const sa=el.querySelector('[data-f=acao]'),cur=sa.value;sa.innerHTML='<option value="">Ação: todas</option>'+acs.map(x=>`<option ${x==cur?'selected':''}>${esc(x)}</option>`).join('');
+ const tot=a.reduce((s,r)=>s+(r.valor||0),0);el.querySelector('.cnt').textContent=`${a.length} linha(s)`+(id=='cop'||id=='nid'?` · ${brl(tot)}`:'');
+ const tw=el.querySelector('.tw');
+ if(!a.length){tw.innerHTML=`<div class="empty">${S.R?(id=='nid'?'✓ Nenhum registro não identificado nas bases atuais.':'Nenhum registro para os filtros.'):'Importe e processe as bases.'}</div>`;return}
+ const h=v.cols.map(([k,l])=>`<th data-k="${k}">${l}${v.sort==k?(v.dir>0?' ^':' v'):''}</th>`).join('');
+ const b=a.slice(0,3000).map((r,i)=>{const s=S.st[ctlKey(id,r)]||{};return`<tr data-i="${i}" class="${s.c?'conf':s.s?'sel':''}">`+v.cols.map(([k])=>cell(k,r,s,i)).join('')+'</tr>'}).join('');
+ tw.innerHTML=`<table><thead><tr>${h}</tr></thead><tbody>${b}</tbody></table>`+(a.length>3000?'<p class="note">Exibindo 3.000 – use filtros ou exporte.</p>':'');
+ tw.querySelectorAll('th').forEach(t=>t.onclick=()=>{if(t.dataset.k=='ctl')return;if(v.sort==t.dataset.k)v.dir*=-1;else{v.sort=t.dataset.k;v.dir=1}draw(id)});
+ tw.querySelectorAll('[data-sel]').forEach(c=>c.onchange=()=>{const k=ctlKey(id,a[c.dataset.sel]);S.st[k]={...(S.st[k]||{}),s:c.checked};save();draw(id)});
+ tw.querySelectorAll('[data-cf]').forEach(c=>c.onclick=e=>{e.preventDefault();const k=ctlKey(id,a[c.dataset.cf]);S.st[k]={...(S.st[k]||{}),c:!(S.st[k]||{}).c,s:false};save();draw(id)});
+ tw.querySelectorAll('tbody tr').forEach(tr=>tr.ondblclick=e=>{if(e.target.closest('a,input'))return;modal(id,a[tr.dataset.i])})}
+function copiarEmails(a){const l=[...new Set(a.map(r=>r.email).filter(Boolean))];if(!l.length)return alert('Nenhum e-mail nos registros filtrados.');const t=l.join('; ');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert(l.length+' e-mail(s) copiados.'),()=>prompt('Copie os e-mails:',t))}
+function act(id,b){const a=rows(id);if(b=='selall'){a.forEach(r=>{const k=ctlKey(id,r);S.st[k]={...(S.st[k]||{}),s:true}})}
+ if(b=='clrsel'){Object.keys(S.st).forEach(k=>{if(k.startsWith((S.comp||'')+'|'+id+'|'))S.st[k].s=false})}
+ if(b=='conf'){a.forEach(r=>{const k=ctlKey(id,r);if((S.st[k]||{}).s)S.st[k]={...S.st[k],c:true,s:false}})}
+ if(b=='mails')return copiarEmails(a);
+ if(b=='xlsx'||b=='csv'){const cols=V[id].cols.filter(c=>c[0]!='ctl');const data=a.map(r=>{const s=S.st[ctlKey(id,r)]||{};const o={};cols.forEach(([k,l])=>o[l]=k=='obs'?(s.o||''):r[k]);o['Conferido']=s.c?'Sim':'Não';return o});exp(data,`Conferidor_SulAmerica_${id}_${S.comp||'sem-comp'}`,b)}
+ if(b=='copfull'){const data=S.R.cop.map(r=>({...r._raw,'CPF TITULAR':r.cpfTitular,'MATRICULA FOLHA':r.matFolha,'NOME TITULAR':r.nomeTitular,'EMAIL COLABORADOR':r.email,'STATUS FOLHA':r.status,'ORIGEM CPF':r.origemCpf,'CPF OPERADORA':r.cpfOperadora,'CHAVE':r.key}));exp(data,`copay_enriquecido_${S.comp||''}`,'xlsx')}
+ save();draw(id)}
+function exp(data,name,fmt){if(!data.length)return alert('Nada para exportar.');if(fmt=='csv'||!window.XLSX){const h=Object.keys(data[0]||{});const csv='\ufeff'+[h.join(';')].concat(data.map(r=>h.map(k=>{let v=r[k]??'';if(typeof v=='number')v=String(v).replace('.',',');v=String(v);if(/^\d{11,}$/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';'))).join('\r\n');dl(new Blob([csv],{type:'text/csv'}),name+'.csv');return}
+ const ws=XLSX.utils.json_to_sheet(data);const h=Object.keys(data[0]||{});Object.keys(ws).forEach(c=>{if(c[0]=='!')return;const cell=ws[c];if(typeof cell.v=='string'&&/^\d{11,15}$/.test(cell.v))cell.t='s';cell.s={font:{name:'Calibri Light',sz:8}};if(typeof cell.v=='number')cell.z='#,##0.00'});ws['!autofilter']={ref:ws['!ref']};ws['!cols']=h.map(k=>({wch:Math.min(40,Math.max(8,k.length+2))}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Dados');XLSX.writeFile(wb,name+'.xlsx',{cellStyles:true})}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+let mCur=null;function modal(id,r){mCur=ctlKey(id,r);$('#mT').textContent=(r.beneficiario||r.nome)+' · '+(r.motivo||r.status);$('#mB').innerHTML=Object.entries(r).filter(([k])=>k!='_raw').map(([k,v])=>`<div>${k}</div><div>${k=='email'?contato(v):esc(typeof v=='number'?(k=='valor'?brl(v):v):v)}</div>`).join('');$('#mObs').value=(S.st[mCur]||{}).o||'';$('#modal').classList.add('on')}
+$('#mX').onclick=()=>$('#modal').classList.remove('on');$('#mSave').onclick=()=>{S.st[mCur]={...(S.st[mCur]||{}),o:$('#mObs').value};save();$('#modal').classList.remove('on');Object.keys(V).forEach(draw)};
+// ---------- Drill-down de gráficos (duplo clique)
+const DCOP=[['status','Status'],['acao','Ação'],['tipo','Tipo'],['nome','Beneficiário'],['valor','Copay R$'],['idade','Idade'],['nomeTitular','Titular'],['matFolha','Matrícula'],['email','E-mail colaborador'],['cpfTitular','CPF Titular'],['cc','Centro resultado'],['empresa','Emp.SA'],['key','Chave']];
+const DBEN=[['status','Status'],['acao','Ação'],['tipo','Tipo'],['beneficiario','Beneficiário'],['parentesco','Parentesco'],['nasc','Nascimento'],['idade','Idade'],['corte','Corte'],['nomeFolha','Titular'],['matFolha','Matrícula'],['email','E-mail colaborador'],['cpfTitular','CPF Titular'],['dtBaixa','Data baixa'],['key','Chave']];
+let DM={rows:[],cols:[],title:''};
+function drill(title,rowsD,cols,resumo){DM={rows:rowsD,cols,title,sort:null,dir:1};$('#dmT').textContent=title;$('#dmQ').value='';
+ const tot=rowsD.reduce((s,r)=>s+(+r.valor||0),0);const fam=new Set(rowsD.map(r=>r.cpfTitular).filter(Boolean)).size;
+ $('#dmS').innerHTML=resumo||`${rowsD.length} registro(s)`+(fam?` · ${fam} titular(es)`:'')+(cols.some(c=>c[0]=='valor')?` · total ${brl(tot)} · média ${brl(rowsD.length?tot/rowsD.length:0)}`:'');dmDraw();$('#dm').classList.add('on')}
+function dmRows(){let a=DM.rows;const q=ENG.norm($('#dmQ').value);if(q)a=a.filter(r=>ENG.norm(DM.cols.map(c=>r[c[0]]).join(' ')).includes(q));if(DM.sort){const k=DM.sort;a=[...a].sort((x,y)=>(typeof x[k]=='number'&&typeof y[k]=='number'?x[k]-y[k]:String(x[k]??'').localeCompare(String(y[k]??''),'pt-BR',{numeric:true}))*DM.dir)}return a}
+function dmDraw(){const a=dmRows();$('#dmC').textContent=a.length+' linha(s)';$('#dmB').innerHTML=a.length?`<table><thead><tr>${DM.cols.map(([k,l])=>`<th data-k="${k}">${l}${DM.sort==k?(DM.dir>0?' ^':' v'):''}</th>`).join('')}</tr></thead><tbody>${a.slice(0,3000).map((r,i)=>`<tr data-i="${i}">${DM.cols.map(([k])=>cell(k,r,{},i)).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty">Sem registros.</div>';
+ $('#dmB').querySelectorAll('th').forEach(t=>t.onclick=()=>{if(DM.sort==t.dataset.k)DM.dir*=-1;else{DM.sort=t.dataset.k;DM.dir=1}dmDraw()});
+ $('#dmB').querySelectorAll('tbody tr').forEach(tr=>tr.ondblclick=e=>{if(e.target.closest('a'))return;const r=a[tr.dataset.i];if(r&&r.key)modal(r.beneficiario?'ben':'cop',r)})}
+$('#dmQ').oninput=dmDraw;$('#dmX').onclick=()=>$('#dm').classList.remove('on');
+const dmExp=f=>exp(dmRows().map(r=>Object.fromEntries(DM.cols.map(([k,l])=>[l,r[k]]))),'Analise_'+DM.title.replace(/[^\wÀ-ú]+/g,'_').slice(0,50),f);
+$('#dmX1').onclick=()=>dmExp('xlsx');$('#dmCsv').onclick=()=>dmExp('csv');
+// ---------- Painel / KPIs
+function kpis(){const R=S.R;if(!R)return null;const b=R.ben,c=R.cop,sum=a=>a.reduce((s,x)=>s+x.valor,0);const cnt=f=>b.filter(f).length;
+ return{comp:S.comp,empresa:S.cfg.nome,beneficiarios:b.length,titulares:cnt(x=>x.tipo=='Titular'),dependentes:cnt(x=>x.tipo=='Dependente'),vidasAtivas:cnt(x=>x.status=='ATIVO'),vidasDesligadas:cnt(x=>x.status=='DESLIGADO'),titDesligados:cnt(x=>x.status=='DESLIGADO'&&x.tipo=='Titular'),emExtensao:cnt(x=>/Extens/.test(x.acao)),aBaixar:cnt(x=>/Baixar/.test(x.acao)),naoLocalizados:cnt(x=>x.status=='NÃO LOCALIZADO'),depSemCadastroFolha:cnt(x=>x.tipo=='Dependente'&&x.depFolha=='Não'),
+  corteJanela:cnt(x=>x.corteAlerta=='Janela'),acimaIdadeMax:cnt(x=>x.corteAlerta=='Acima'),
+  copayTotal:+sum(c).toFixed(2),copayAtivos:+sum(c.filter(x=>x.status=='ATIVO')).toFixed(2),copayCobrar:+sum(c.filter(x=>x.status=='DESLIGADO')).toFixed(2),copayInvestigar:+sum(c.filter(x=>x.status=='NÃO LOCALIZADO')).toFixed(2),copayLinhas:c.length,copaySemCpf:c.filter(x=>!x.cpfTitular).length,
+  pctCpf:c.length?+(100*c.filter(x=>x.cpfTitular).length/c.length).toFixed(1):0}}
+function painel(){const k=kpis();if(!k){$('#kpis').innerHTML='<p class="note">Importe e processe as bases.</p>';return}
+ const K=[['Vidas no plano',k.beneficiarios,'','ben','',''],['Titulares / Dependentes',k.titulares+' / '+k.dependentes,'t','ben','',''],['Vidas ativas na folha',k.vidasAtivas,'gr','ben','ATIVO',''],['Vidas de desligados',k.vidasDesligadas,'w','des','DESLIGADO',''],['A baixar',k.aBaixar,'w','des','',''],['Em extensão (aviso)',k.emExtensao,'t','des','',''],
+  ['Corte de idade nos próximos '+(S.cfg.janela||90)+' dias',k.corteJanela,'o','ben','','Janela'],['Dependentes acima da idade máxima',k.acimaIdadeMax,'w','ben','','Acima'],['Não identificados (total)',naoIdent().length,'o','nid','',''],['Dep. sem cadastro na folha',k.depSemCadastroFolha,'o','adp','',''],
+  ['Copay total',brl(k.copayTotal),'','cop','',''],['Copay a descontar (ativos)',brl(k.copayAtivos),'gr','cop','ATIVO',''],['Copay a cobrar (desligados)',brl(k.copayCobrar),'w','cop','DESLIGADO',''],['Copay a investigar',brl(k.copayInvestigar),'o','cop','NÃO LOCALIZADO',''],['CPF titular preenchido',k.pctCpf+'%','t','cop','','']];
+ $('#kpis').innerHTML=K.map(x=>`<div class="kpi ${x[2]}" data-g="${x[3]}" data-s="${x[4]}" data-c="${x[5]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ document.querySelectorAll('.kpi').forEach(d=>d.onclick=()=>{const id=d.dataset.g;if(V[id]){V[id].f.status=d.dataset.s;const sf=$('#t-'+id+' [data-f=status]');if(sf)sf.value=d.dataset.s;if(id=='ben'){V[id].f.corte=d.dataset.c;const cf=$('#t-ben [data-f=corte]');if(cf)cf.value=d.dataset.c}draw(id)}go(id)});
+ const dist=(el,m,f)=>{const mx=Math.max(...Object.values(m),1);$(el).innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([a,v])=>`<div><span style="width:190px">${esc(a)}</span><i style="width:${Math.max(3,160*v/mx)}px"></i>${f?f(v):v}</div>`).join('')||'<span class="note">—</span>'};
+ const g=(a,fk,fv)=>a.reduce((m,x)=>(m[fk(x)]=(m[fk(x)]||0)+(fv?fv(x):1),m),{});
+ dist('#dAc',g(S.R.ben,x=>x.acao.replace(/ até .*/,'')));dist('#dCo',g(S.R.cop,x=>x.status,x=>x.valor),brl);dist('#dRe',g(S.R.ben.filter(x=>x.status=='DESLIGADO'),x=>x.rescisao||'(sem)'));costCharts();chart()}
+const CC={},DR={};
+function mk(id,cfg,dr){if(dr)DR[id]=dr;if(!window.Chart){const c=$('#'+id);if(c&&c.tagName=='CANVAS'){c.outerHTML=`<div class="empty" id="${id}" style="cursor:zoom-in">Gráfico indisponível (Chart.js não carregou). Duplo clique para ver os dados.</div>`}const n=$('#'+id);if(n)n.ondblclick=()=>DR[id]&&DR[id](null,null);return}
+ CC[id]&&CC[id].destroy();Chart.defaults.font.family='Roboto';Chart.defaults.font.size=11;const ch=CC[id]=new Chart($('#'+id),cfg);
+ $('#'+id).ondblclick=e=>{const els=ch.getElementsAtEventForMode(e,'nearest',{intersect:true},false);DR[id]&&DR[id](els.length?els[0].index:null,els.length?els[0].datasetIndex:null)}}
+const money={callbacks:{label:c=>' '+(c.dataset.label?c.dataset.label+': ':'')+brl(c.parsed.y??c.parsed.x??c.parsed)}};
+const FX=[[0,18,'0-18'],[19,28,'19-28'],[29,38,'29-38'],[39,48,'39-48'],[49,58,'49-58'],[59,200,'59+']];
+function costCharts(){const c=S.R.cop,b=S.R.ben,tot=c.reduce((s,x)=>s+x.valor,0)||1;
+ const st={};c.forEach(x=>st[x.status]=(st[x.status]||0)+x.valor);const stL=Object.keys(st);const lbl=s=>s=='ATIVO'?'Descontar (ativos)':s=='DESLIGADO'?'Cobrar (desligados)':'Investigar';
+ mk('chSt',{type:'doughnut',data:{labels:stL.map(lbl),datasets:[{data:stL.map(s=>+st[s].toFixed(2)),backgroundColor:stL.map(s=>s=='ATIVO'?'#2E8B57':s=='DESLIGADO'?'#7D0041':'#8C321E')}]},options:{plugins:{tooltip:{callbacks:{label:x=>' '+x.label+': '+brl(x.parsed)+' ('+(100*x.parsed/tot).toFixed(1)+'%)'}},legend:{position:'right'}}}},
+  i=>i==null?drill('Copay – todos os lançamentos',c,DCOP):drill('Copay – '+lbl(stL[i]),c.filter(x=>x.status==stL[i]),DCOP));
+ const fam={};c.forEach(x=>{const k=x.cpfTitular||x.keyTit;fam[k]=fam[k]||{k,n:x.nomeTitular||x.nome,v:0,st:x.status,q:0};fam[k].v+=x.valor;fam[k].q++});
+ const fa=Object.values(fam).sort((a,b)=>b.v-a.v);let ac=0;const cum=fa.map(f=>(ac+=f.v,+(100*ac/tot).toFixed(1)));
+ const famRows=f=>c.filter(x=>(x.cpfTitular||x.keyTit)==f.k);
+ const famResumo=()=>{const n80=cum.findIndex(v=>v>=80)+1;return fa.map((f,i)=>({rank:i+1,nomeTitular:f.n,cpfTitular:f.k,status:f.st,qtd:f.q,valor:+f.v.toFixed(2),pct:+(100*f.v/tot).toFixed(2),acum:cum[i],classe:i<n80?'A (80%)':cum[i]<=95?'B':'C',email:(famRows(f)[0]||{}).email||''}))};
+ const famCols=[['rank','#'],['nomeTitular','Titular'],['cpfTitular','CPF Titular'],['email','E-mail colaborador'],['status','Status'],['qtd','Lançamentos'],['valor','Copay R$'],['pct','% do total'],['acum','% acumulado'],['classe','Curva ABC']];
+ mk('chPa',{data:{labels:fa.map((f,i)=>i+1),datasets:[{type:'bar',label:'Copay família',data:fa.map(f=>+f.v.toFixed(2)),backgroundColor:'#6EB4DC'},{type:'line',label:'% acumulado',data:cum,borderColor:'#7D0041',pointRadius:0,yAxisID:'y2'}]},options:{plugins:{tooltip:{callbacks:{title:x=>fa[x[0].dataIndex].n,label:x=>x.dataset.yAxisID?' '+x.parsed.y+'% acumulado':' '+brl(x.parsed.y)}}},scales:{x:{title:{display:true,text:'Famílias (ordem decrescente)'},ticks:{maxTicksLimit:12}},y2:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:v=>v+'%'}}}}},
+  i=>i==null?drill('Curva ABC – famílias por copay',famResumo(),famCols):drill('Família – '+fa[i].n,famRows(fa[i]),DCOP));
+ const top=fa.slice(0,15);mk('chTop',{type:'bar',data:{labels:top.map(f=>f.n.split(' ').slice(0,2).join(' ')),datasets:[{label:'Copay',data:top.map(f=>+f.v.toFixed(2)),backgroundColor:top.map(f=>f.st=='ATIVO'?'#0083CA':f.st=='DESLIGADO'?'#7D0041':'#8C321E')}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{title:x=>top[x[0].dataIndex].n+' ('+top[x[0].dataIndex].q+' lanç.)',label:x=>' '+brl(x.parsed.x)}}}}},
+  i=>i==null?drill('Top 15 famílias – lançamentos',top.flatMap(famRows),DCOP):drill('Família – '+top[i].n,famRows(top[i]),DCOP));
+ const inF=(x,f)=>x.idade!=null&&x.idade>=f[0]&&x.idade<=f[1];const sum=(t,f)=>+c.filter(x=>x.tipo==t&&inF(x,f)).reduce((s,x)=>s+x.valor,0).toFixed(2);
+ mk('chIdade',{type:'bar',data:{labels:FX.map(f=>f[2]),datasets:[{label:'Titular',data:FX.map(f=>sum('Titular',f)),backgroundColor:'#0083CA'},{label:'Dependente',data:FX.map(f=>sum('Dependente',f)),backgroundColor:'#6EB4DC'}]},options:{plugins:{tooltip:money},scales:{x:{stacked:true},y:{stacked:true}}}},
+  (i,d)=>i==null?drill('Copay por faixa etária',c,DCOP):drill(`Copay ${['Titular','Dependente'][d]} – faixa ${FX[i][2]}`,c.filter(x=>x.tipo==['Titular','Dependente'][d]&&inF(x,FX[i])),DCOP));
+ const vs=c.map(x=>x.valor),m=vs.reduce((a,b)=>a+b,0)/(vs.length||1),sd=Math.sqrt(vs.reduce((a,b)=>a+(b-m)**2,0)/(vs.length||1)),lim=m+2*sd;
+ const pts=c.filter(x=>x.idade!=null);const n=pts.length,sx=pts.reduce((s,x)=>s+x.idade,0),sy=pts.reduce((s,x)=>s+x.valor,0),sxy=pts.reduce((s,x)=>s+x.idade*x.valor,0),sxx=pts.reduce((s,x)=>s+x.idade*x.idade,0);const bb=n?(n*sxy-sx*sy)/((n*sxx-sx*sx)||1):0,aa=n?(sy-bb*sx)/n:0;
+ const nor=pts.filter(x=>x.valor<=lim),out=pts.filter(x=>x.valor>lim);
+ mk('chDis',{type:'scatter',data:{datasets:[{label:'Normal',data:nor.map(x=>({x:x.idade,y:x.valor,r:x})),backgroundColor:'rgba(0,131,202,.45)',pointRadius:3},{label:'Outlier (> '+brl(lim)+')',data:out.map(x=>({x:x.idade,y:x.valor,r:x})),backgroundColor:'#7D0041',pointRadius:5},{type:'line',label:'Tendência',data:[{x:0,y:aa},{x:90,y:aa+bb*90}],borderColor:'#003C64',borderDash:[5,4],pointRadius:0}]},options:{plugins:{tooltip:{callbacks:{label:x=>x.raw.r?` ${x.raw.r.nome} · ${x.raw.r.idade} anos · ${brl(x.raw.r.valor)}`:''}}},scales:{x:{title:{display:true,text:'Idade'}},y:{title:{display:true,text:'Copay R$'}}}}},
+  (i,d)=>{if(i!=null&&d==0)return modal('cop',nor[i]);if(i!=null&&d==1)return modal('cop',out[i]);drill('Outliers de copay (> média + 2σ = '+brl(lim)+')',out.map(x=>({...x,desvios:+((x.valor-m)/(sd||1)).toFixed(1)})),DCOP.concat([['desvios','Desvios-padrão']]),`${out.length} outlier(s) · média ${brl(m)} · desvio-padrão ${brl(sd)} · limite ${brl(lim)} · total outliers ${brl(out.reduce((s,x)=>s+x.valor,0))}`)});
+ const cc={};c.forEach(x=>{const k=x.cc||'(sem CR)';cc[k]=(cc[k]||0)+x.valor});const ccs=Object.entries(cc).sort((a,b)=>b[1]-a[1]);const c12=ccs.slice(0,12);
+ mk('chCC',{type:'bar',data:{labels:c12.map(x=>x[0].slice(0,28)),datasets:[{label:'Copay',data:c12.map(x=>+x[1].toFixed(2)),backgroundColor:'#005A64'}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>' '+brl(x.parsed.x)}}}}},
+  i=>i==null?drill('Copay por centro de resultado (todos)',ccs.map(([k,v])=>({cc:k,valor:+v.toFixed(2),qtd:c.filter(x=>(x.cc||'(sem CR)')==k).length,pct:+(100*v/tot).toFixed(2)})),[['cc','Centro de resultado'],['qtd','Lançamentos'],['valor','Copay R$'],['pct','% do total']]):drill('Centro de resultado – '+c12[i][0],c.filter(x=>(x.cc||'(sem CR)')==c12[i][0]),DCOP));
+ const cats=[['ATIVO','Ativos'],['EXT','Em extensão'],['BX','A baixar'],['NÃO LOCALIZADO','Não localizados']];const inC=(x,s)=>s=='EXT'?/Extens/.test(x.acao):s=='BX'?(x.status=='DESLIGADO'&&!/Extens/.test(x.acao)):x.status==s;const vt=(t,s)=>b.filter(x=>x.tipo==t&&inC(x,s)).length;
+ mk('chVid',{type:'bar',data:{labels:cats.map(x=>x[1]),datasets:[{label:'Titulares',data:cats.map(x=>vt('Titular',x[0])),backgroundColor:'#003C64'},{label:'Dependentes',data:cats.map(x=>vt('Dependente',x[0])),backgroundColor:'#6EB4DC'}]},options:{scales:{x:{stacked:true},y:{stacked:true,type:'logarithmic'}}}},
+  (i,d)=>i==null?drill('Vidas no plano',b,DBEN):drill(`Vidas – ${cats[i][1]} – ${['Titulares','Dependentes'][d]}`,b.filter(x=>x.tipo==['Titular','Dependente'][d]&&inC(x,cats[i][0])),DBEN));
+ // corte de idade
+ const dep=b.filter(x=>x.tipo=='Dependente'&&x.corte);const cortes=String(S.cfg.cortes||'18,21,24').split(/[,;\s]+/).map(Number).filter(Boolean).sort((p,q)=>p-q);const mx=cortes[cortes.length-1];
+ const cl=[...cortes.map(m=>['P'+m,'Próximo corte '+m]),['Acima','Acima de '+mx]];const inK=(x,k)=>k=='Acima'?x.corteAlerta=='Acima':x.corteAlerta!='Acima'&&'P'+x.corteMarco==k;
+ mk('chCorte',{type:'bar',data:{labels:cl.map(x=>x[1]),datasets:[{label:'Na janela de '+(S.cfg.janela||90)+' dias',data:cl.map(([k])=>dep.filter(x=>inK(x,k)&&x.corteAlerta=='Janela').length),backgroundColor:'#C98A00'},{label:'Fora da janela',data:cl.map(([k])=>dep.filter(x=>inK(x,k)&&x.corteAlerta!='Janela'&&x.corteAlerta!='Acima').length),backgroundColor:'#6EB4DC'},{label:'Acima da idade máxima',data:cl.map(([k])=>k=='Acima'?dep.filter(x=>x.corteAlerta=='Acima').length:0),backgroundColor:'#7D0041'}]},options:{scales:{x:{stacked:true},y:{stacked:true}}}},
+  (i,d)=>i==null?drill('Dependentes – controle de idade de corte',dep,DBEN):drill(`Dependentes – ${cl[i][1]}`+(d==0?' (na janela)':''),dep.filter(x=>inK(x,cl[i][0])&&(d==0?x.corteAlerta=='Janela':true)),DBEN));
+ const p=k=>fa.length?(100*fa.slice(0,k).reduce((s,f)=>s+f.v,0)/tot).toFixed(1):0;const n80=cum.findIndex(v=>v>=80)+1;const nid=naoIdent();const ext=b.filter(x=>/Extens/.test(x.acao));
+ const prox=ext.map(x=>x.dtBaixa).sort((x,y)=>x.split('/').reverse().join('').localeCompare(y.split('/').reverse().join('')))[0];
+ const L=[`<b>${brl(st.ATIVO||0)}</b> (${(100*(st.ATIVO||0)/tot).toFixed(1)}%) do copay é desconto em folha de ativos; <b>${brl(st.DESLIGADO||0)}</b> precisa de cobrança de desligados.`,
+  `Concentração: as <b>10 maiores famílias</b> somam <b>${p(10)}%</b> do copay; <b>${n80}</b> de ${fa.length} famílias (${(100*n80/(fa.length||1)).toFixed(0)}%) geram 80% do custo.`,
+  `<b>${out.length}</b> lançamento(s) acima de ${brl(lim)} (média + 2σ) – candidatos a revisão de utilização/gestão de saúde.`,
+  `Tendência idade x copay: ${bb>=0?'+':''}${brl(bb)} por ano de idade (regressão linear simples, indicativa).`,
+  `<b>${b.filter(x=>/Baixar/.test(x.acao)).length}</b> vida(s) a baixar já; <b>${ext.length}</b> em extensão${prox?` – próxima baixa em <b>${prox}</b>`:''}.`,
+  `Idade de corte: <b>${dep.filter(x=>x.corteAlerta=='Janela').length}</b> dependente(s) completam ${cortes.join('/')} anos nos próximos ${S.cfg.janela||90} dias; <b>${dep.filter(x=>x.corteAlerta=='Acima').length}</b> já passaram de ${mx} anos (conferir elegibilidade/cadastro).`,
+  `<b>${c.filter(x=>/Divergente|INVÁLIDO/.test(x.cpfOperadora)).length}</b> CPF(s) divergentes/inválidos no arquivo da operadora – pedir correção cadastral.`,
+  `<b>${adpBase().filter(r=>r.status=='ATIVO').length}</b> dependente(s) de titulares ativos sem cadastro na folha – ver aba Cadastro ADP Dependentes.`,
+  nid.length?`<b>${nid.length}</b> pendência(s) em Não identificados – ver aba.`:'Nenhum registro não identificado.'];
+ $('#ins').innerHTML=L.map(x=>`<li>${x}</li>`).join('')}
+let CH;function chart(){const h=[...S.hist].sort((a,b)=>(a.comp||'').localeCompare(b.comp||''));const cur=kpis();if(cur&&!h.some(x=>x.comp==cur.comp&&x.empresa==cur.empresa))h.push({...cur,comp:cur.comp+' (atual, não salvo)'});
+ DR.chEv=()=>drill('Evolução – snapshots',h,Object.keys(h[0]||{}).map(k=>[k,k]));
+ if(!window.Chart){mk('chEv',null,DR.chEv);return}
+ const ee=$('#evEmpty');if(!h.length){ee.style.display='block';ee.textContent='Processe as bases e clique em "Salvar snapshot KPI" a cada competência para formar a evolução.';$('#chEv').style.display='none';return}ee.style.display=h.length<2?'block':'none';ee.textContent='Apenas 1 competência – salve snapshots mensais para ver a tendência.';$('#chEv').style.display='block';CH&&CH.destroy();
+ CH=new Chart($('#chEv'),{type:'bar',data:{labels:h.map(x=>x.comp),datasets:[['copayTotal','Copay total','#0083CA'],['copayAtivos','Descontar (ativos)','#2E8B57'],['copayCobrar','Cobrar (desligados)','#7D0041']].map(([k,l,c])=>({type:'bar',label:l+' R$',data:h.map(x=>x[k]),backgroundColor:c})).concat([['vidasAtivas','Vidas ativas','#003C64'],['vidasDesligadas','Vidas desligados','#8C321E']].map(([k,l,c])=>({type:'line',label:l,data:h.map(x=>x[k]),borderColor:c,backgroundColor:c,yAxisID:'y2',tension:.2,pointRadius:4})))},options:{scales:{y:{beginAtZero:true,title:{display:true,text:'R$'}},y2:{beginAtZero:true,position:'right',grid:{display:false},title:{display:true,text:'Vidas'}}}}});
+ $('#chEv').ondblclick=()=>DR.chEv()}
+$('#bSnap').onclick=()=>{if(!S.R)return alert('Processe primeiro.');if(!S.comp)return alert('Informe a competência no topo.');const k={...kpis(),naoIdentificados:naoIdent().length,depParaCadastrarADP:adpBase().filter(r=>r.status=='ATIVO').length};S.hist=S.hist.filter(x=>!(x.comp==k.comp&&x.empresa==k.empresa));S.hist.push({...k,salvoEm:new Date().toLocaleString('pt-BR')});save();his();chart();alert('Snapshot salvo para '+k.comp)};
+function his(){const h=[...S.hist].sort((a,b)=>(b.comp||'').localeCompare(a.comp||''));if(!h.length){$('#hisT').innerHTML='<p class="note" style="padding:10px">Nenhum snapshot ainda.</p>';return}const ks=Object.keys(h[0]);
+ $('#hisT').innerHTML=`<table><thead><tr>${ks.map(k=>`<th>${k}</th>`).join('')}<th></th></tr></thead><tbody>${h.map(r=>`<tr>${ks.map(k=>`<td>${esc(r[k])}</td>`).join('')}<td><a href="#" data-del="${esc(r.comp)}|${esc(r.empresa)}">excluir</a></td></tr>`).join('')}</tbody></table>`;
+ document.querySelectorAll('[data-del]').forEach(a=>a.onclick=e=>{e.preventDefault();const[c,em]=a.dataset.del.split('|');S.hist=S.hist.filter(x=>!(x.comp==c&&x.empresa==em));save();his();chart()})}
+$('#bHisX').onclick=()=>S.hist.length&&exp(S.hist,'Historico_KPI_SulAmerica','xlsx');
+// ================= Cadastro ADP – Layout 1942 (Atualização Cadastral de Dependente)
+const L1942=['Matrícula do Empregado','Identificador Global da pessoa','Nº Sequencial do Dependente','Nome','Data de Nascimento','Parentesco','CPF','Dependente de IRRF','Frequenta Universidade','Inválido','Menor Pobre','Inativo Desde','Sexo','Estado Civil','Nome da Mãe','Data do Casamento / União','Naturalidade','Raça/Etnia','CNS (Cartão Nacional de Saúde)','Altura','Grupo Sanguíneo','Doador','Data da última doação de sangue','Antecedente Pessoal','Cirurgia','Antecedente Familiar','Alérgico','Código da Deficiência Física','Cartório do Registro de Nascimento','Número de registro de Nascimento','Data de Entrega do Registro de Nascimento','Nº da Declaração de Nascido Vivo','Frequenta Escola Particular','Frequenta Creche','Não participa da Adesão automática de benefícios','Data Entrega Cartão de Vacinação','Data Comprovante Freq. Escolar','Data Validade Comprovante Freq. Universitária','Data do último parto'];
+const PAR_ADP={'1':'1 - Cônjuge','2':'2 - Filho(a)','3':'3 - Pai/Mãe','4':'4 - Sogro(a)','5':'5 - Outros','6':'6 - Guarda judicial','8':'8 - Tutela','9':'9 - Enteado(a)','10':'10 - Companheiro(a)','12':'12 - Ex-cônjuge'};
+const SA2ADP={'1':'1','2':'2','4':'5','5':'5'};// grau SulAmérica -> parentesco ADP (3 e 4/5: conferir)
+const EC={S:'Solteiro',C:'Casado',D:'Divorciado',V:'Viúvo',O:'Outros'};
+let ADPF={emp:'',desl:false,q:'',pend:''};
+function adpBase(){if(!S.R)return[];const seqMax=new Map();(S.F.dependentes||[]).forEach(r=>{const k=String(r['Empresa - Código']||'')+'|'+String(+(r['Matrícula']||0));const n=+(r['Número Seqüencial DEP']||0);if(n>(seqMax.get(k)||0))seqMax.set(k,n)});
+ const cpfCop=new Map();S.R.cop.forEach(c=>{if(ENG.isCPF(c.cpfBenef))cpfCop.set(c.key,c.cpfBenef)});
+ const out=[],saKeys=new Set(S.R.ben.map(b=>b.key));
+ S.R.ben.filter(b=>b.tipo=='Dependente'&&b.depFolha=='Não'&&b.status!='NÃO LOCALIZADO').forEach(b=>out.push({key:b.key,origem:'Ativos Saúde',status:b.status,titular:b.nomeFolha,cpfTitular:b.cpfTitular,email:b.email,emp:b.empFolha,mat:String(+(b.matFolha||0)),nome:b.beneficiario,nasc:b.nasc,par:SA2ADP[b.grau]||'',sexo:b.sexo,ec:'',mae:b.nomeMae,cns:b.cns,cpf:cpfCop.get(b.key)||''}));
+ S.R.cop.filter(c=>c.tipo=='Dependente'&&c.depNaFolha=='Não'&&c.status!='NÃO LOCALIZADO'&&!saKeys.has(c.key)).forEach(c=>out.push({key:c.key,origem:'Copay',status:c.status,titular:c.nomeTitular,cpfTitular:c.cpfTitular,email:c.email,emp:c.empFolha,mat:String(+(c.matFolha||0)),nome:c.nome,nasc:c.nasc,par:'',sexo:'',ec:'',mae:'',cns:'',cpf:ENG.isCPF(c.cpfBenef)?c.cpfBenef:''}));
+ const use=new Map();const dk=s=>(s||'').split('/').reverse().join('');out.sort((x,y)=>(x.emp+'|'+x.mat).localeCompare(y.emp+'|'+y.mat)||dk(x.nasc).localeCompare(dk(y.nasc))).forEach(r=>{const k=r.emp+'|'+r.mat;const n=(use.get(k)??(seqMax.get(k)||0))+1;use.set(k,n);r.seq=String(n)});
+ return out.map(r=>{const ed=S.adp[r.key]||{};const o={...r,...ed};o.inc=ed.inc!==undefined?ed.inc:o.status=='ATIVO';
+  const cpf=String(o.cpf||'').replace(/\D/g,'');const p=[],av=[];if(!o.mat||o.mat=='0')p.push('Matrícula');
+  if(!cpf){(S.adpSemCpf?av:p).push('CPF em branco')}else if(!ENG.isCPF(cpf.padStart(11,'0')))p.push('CPF inválido');
+  if(!o.par)p.push('Parentesco');if(!o.sexo)p.push('Sexo');if(!/^\d{2}\/\d{2}\/\d{4}$/.test(o.nasc||''))p.push('Nascimento');if(o.status!='ATIVO')p.push('Titular desligado');o.pend=p.join(', ');o.aviso=av.join(', ');return o})}
+function adpRows(){let a=adpBase();if(ADPF.emp)a=a.filter(r=>r.emp==ADPF.emp);if(!ADPF.desl)a=a.filter(r=>r.status=='ATIVO');if(ADPF.q){const q=ENG.norm(ADPF.q);a=a.filter(r=>ENG.norm([r.nome,r.titular,r.cpf,r.cpfTitular,r.mat,r.email].join(' ')).includes(q))}if(ADPF.pend=='ok')a=a.filter(r=>!r.pend);if(ADPF.pend=='p')a=a.filter(r=>r.pend);return a}
+function adpLinha(r){const cpf=String(r.cpf||'').replace(/\D/g,'');const v={'Matrícula do Empregado':r.mat,'Nº Sequencial do Dependente':r.seq,'Nome':(r.nome||'').toUpperCase().trim(),'Data de Nascimento':r.nasc,'Parentesco':r.par,'CPF':cpf?cpf.padStart(11,'0'):'','Sexo':r.sexo,'Estado Civil':r.ec,'Nome da Mãe':(r.mae||'').toUpperCase().trim(),'CNS (Cartão Nacional de Saúde)':r.cns};return L1942.map(c=>v[c]??'')}
+function adpDraw(){const el=$('#t-adp');if(!S.R){el.innerHTML='<div class="empty">Importe e processe as bases.</div>';return}
+ const all=adpBase(),emps=[...new Set(all.map(r=>r.emp))].filter(Boolean).sort(),a=adpRows();
+ el.innerHTML=`<p class="note">Layout ADP <b>1942 – Atualização Cadastral de Dependente</b> (39 campos na sequência da estrutura de implantação). Candidatos: dependentes no plano ou no copay <b>sem cadastro na Base Dependentes da folha</b>. Preenchidos: matrícula, sequencial, nome, nascimento, parentesco, CPF, sexo, nome da mãe e CNS; os demais saem em branco. Campos com borda azul são editáveis e ficam salvos. Use <b>Teams</b> para pedir o CPF/documentos ao colaborador.</p>
+ <div class="bar"><select id="aEmp"><option value="">Empresa folha: todas</option>${emps.map(x=>`<option ${x==ADPF.emp?'selected':''}>${x}</option>`).join('')}</select>
+ <select id="aPend"><option value="">Validação: todos</option><option value="ok" ${ADPF.pend=='ok'?'selected':''}>Prontos</option><option value="p" ${ADPF.pend=='p'?'selected':''}>Com pendência</option></select>
+ <label><input type="checkbox" id="aDesl" ${ADPF.desl?'checked':''}> incluir titulares desligados</label><label title="Gera o dependente sem CPF (preencher depois na ADP)"><input type="checkbox" id="aSemCpf" ${S.adpSemCpf?'checked':''}> permitir CPF em branco</label><input id="aQ" placeholder="Buscar…" value="${esc(ADPF.q)}">
+ <label><input type="checkbox" id="aHdr" ${S.adpHdr!==false?'checked':''}> com cabeçalho</label><select id="aEnc"><option value="ansi" ${S.adpEnc!='utf8'?'selected':''}>ANSI (Windows-1252)</option><option value="utf8" ${S.adpEnc=='utf8'?'selected':''}>UTF-8</option></select>
+ <button class="btn g" id="aCsv">Gerar CSV ADP (marcados e sem pendência)</button><button class="btn s" id="aConf">Exportar conferência (Excel)</button><button class="btn s" id="aMail">Copiar e-mails dos pendentes</button><button class="btn x" id="aRst">Desfazer edições</button><span class="cnt">${a.length} dependente(s) · ${a.filter(r=>r.inc&&!r.pend).length} prontos para subir</span></div>
+ <div class="tw"><table><thead><tr><th>Subir</th><th>Pendências</th><th>Origem</th><th>Titular</th><th>E-mail colaborador</th><th>CPF titular</th><th>Emp.</th><th>Matrícula</th><th>Seq.</th><th>Nome</th><th>Nascimento</th><th>Parentesco</th><th>CPF</th><th>Sexo</th><th>Estado civil</th><th>Nome da mãe</th><th>CNS</th><th>Chave SA</th><th>Gerado em</th></tr></thead><tbody>
+ ${a.map(r=>`<tr data-k="${r.key}"><td><input type="checkbox" data-e="inc" ${r.inc?'checked':''}></td><td>${r.pend?`<span class="tag NL">${esc(r.pend)}</span>`:r.aviso?`<span class="tag AL">OK · ${esc(r.aviso)}</span>`:'<span class="tag ATIVO">OK</span>'}</td><td>${r.origem}</td><td>${esc(r.titular)}</td><td>${contato(r.email,`Olá! Para cadastrar seu dependente ${r.nome} na folha preciso do CPF e da certidão/documento. Pode me enviar?`)}</td><td>${r.cpfTitular}</td><td>${r.emp}</td>
+ <td><input class="ed" data-e="mat" value="${esc(r.mat)}" size="7"></td><td><input class="ed" data-e="seq" value="${esc(r.seq)}" size="3"></td><td><input class="ed" data-e="nome" value="${esc(r.nome)}" size="28"></td><td><input class="ed" data-e="nasc" value="${esc(r.nasc)}" size="10" placeholder="dd/mm/aaaa"></td>
+ <td><select class="ed" data-e="par"><option value=""></option>${Object.entries(PAR_ADP).map(([k,l])=>`<option value="${k}" ${k==r.par?'selected':''}>${l}</option>`).join('')}</select></td>
+ <td><input class="ed" data-e="cpf" value="${esc(r.cpf)}" size="12"></td><td><select class="ed" data-e="sexo"><option></option><option ${r.sexo=='M'?'selected':''}>M</option><option ${r.sexo=='F'?'selected':''}>F</option></select></td>
+ <td><select class="ed" data-e="ec"><option></option>${Object.values(EC).map(x=>`<option ${x==r.ec?'selected':''}>${x}</option>`).join('')}</select></td><td><input class="ed" data-e="mae" value="${esc(r.mae)}" size="26"></td><td><input class="ed" data-e="cns" value="${esc(r.cns)}" size="16"></td><td>${r.key}</td><td>${esc(r.gerado||'')}</td></tr>`).join('')||'<tr><td colspan="19"><div class="empty">✓ Nenhum dependente pendente de cadastro para os filtros.</div></td></tr>'}</tbody></table></div>`;
+ const re=()=>adpDraw();$('#aEmp').onchange=e=>{ADPF.emp=e.target.value;re()};$('#aPend').onchange=e=>{ADPF.pend=e.target.value;re()};$('#aDesl').onchange=e=>{ADPF.desl=e.target.checked;re()};$('#aQ').onchange=e=>{ADPF.q=e.target.value;re()};
+ $('#aSemCpf').onchange=e=>{S.adpSemCpf=e.target.checked;save();re()};$('#aHdr').onchange=e=>{S.adpHdr=e.target.checked;save()};$('#aEnc').onchange=e=>{S.adpEnc=e.target.value;save()};
+ $('#aMail').onclick=()=>copiarEmails(adpRows().filter(r=>r.pend||r.aviso));
+ $('#aRst').onclick=()=>{if(confirm('Desfazer todas as edições manuais desta aba?')){S.adp={};save();re()}};
+ el.querySelectorAll('[data-e]').forEach(i=>i.onchange=()=>{const k=i.closest('tr').dataset.k;S.adp[k]={...(S.adp[k]||{}),[i.dataset.e]:i.type=='checkbox'?i.checked:i.value.trim()};save();re()});
+ $('#aCsv').onclick=()=>{const ok=adpRows().filter(r=>r.inc&&!r.pend);if(!ok.length)return alert('Nenhum dependente marcado e sem pendência.');
+  const q=v=>/[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;const lines=(S.adpHdr!==false?[L1942.join(';')]:[]).concat(ok.map(r=>adpLinha(r).map(q).join(';')));const txt=lines.join('\r\n')+'\r\n';
+  let blob;if(S.adpEnc=='utf8')blob=new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'});else{const u=new Uint8Array(txt.length);const W={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};for(let i=0;i<txt.length;i++){const c=txt.charCodeAt(i);u[i]=c<256?c:(W[txt[i]]||63)}blob=new Blob([u],{type:'text/csv;charset=windows-1252'})}
+  dl(blob,`ADP_1942_Dependentes_${ADPF.emp||'todas'}_${S.comp||''}.csv`);const ts=new Date().toLocaleString('pt-BR');ok.forEach(r=>{S.adp[r.key]={...(S.adp[r.key]||{}),gerado:ts}});save();re()};
+ $('#aConf').onclick=()=>exp(adpRows().map(r=>({Subir:r.inc?'Sim':'Não',Pendências:r.pend,Avisos:r.aviso,Origem:r.origem,Titular:r.titular,'E-mail colaborador':r.email,'CPF titular':r.cpfTitular,Empresa:r.emp,...Object.fromEntries(L1942.map((c,i)=>[c,adpLinha(r)[i]])),'Chave SA':r.key,'Gerado em':r.gerado||''})),`Conferencia_ADP_1942_${S.comp||''}`,'xlsx')}
+// ---------- Config & templates
+function cfgUI(){$('#cNome').value=S.cfg.nome;$('#cExt').value=S.cfg.rescExt.replace(/;/g,'\n');$('#cDias').checked=S.cfg.usarDiasAviso;$('#cRef').value=S.cfg.dataRef||'';$('#cCorte').value=S.cfg.cortes||'18,21,24';$('#cJan').value=S.cfg.janela||90;$('#cAnc').value=JSON.stringify(S.cfg.anc||DEF_ANC,null,1);
+ $('#tplSel').innerHTML=Object.keys(S.tpl).map(n=>`<option>${esc(n)}</option>`).join('')||'<option value="">(nenhum)</option>'}
+function cfgRead(){S.cfg.nome=$('#cNome').value;S.cfg.rescExt=$('#cExt').value;S.cfg.usarDiasAviso=$('#cDias').checked;S.cfg.dataRef=$('#cRef').value;S.cfg.cortes=$('#cCorte').value||'18,21,24';S.cfg.janela=Math.max(1,+$('#cJan').value||90);try{S.cfg.anc=JSON.parse($('#cAnc').value)}catch(e){alert('JSON de âncoras inválido – mantido o anterior')}save();if(S.R&&S.F.saude){S.R=ENG.run(S.F,S.cfg);save();renderAll()}}
+['#cNome','#cExt','#cDias','#cRef','#cCorte','#cJan','#cAnc'].forEach(s=>$(s).onchange=cfgRead);
+$('#tplSave').onclick=()=>{cfgRead();S.tpl[S.cfg.nome]=JSON.parse(JSON.stringify(S.cfg));save();cfgUI()};
+$('#tplLoad').onclick=()=>{const t=S.tpl[$('#tplSel').value];if(t){S.cfg=JSON.parse(JSON.stringify(t));save();cfgUI();alert('Template aplicado. Reprocesse o cruzamento.')}};
+$('#tplDel').onclick=()=>{delete S.tpl[$('#tplSel').value];save();cfgUI()};
+$('#tplExp').onclick=()=>dl(new Blob([JSON.stringify(S.tpl,null,2)],{type:'application/json'}),'templates_conferidor_saude.json');
+$('#tplImp').onchange=async e=>{try{Object.assign(S.tpl,JSON.parse(await e.target.files[0].text()));save();cfgUI()}catch(x){alert('Arquivo inválido')}};
+$('#bBk').onclick=()=>dl(new Blob([JSON.stringify(S)],{type:'application/json'}),`backup_conferidor_sulamerica_${S.comp||''}.json`);
+$('#fBk').onchange=async e=>{try{S=Object.assign(S,JSON.parse(await e.target.files[0].text()));S.adp=S.adp||{};save();init()}catch(x){alert('Backup inválido')}};
+$('#comp').onchange=e=>{S.comp=e.target.value;save();Object.keys(V).forEach(draw)};
+function badge(){const n=naoIdent().length;const b=document.querySelector('nav button[data-t=nid]');if(b)b.innerHTML='Não identificados'+(n?`<span class="bd">${n}</span>`:'');const m=adpBase().filter(r=>r.status=='ATIVO').length;const c=document.querySelector('nav button[data-t=adp]');if(c)c.innerHTML='Cadastro ADP Dependentes'+(m?`<span class="bd">${m}</span>`:'')}
+function renderAll(){badge();Object.keys(V).forEach(draw);painel();his();if($('#t-adp').classList.contains('on'))adpDraw()}
+function init(){$('#comp').value=S.comp||'';drops();cfgUI();renderAll();go(S.R?'pan':'imp')}
+mkView('ben','ben',COLS.ben,a=>a);mkView('des','ben',COLS.ben,a=>a.filter(r=>r.status!='ATIVO'));mkView('cop','cop',COLS.cop,a=>a);mkView('nid','nid',COLS.nid,a=>a);
+load();if(!S.comp){const d=new Date();S.comp=d.toISOString().slice(0,7)}init();
+</script></body></html>

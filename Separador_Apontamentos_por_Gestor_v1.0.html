@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separador de Apontamentos por Gestor v1.1 | Sonova</title>
+<link href="https://fonts.googleapis.com/css2?family=Rufina:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+:root{--azul:#0083CA;--escuro:#003C64;--claro:#6EB4DC;--vinho:#7D0041;--texto:#333;--sec:#646464;--borda:#CCC}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;font-weight:300;color:var(--texto);background:#fff;font-size:13px}
+header{background:var(--azul);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-family:Rufina,serif;font-size:22px;margin:0;font-weight:700}
+header small{opacity:.9}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 24px;border-bottom:1px solid var(--borda)}
+button{font-family:Roboto;font-size:13px;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;color:#fff}
+.b-green{background:#2E8B57}.b-blue{background:var(--azul)}.b-light{background:var(--claro)}.b-grey{background:#8A8A8A}.b-red{background:#B03A2E}
+button:disabled{opacity:.45;cursor:not-allowed}
+.drop{margin:14px 24px;border:2px dashed var(--borda);border-radius:6px;padding:18px;text-align:center;color:var(--sec)}
+.drop.over{border-color:var(--azul);color:var(--azul)}
+.files{margin:0 24px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--borda);border-radius:14px;padding:4px 10px;font-size:12px}
+.chip b{color:var(--escuro)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 24px}
+.kpi{border:1px solid var(--borda);border-radius:6px;padding:10px}
+.kpi .v{font-size:22px;color:var(--escuro);font-weight:500}
+.kpi .l{font-size:11px;color:var(--sec)}
+.kpi.alert .v{color:var(--vinho)}
+.tabs{display:flex;gap:4px;margin:0 24px;border-bottom:2px solid var(--azul)}
+.tab{background:#fff;color:var(--escuro);border:1px solid var(--borda);border-bottom:0;border-radius:4px 4px 0 0}
+.tab.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.panel{display:none;margin:12px 24px}.panel.on{display:block}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:end}
+.filters label{display:flex;flex-direction:column;font-size:11px;color:var(--sec)}
+select,input{font-family:Roboto;font-size:12px;padding:6px;border:1px solid var(--borda);border-radius:4px;min-width:150px}
+.tw{border:1px solid var(--borda);overflow:auto;max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{background:#E8F3FA;color:var(--escuro);position:sticky;top:0;cursor:pointer;text-align:left;padding:6px;white-space:nowrap;font-weight:500}
+td{padding:5px 6px;border-top:1px solid #eee;white-space:nowrap}
+tr:nth-child(even) td{background:#FAFAFA}
+td.n,th.n{text-align:right}
+.sel td{background:#FFF6C8!important}
+.alerta{color:var(--vinho);font-weight:500}
+.msg{margin:8px 24px;color:var(--sec);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:6px;max-width:720px;width:92%;max-height:80vh;overflow:auto;padding:18px}
+.mbox h3{font-family:Rufina;color:var(--escuro);margin-top:0}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:4px 10px;font-size:12px}
+.kv div:nth-child(odd){color:var(--sec)}
+footer{margin:30px 24px 16px;color:var(--sec);font-size:11px;border-top:1px solid var(--borda);padding-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Separador de Apontamentos por Gestor</h1><small>Relatório TotalApontamentoPeriodo (ADP) + Escala opcional → Excel: Resumo, Total e uma aba por gestor</small></div>
+  <small>v1.1</small>
+</header>
+
+<div class="bar">
+  <input type="file" id="fileIn" multiple accept=".txt,.csv" style="display:none">
+  <button class="b-blue" type="button" id="btnLoad">Carregar arquivos TXT</button>
+  <button class="b-green" type="button" id="btnExport" disabled>Exportar Excel (Resumo + Total + Gestores)</button>
+  <button class="b-light" type="button" id="btnExportGestor" disabled>Exportar só o gestor filtrado</button>
+  <button class="b-red" type="button" id="btnClear">Limpar</button>
+</div>
+
+<div class="drop" id="drop">Arraste aqui <b>qualquer TXT separado por pipe ( | )</b>. Os arquivos <b>TotalApontamentoPeriodo*.txt</b> também alimentam as telas de indicadores (pode misturar períodos) e, se quiser, o <b>EscalaEmpregado*.txt</b> para incluir escala/turma.</div>
+<div class="files" id="files"></div>
+<div class="msg" id="msg">Nenhum arquivo carregado.</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="tabs">
+  <button class="tab on" type="button" data-t="pGest">Por gestor</button>
+  <button class="tab" type="button" data-t="pTotal">Total (linhas)</button>
+  <button class="tab" type="button" data-t="pGen">Qualquer TXT (pipe)</button>
+</div>
+
+<div class="panel on" id="pGest">
+  <div class="filters">
+    <label>Período<select id="fPerG"></select></label>
+  </div>
+  <div class="tw"><table id="tGest"></table></div>
+  <div class="msg">Clique no gestor para filtrar a aba Total. Duplo clique abre o detalhe.</div>
+</div>
+
+<div class="panel" id="pTotal">
+  <div class="filters">
+    <label>Período<select id="fPer"></select></label>
+    <label>Gestor<select id="fGest"></select></label>
+    <label>Verba<select id="fVerba"></select></label>
+    <label>Busca (nome/matrícula)<input id="fBusca" placeholder="digite..."></label>
+  </div>
+  <div class="tw"><table id="tTotal"></table></div>
+  <div class="msg" id="msgTotal"></div>
+</div>
+
+<div class="panel" id="pGen">
+  <div class="filters">
+    <label>Base (arquivos com o mesmo cabeçalho são unidos)<select id="gBase" style="min-width:320px"></select></label>
+    <label>Separar abas por<select id="gCol"></select></label>
+    <label>Busca (qualquer coluna)<input id="gBusca" placeholder="digite..."></label>
+    <button class="b-green" type="button" id="gExport" disabled>Exportar Excel (Resumo + Total + uma aba por grupo)</button>
+  </div>
+  <div class="msg" id="gInfo">Carregue um TXT com pipe.</div>
+  <div class="tw" style="max-height:260px;margin-bottom:10px"><table id="gGrupos"></table></div>
+  <div class="tw"><table id="gTab"></table></div>
+  <div class="msg" id="gMsg"></div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><h3 id="mTit"></h3><div class="kv" id="mBody"></div><br><button class="b-grey" type="button" id="mClose">Fechar</button></div></div>
+
+<footer>Anderson Souza · RH Sonova Brasil · Processamento 100% local no navegador (nenhum dado é enviado). Requer internet só para carregar a biblioteca de Excel e as fontes.</footer>
+
+<script>
+(function(){
+const HE=['9068','9069','9100'];            // HE pagas (9017 é totalizador, não somar)
+const MAXROWS=1500;                         // limite de linhas renderizadas na tela
+const st={gen:{},genSort:{key:null,asc:true},rows:[],escala:{},files:[],sort:{key:null,asc:true},gSort:{key:'he',asc:false},gestorSel:''};
+const $=id=>document.getElementById(id);
+
+/* ---------- leitura ---------- */
+function decode(buf){
+  const u8=new Uint8Array(buf);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(u8);}catch(e){return new TextDecoder('windows-1252').decode(u8);}
+}
+function norm(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();}
+function splitLine(l){const p=l.split('|').map(x=>x.trim());if(p.length&&p[p.length-1]==='')p.pop();return p;}
+function num(v){v=String(v||'').trim();if(!v)return 0;const n=parseFloat(v.replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n;}
+function dt(v){const m=String(v||'').trim().match(/^(\d{2})\/(\d{2})\/(\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1]);}
+function fmtD(d){return d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';}
+function fmtN(n){return (n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function addGeneric(name,lines){
+  const hdr=splitLine(lines[0]);
+  const key=hdr.map(norm).join('|');
+  const ds=st.gen[key]=st.gen[key]||{headers:hdr,files:[],rows:[]};
+  ds.files.push(name);
+  for(let i=1;i<lines.length;i++){
+    const p=splitLine(lines[i]);if(!p.some(x=>x))continue;
+    while(p.length<hdr.length)p.push('');
+    ds.rows.push(p.slice(0,hdr.length).concat([name]));
+  }
+}
+function parseFile(name,text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length)return {tipo:'vazio',n:0};
+  if(lines[0].indexOf('|')<0)return {tipo:'Sem pipe (ignorado)',n:0};
+  addGeneric(name,lines);
+  const h=splitLine(lines[0]).map(norm);
+  const ix=k=>h.indexOf(k);
+  if(ix('COD VERBA')>=0&&ix('VALOR')>=0){
+    const I={ini:ix('PERIODO - DTINI'),fim:ix('PERIODO - DTFIM'),dat:ix('DATA DA OCORRENCIA'),est:ix('NOME ESTAB'),cr:ix('NOME CR'),
+      mc:ix('MATR CHEFIA'),nc:ix('NOME CHEFIA'),me:ix('MATR EMPR'),cpf:ix('CPF'),ne:ix('NOME EMPPR'),fun:ix('FUNCAO-DENOMINACAO'),
+      cv:ix('COD VERBA'),dv:ix('DESCRICAO VERBA'),val:ix('VALOR')};
+    let n=0;
+    for(let i=1;i<lines.length;i++){
+      const p=splitLine(lines[i]);if(p.length<5)continue;
+      const g=k=>I[k]>=0?(p[I[k]]||''):'';
+      const ini=dt(g('ini')),fim=dt(g('fim'));
+      st.rows.push({ini,fim,per:fmtD(ini)+' a '+fmtD(fim),data:dt(g('dat')),estab:g('est'),cr:g('cr'),
+        mc:g('mc'),gestor:g('nc')||'SEM CHEFIA',me:g('me'),cpf:g('cpf'),nome:g('ne'),funcao:g('fun'),
+        cv:g('cv'),verba:g('dv'),valor:num(g('val')),arquivo:name});
+      n++;
+    }
+    return {tipo:'Apontamento',n};
+  }
+  if(ix('COD ESCALA')>=0&&ix('MATR EMPR')>=0){
+    const I={me:ix('MATR EMPR'),de:ix('DENON ESCALA'),dt:ix('DENOM TURMA'),vg:ix('VIGENCIA')};
+    let n=0;
+    for(let i=1;i<lines.length;i++){
+      const p=splitLine(lines[i]);const me=(p[I.me]||'').trim();if(!me)continue;
+      st.escala[me]={escala:p[I.de]||'',turma:p[I.dt]||'',vig:p[I.vg]||''};n++;
+    }
+    return {tipo:'Escala',n};
+  }
+  return {tipo:'Genérico',n:lines.length-1};
+}
+
+async function loadFiles(list){
+  for(const f of list){
+    if(st.files.some(x=>x.name===f.name)){toast('Arquivo já carregado e ignorado: '+f.name);continue;}
+    const r=parseFile(f.name,decode(await f.arrayBuffer()));
+    st.files.push({name:f.name,...r});
+  }
+  refresh();
+}
+
+/* ---------- agregações ---------- */
+function esc(me){return st.escala[me]||{escala:'',turma:'',vig:''};}
+function periodos(){return [...new Set(st.rows.map(r=>r.per))].sort((a,b)=>{const d=s=>{const m=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+m[2]+m[1]:s};return d(a)<d(b)?-1:1;});}
+function agg(rows){
+  const o={he:0,he100:0,hn:0,falta:0,atraso:0,inc:0,d10:0,inter:0,bhd:0,col:new Set(),n:rows.length};
+  rows.forEach(r=>{o.col.add(r.me);
+    if(HE.includes(r.cv))o.he+=r.valor;if(r.cv==='9100')o.he100+=r.valor;if(r.cv==='9000')o.hn+=r.valor;
+    if(r.cv==='9005')o.falta+=r.valor;if(r.cv==='9006')o.atraso+=r.valor;if(r.cv==='9042')o.inc++;
+    if(r.cv==='4009')o.d10++;if(r.cv==='4008')o.inter++;if(r.cv==='9273')o.bhd+=r.valor;});
+  o.ncol=o.col.size;return o;
+}
+function gestores(rows){
+  const m={};rows.forEach(r=>{const k=r.mc+'|'+r.gestor;(m[k]=m[k]||{mc:r.mc,gestor:r.gestor,rows:[]}).rows.push(r);});
+  return Object.values(m).map(g=>Object.assign(g,agg(g.rows)));
+}
+
+/* ---------- render ---------- */
+function opts(sel,vals,all){const cur=sel.value;sel.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>`<option>${v}</option>`).join('');if(vals.includes(cur))sel.value=cur;}
+function refresh(){
+  $('files').innerHTML=st.files.map(f=>`<span class="chip"><b>${f.tipo}</b> · ${f.name} · ${f.n} linhas</span>`).join('');
+  const has=st.rows.length>0;
+  $('btnExport').disabled=!has;$('btnExportGestor').disabled=!has;$('gExport').disabled=!Object.keys(st.gen).length;
+  $('msg').textContent=(!has&&Object.keys(st.gen).length)?`${Object.values(st.gen).reduce((a,d)=>a+d.rows.length,0).toLocaleString('pt-BR')} linhas carregadas em modo genérico (aba \"Qualquer TXT\").`:has?`${st.rows.length.toLocaleString('pt-BR')} linhas de apontamento · ${Object.keys(st.escala).length} colaboradores com escala.`:'Nenhum arquivo de apontamento carregado.';
+  const pers=periodos();opts($('fPer'),pers,'Todos');opts($('fPerG'),pers,'Todos');
+  opts($('fGest'),[...new Set(st.rows.map(r=>r.gestor))].sort(),'Todos');
+  opts($('fVerba'),[...new Set(st.rows.map(r=>r.cv+' - '+r.verba))].sort(),'Todas');
+  if(st.gestorSel)$('fGest').value=st.gestorSel;
+  renderKpis();renderGest();renderTotal();renderGenBase();
+}
+function renderKpis(){
+  const a=agg(st.rows);
+  const k=[['Linhas',a.n.toLocaleString('pt-BR')],['Colaboradores',a.ncol],['Gestores',gestores(st.rows).length],['Períodos',periodos().length],
+    ['HE pagas (h)',fmtN(a.he)],['HE 100% (h)',fmtN(a.he100)],['Dias > 10h (ocorr.)',a.d10,1],['Interjornada (ocorr.)',a.inter,1],
+    ['Falta injustificada (h)',fmtN(a.falta),1],['Inconsistências',a.inc,1],['Débito banco horas (h)',fmtN(a.bhd)]];
+  $('kpis').innerHTML=st.rows.length?k.map(x=>`<div class="kpi ${x[2]&&parseFloat(String(x[1]).replace(/\./g,'').replace(',','.'))>0?'alert':''}"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''):'';
+}
+const GCOLS=[['gestor','Gestor'],['mc','Matr'],['ncol','Colab.',1],['n','Linhas',1],['hn','Horas normais',2],['he','HE pagas',2],['he100','HE 100%',2],['d10','Dias >10h',1],['inter','Interjornada',1],['falta','Falta injust. (h)',2],['inc','Inconsist.',1],['bhd','Débito BH (h)',2]];
+function renderGest(){
+  const p=$('fPerG').value;let g=gestores(st.rows.filter(r=>!p||r.per===p));
+  const {key,asc}=st.gSort;g.sort((a,b)=>(a[key]>b[key]?1:a[key]<b[key]?-1:0)*(asc?1:-1));
+  $('tGest').innerHTML='<thead><tr>'+GCOLS.map(c=>`<th class="${c[2]?'n':''}" data-k="${c[0]}">${c[1]}${key===c[0]?(asc?' ^':' v'):''}</th>`).join('')+'</tr></thead><tbody>'+
+    g.map(x=>`<tr data-g="${x.gestor}" class="${x.gestor===st.gestorSel?'sel':''}">`+GCOLS.map(c=>{const v=x[c[0]];const al=(['d10','inter','inc','falta'].includes(c[0])&&v>0)?' alerta':'';return `<td class="${c[2]?'n':''}${al}">${c[2]===2?fmtN(v):v}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
+}
+const TCOLS=[['per','Período'],['gestor','Gestor'],['cr','CR'],['me','Matr'],['nome','Colaborador'],['turma','Turma (escala)'],['dataS','Data'],['cv','Verba'],['verba','Descrição'],['valor','Valor',2]];
+function filtered(){
+  const p=$('fPer').value,g=$('fGest').value,v=$('fVerba').value,b=norm($('fBusca').value);
+  return st.rows.filter(r=>(!p||r.per===p)&&(!g||r.gestor===g)&&(!v||(r.cv+' - '+r.verba)===v)&&(!b||norm(r.nome).includes(b)||r.me.includes(b)));
+}
+function renderTotal(){
+  let rows=filtered().map(r=>Object.assign({},r,{turma:esc(r.me).turma,dataS:fmtD(r.data),_d:r.data?r.data.getTime():0}));
+  const {key,asc}=st.sort;
+  if(key){const k=key==='dataS'?'_d':key;rows.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*(asc?1:-1));}
+  const tot=rows.reduce((s,r)=>s+r.valor,0);
+  $('tTotal').innerHTML='<thead><tr>'+TCOLS.map(c=>`<th class="${c[2]?'n':''}" data-k="${c[0]}">${c[1]}${key===c[0]?(asc?' ^':' v'):''}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.slice(0,MAXROWS).map((r,i)=>`<tr data-i="${i}">`+TCOLS.map(c=>`<td class="${c[2]?'n':''}">${c[2]?fmtN(r[c[0]]):(r[c[0]]||'')}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  $('tTotal')._rows=rows;
+  $('msgTotal').textContent=`${rows.length.toLocaleString('pt-BR')} linhas filtradas · soma VALOR ${fmtN(tot)}`+(rows.length>MAXROWS?` · exibindo as primeiras ${MAXROWS} (a exportação leva todas)`:'');
+}
+
+/* ---------- exportação Excel ---------- */
+const F={font:{name:'Calibri Light',sz:8}},FB={font:{name:'Calibri Light',sz:8,bold:true}};
+const XCOLS=[['PERIODO - DTINI','ini','d'],['PERIODO - DTFIM','fim','d'],['DATA DA OCORRÊNCIA','data','d'],['ESTABELECIMENTO','estab'],['CR','cr'],
+  ['MATR CHEFIA','mc'],['NOME CHEFIA','gestor'],['MATR EMPR','me'],['CPF','cpf','t'],['NOME EMPR','nome'],['FUNÇÃO','funcao'],
+  ['ESCALA','_esc'],['TURMA','_tur'],['VIGÊNCIA ESCALA','_vig'],['COD VERBA','cv'],['DESCRIÇÃO VERBA','verba'],['VALOR','valor','n'],['ARQUIVO ORIGEM','arquivo']];
+function cell(v,t,bold){
+  const s=bold?FB:F;
+  if(t==='d'&&v instanceof Date)return {v:v,t:'d',z:'dd/mm/yyyy',s};
+  if(t==='n')return {v:+v||0,t:'n',z:'#,##0.00',s};
+  return {v:v==null?'':String(v),t:'s',s};
+}
+function sheetFrom(aoa,widths,filter){
+  const ws=XLSX.utils.aoa_to_sheet([[]]);
+  aoa.forEach((row,r)=>row.forEach((c,ci)=>{ws[XLSX.utils.encode_cell({r,c:ci})]=c;}));
+  const nc=Math.max(...aoa.map(r=>r.length));
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(aoa.length-1,0),c:nc-1}});
+  ws['!cols']=widths.map(w=>({wch:w}));
+  if(filter)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:filter-1,c:nc-1}})};
+  return ws;
+}
+function linhasSheet(rows){
+  const sorted=[...rows].sort((a,b)=>a.gestor.localeCompare(b.gestor)||(a.ini-b.ini)||a.nome.localeCompare(b.nome)||((a.data||0)-(b.data||0))||a.cv.localeCompare(b.cv));
+  const aoa=[XCOLS.map(c=>cell(c[0],'s',1))];
+  sorted.forEach(r=>{const e=esc(r.me);const x=Object.assign({},r,{_esc:e.escala,_tur:e.turma,_vig:e.vig});aoa.push(XCOLS.map(c=>cell(x[c[1]],c[2])));});
+  return sheetFrom(aoa,[11,11,11,30,26,9,32,9,13,34,30,16,36,10,8,30,9,44],aoa.length);
+}
+function sheetName(n,used){
+  let b=String(n).replace(/[\\\/\*\?:\[\]]/g,'').slice(0,31)||'SEM NOME',s=b,i=2;
+  while(used.has(s.toUpperCase())){s=b.slice(0,28)+'_'+i;i++;}used.add(s.toUpperCase());return s;
+}
+function resumoSheet(rows){
+  const pers=periodos().filter(p=>rows.some(r=>r.per===p));
+  const H=['MATR CHEFIA','NOME CHEFIA','ABA','PERÍODO','COLABORADORES','LINHAS','HORAS NORMAIS','HE PAGAS (9068+9069+9100)','HE 100%','DIAS >10H (OCORR.)','INTERJORNADA (OCORR.)','FALTA INJUST. (H)','ATRASO (H)','INCONSISTÊNCIAS','DÉBITO BH (H)'];
+  const aoa=[H.map(h=>cell(h,'s',1))];
+  const line=(mc,g,aba,p,a,b)=>[cell(mc,'s',b),cell(g,'s',b),cell(aba,'s',b),cell(p,'s',b),{v:a.ncol,t:'n',s:b?FB:F},{v:a.n,t:'n',s:b?FB:F},cell(a.hn,'n',b),cell(a.he,'n',b),cell(a.he100,'n',b),{v:a.d10,t:'n',s:b?FB:F},{v:a.inter,t:'n',s:b?FB:F},cell(a.falta,'n',b),cell(a.atraso,'n',b),{v:a.inc,t:'n',s:b?FB:F},cell(a.bhd,'n',b)];
+  const gs=gestores(rows).sort((a,b)=>a.gestor.localeCompare(b.gestor));
+  gs.forEach(g=>pers.forEach(p=>{const r=g.rows.filter(x=>x.per===p);if(r.length)aoa.push(line(g.mc,g.gestor,g._aba||'',p,agg(r)));}));
+  const nf=aoa.length;
+  pers.forEach(p=>aoa.push(line('','TOTAL','Total',p,agg(rows.filter(r=>r.per===p)),1)));
+  if(pers.length>1)aoa.push(line('','TOTAL GERAL','Total','Todos',agg(rows),1));
+  return sheetFrom(aoa,[11,34,28,24,12,8,13,14,10,12,12,12,10,12,12],nf);
+}
+function exportar(rows,nome){
+  if(typeof XLSX==='undefined'){alert('Biblioteca de Excel não carregou. Verifique a internet e recarregue a página.');return;}
+  const wb=XLSX.utils.book_new(),used=new Set(['RESUMO','TOTAL']);
+  const gs=gestores(rows).sort((a,b)=>a.gestor.localeCompare(b.gestor));
+  gs.forEach(g=>{g._aba=sheetName(g.gestor,used);});
+  // Resumo usa os nomes de aba já definidos
+  const map={};gs.forEach(g=>map[g.mc+'|'+g.gestor]=g._aba);
+  const _orig=gestores;
+  const resumo=(function(){const r=resumoSheet(rows);return r;})();
+  // corrige coluna ABA no resumo
+  const range=XLSX.utils.decode_range(resumo['!ref']);
+  for(let R=1;R<=range.e.r;R++){const mc=resumo[XLSX.utils.encode_cell({r:R,c:0})],gn=resumo[XLSX.utils.encode_cell({r:R,c:1})];
+    if(mc&&gn&&map[mc.v+'|'+gn.v])resumo[XLSX.utils.encode_cell({r:R,c:2})].v=map[mc.v+'|'+gn.v];}
+  XLSX.utils.book_append_sheet(wb,resumo,'Resumo');
+  XLSX.utils.book_append_sheet(wb,linhasSheet(rows),'Total');
+  gs.forEach(g=>XLSX.utils.book_append_sheet(wb,linhasSheet(g.rows),g._aba));
+  const d=new Date(),ts=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  XLSX.writeFile(wb,nome+'_'+ts+'.xlsx',{cellDates:true});
+  toast('Excel gerado: '+(gs.length+2)+' abas, '+rows.length+' linhas.');
+}
+
+/* ---------- eventos ---------- */
+function toast(t){$('msg').textContent=t;}
+$('btnLoad').addEventListener('click',()=>$('fileIn').click());
+$('fileIn').addEventListener('change',e=>{loadFiles([...e.target.files]);e.target.value='';});
+const dr=$('drop');
+dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('over');});
+dr.addEventListener('dragleave',()=>dr.classList.remove('over'));
+dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('over');loadFiles([...e.dataTransfer.files]);});
+$('btnClear').addEventListener('click',()=>{if(!confirm('Limpar todos os dados carregados?'))return;st.rows=[];st.escala={};st.files=[];st.gen={};st.gestorSel='';refresh();});
+$('btnExport').addEventListener('click',()=>exportar(st.rows,'Apontamentos_por_Gestor'));
+$('btnExportGestor').addEventListener('click',()=>{const g=$('fGest').value;if(!g){alert('Selecione um gestor no filtro da aba Total.');return;}
+  exportar(st.rows.filter(r=>r.gestor===g),'Apontamentos_'+g.replace(/\s+/g,'_'));});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');$(t.dataset.t).classList.add('on');}));
+['fPer','fGest','fVerba'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='fGest')st.gestorSel=$('fGest').value;renderTotal();renderGest();}));
+$('fBusca').addEventListener('input',renderTotal);
+$('fPerG').addEventListener('change',renderGest);
+$('tGest').addEventListener('click',e=>{
+  const th=e.target.closest('th');if(th){const k=th.dataset.k;st.gSort=st.gSort.key===k?{key:k,asc:!st.gSort.asc}:{key:k,asc:true};renderGest();return;}
+  const tr=e.target.closest('tr[data-g]');if(tr){st.gestorSel=st.gestorSel===tr.dataset.g?'':tr.dataset.g;$('fGest').value=st.gestorSel;renderGest();renderTotal();}
+});
+$('tGest').addEventListener('dblclick',e=>{const tr=e.target.closest('tr[data-g]');if(!tr)return;
+  const g=gestores(st.rows).find(x=>x.gestor===tr.dataset.g);const pessoas={};
+  g.rows.forEach(r=>{const p=pessoas[r.me]=pessoas[r.me]||{nome:r.nome,he:0,d10:0,falta:0};if(HE.includes(r.cv))p.he+=r.valor;if(r.cv==='4009')p.d10++;if(r.cv==='9005')p.falta+=r.valor;});
+  $('mTit').textContent=g.gestor+' · '+g.ncol+' colaboradores';
+  $('mBody').innerHTML=Object.entries(pessoas).sort((a,b)=>b[1].he-a[1].he).map(([m,p])=>`<div>${m} · ${p.nome}</div><div>HE ${fmtN(p.he)} h · >10h: ${p.d10} · Falta: ${fmtN(p.falta)} h · Turma: ${esc(m).turma||'—'}</div>`).join('');
+  $('modal').classList.add('on');});
+$('tTotal').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;st.sort=st.sort.key===k?{key:k,asc:!st.sort.asc}:{key:k,asc:true};renderTotal();});
+$('tTotal').addEventListener('dblclick',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=$('tTotal')._rows[+tr.dataset.i];const e2=esc(r.me);
+  const kv=[['Período',r.per],['Data',fmtD(r.data)],['Estabelecimento',r.estab],['CR',r.cr],['Gestor',r.mc+' · '+r.gestor],['Colaborador',r.me+' · '+r.nome],['CPF',r.cpf],['Função',r.funcao],['Escala',e2.escala||'—'],['Turma',e2.turma||'—'],['Vigência escala',e2.vig||'—'],['Verba',r.cv+' · '+r.verba],['Valor',fmtN(r.valor)],['Arquivo',r.arquivo]];
+  $('mTit').textContent='Detalhe do apontamento';$('mBody').innerHTML=kv.map(x=>`<div>${x[0]}</div><div>${x[1]}</div>`).join('');$('modal').classList.add('on');});
+$('mClose').addEventListener('click',()=>$('modal').classList.remove('on'));
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on');});
+/* ---------- modo genérico: qualquer TXT com pipe ---------- */
+const GRP_PREF=['NOME CHEFIA','NOME GESTOR','GESTOR','CHEFIA','NOME LIDER','LIDER','NOME SUPERIOR','SUPERIOR','NOME CR','CR','NOME ESTAB'];
+function genDs(){const k=Object.keys(st.gen);if(!k.length)return null;if(!st.gen[$('gBase').value])$('gBase').value=k[0];return st.gen[$('gBase').value];}
+function isNumBR(v){return /^-?(\d{1,3}(\.\d{3})+|\d+),\d+$/.test(v);}
+function isDateBR(v){return /^\d{2}\/\d{2}\/(\d{2}|\d{4})$/.test(v);}
+function colTypes(ds){
+  return ds.headers.map((h,c)=>{let n=0,d=0,t=0;
+    for(const r of ds.rows){const v=r[c];if(!v)continue;t++;if(isNumBR(v))n++;else if(isDateBR(v))d++;}
+    return t&&n===t?'n':(t&&d===t?'d':'s');});
+}
+function renderGenBase(){
+  const keys=Object.keys(st.gen),sel=$('gBase'),cur=sel.value;
+  sel.innerHTML=keys.map(k=>{const d=st.gen[k];return `<option value="${k.replace(/"/g,'&quot;')}">${d.files.join(' + ')} · ${d.rows.length} linhas</option>`;}).join('');
+  if(keys.includes(cur))sel.value=cur;
+  renderGenCols();
+}
+function renderGenCols(){
+  const ds=genDs(),sel=$('gCol');
+  if(!ds){sel.innerHTML='';renderGen();return;}
+  const cur=sel.value,hn=ds.headers.map(norm);
+  sel.innerHTML='<option value="-1">(sem separação, só Total)</option>'+ds.headers.map((h,i)=>`<option value="${i}">${h}</option>`).join('');
+  if(cur!==''&&+cur<ds.headers.length&&ds._init)sel.value=cur;
+  else{let ix=-1;for(const p of GRP_PREF){ix=hn.indexOf(norm(p));if(ix>=0)break;}sel.value=String(ix);ds._init=1;}
+  ds._types=ds._types||colTypes(ds);
+  renderGen();
+}
+function genGroups(ds,c){
+  const m=new Map();ds.rows.forEach(r=>{const k=c<0?'TOTAL':(r[c]||'(vazio)');if(!m.has(k))m.set(k,[]);m.get(k).push(r);});
+  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR'));
+}
+function genFiltered(ds){const b=norm($('gBusca').value);return b?ds.rows.filter(r=>r.some(v=>norm(v).includes(b))):ds.rows;}
+function renderGen(){
+  const ds=genDs();
+  if(!ds){$('gGrupos').innerHTML='';$('gTab').innerHTML='';$('gInfo').textContent='Carregue um TXT com pipe.';$('gMsg').textContent='';return;}
+  const c=+$('gCol').value,ty=ds._types,numC=ty.map((t,i)=>t==='n'?i:-1).filter(i=>i>=0);
+  const gs=genGroups(ds,c);
+  $('gInfo').textContent=`${ds.headers.length} colunas · ${ds.rows.length.toLocaleString('pt-BR')} linhas · ${c<0?'sem separação':gs.length+' grupos por "'+ds.headers[c]+'"'} · colunas numéricas: ${numC.map(i=>ds.headers[i]).join(', ')||'nenhuma'} · datas: ${ty.map((t,i)=>t==='d'?ds.headers[i]:null).filter(Boolean).join(', ')||'nenhuma'}`;
+  $('gGrupos').innerHTML='<thead><tr><th>Grupo / aba</th><th class="n">Linhas</th>'+numC.map(i=>`<th class="n">Σ ${ds.headers[i]}</th>`).join('')+'</tr></thead><tbody>'+
+    gs.map(([k,rs])=>'<tr><td>'+k+'</td><td class="n">'+rs.length+'</td>'+numC.map(i=>'<td class="n">'+fmtN(rs.reduce((s,r)=>s+num(r[i]),0))+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  let rows=genFiltered(ds);
+  const {key,asc}=st.genSort;
+  if(key!=null){const t=ty[key];const v=r=>t==='n'?num(r[key]):t==='d'?(dt(r[key])||0)-0:(r[key]||'');rows=[...rows].sort((a,b)=>(v(a)>v(b)?1:v(a)<v(b)?-1:0)*(asc?1:-1));}
+  const H=ds.headers.concat(['ARQUIVO ORIGEM']);
+  $('gTab').innerHTML='<thead><tr>'+H.map((h,i)=>`<th class="${ty[i]==='n'?'n':''}" data-k="${i}">${h}${key===i?(asc?' ^':' v'):''}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.slice(0,MAXROWS).map(r=>'<tr>'+r.map((v,i)=>`<td class="${ty[i]==='n'?'n':''}">${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  $('gMsg').textContent=`${rows.length.toLocaleString('pt-BR')} linhas${rows.length>MAXROWS?' · exibindo as primeiras '+MAXROWS+' (a exportação leva todas, sem o filtro de busca)':''}`;
+}
+function genCell(v,t,b){
+  const s=b?FB:F;
+  if(t==='n'&&v!=='')return {v:num(v),t:'n',z:'#,##0.00',s};
+  if(t==='d'&&v){const d=dt(v);if(d)return {v:d,t:'d',z:'dd/mm/yyyy',s};}
+  return {v:v==null?'':String(v),t:'s',s};
+}
+function genSheet(ds,rows){
+  const H=ds.headers.concat(['ARQUIVO ORIGEM']),ty=ds._types.concat(['s']);
+  const aoa=[H.map(h=>genCell(h,'s',1))];rows.forEach(r=>aoa.push(r.map((v,i)=>genCell(v,ty[i]))));
+  const w=H.map((h,i)=>Math.min(45,Math.max(h.length,...rows.slice(0,500).map(r=>String(r[i]||'').length))+2));
+  return sheetFrom(aoa,w,aoa.length);
+}
+function exportGen(){
+  const ds=genDs();if(!ds)return;
+  if(typeof XLSX==='undefined'){alert('Biblioteca de Excel não carregou. Verifique a internet e recarregue a página.');return;}
+  const c=+$('gCol').value,gs=genGroups(ds,c),numC=ds._types.map((t,i)=>t==='n'?i:-1).filter(i=>i>=0);
+  const wb=XLSX.utils.book_new(),used=new Set(['RESUMO','TOTAL']);
+  const abas=gs.map(([k])=>sheetName(k,used));
+  const RH=[c<0?'GRUPO':ds.headers[c],'ABA','LINHAS'].concat(numC.map(i=>'Σ '+ds.headers[i]));
+  const aoa=[RH.map(h=>genCell(h,'s',1))];
+  const lin=(k,a,rs,b)=>[genCell(k,'s',b),genCell(a,'s',b),{v:rs.length,t:'n',s:b?FB:F}].concat(numC.map(i=>({v:rs.reduce((s,r)=>s+num(r[i]),0),t:'n',z:'#,##0.00',s:b?FB:F})));
+  gs.forEach(([k,rs],j)=>aoa.push(lin(k,c<0?'Total':abas[j],rs,0)));
+  const nf=aoa.length;aoa.push(lin('TOTAL GERAL','Total',ds.rows,1));
+  XLSX.utils.book_append_sheet(wb,sheetFrom(aoa,[36,30,9].concat(numC.map(()=>14)),nf),'Resumo');
+  XLSX.utils.book_append_sheet(wb,genSheet(ds,ds.rows),'Total');
+  if(c>=0)gs.forEach(([k,rs],j)=>XLSX.utils.book_append_sheet(wb,genSheet(ds,rs),abas[j]));
+  const d=new Date(),ts=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  const base=ds.files[0].replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_').slice(0,40);
+  XLSX.writeFile(wb,base+'_separado_'+ts+'.xlsx',{cellDates:true});
+  toast('Excel gerado: '+(c<0?2:gs.length+2)+' abas, '+ds.rows.length+' linhas.');
+}
+$('gBase').addEventListener('change',renderGenCols);
+$('gCol').addEventListener('change',renderGen);
+$('gBusca').addEventListener('input',renderGen);
+$('gExport').addEventListener('click',exportGen);
+$('gTab').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=+th.dataset.k;st.genSort=st.genSort.key===k?{key:k,asc:!st.genSort.asc}:{key:k,asc:true};renderGen();});
+refresh();
+})();
+</script>
+</body>
+</html>
