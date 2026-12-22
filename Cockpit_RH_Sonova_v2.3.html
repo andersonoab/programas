@@ -1,0 +1,680 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><title>Cockpit RH Sonova</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--b:#0083CA;--d:#003C64;--l:#6EB4DC;--w:#7D0041;--t:#333;--g:#646464;--bd:#CCCCCC}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,"Segoe UI",Arial;font-weight:300;color:var(--t);background:#fff;font-size:13px}
+header{background:var(--b);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-family:Rufina,Georgia,serif;margin:0;font-size:22px;flex:1}
+.btn{border:0;border-radius:4px;padding:7px 12px;cursor:pointer;font:500 12px "Segoe UI",Arial;color:#fff;background:var(--b)}
+.btn.s{background:var(--l)}.btn.g{background:#8a8a8a}.btn.r{background:var(--w)}.btn.v{background:#2e8b57}
+header .btn{background:#fff;color:var(--b)}
+label.up{background:#fff;color:var(--b);padding:7px 10px;border-radius:4px;cursor:pointer;font:500 12px "Segoe UI",Arial}
+label.up input{display:none}
+.st{font-size:11px;opacity:.95}
+nav{display:flex;gap:2px;border-bottom:2px solid var(--b);padding:0 14px;background:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+nav button{border:0;background:#fff;padding:10px 16px;cursor:pointer;font:500 13px "Segoe UI",Arial;color:var(--d)}
+nav button.on{background:var(--b);color:#fff;border-radius:4px 4px 0 0}
+.flt{display:flex;flex-wrap:wrap;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd);align-items:flex-end}
+.flt>div{display:flex;flex-direction:column;font-size:11px;color:var(--d);font-weight:500;gap:2px}
+.flt>div>select,.flt>div>input{min-width:150px;padding:5px;border:1px solid var(--bd);border-radius:4px;font:12px "Segoe UI",Arial}
+.flt label{font-weight:300}
+main{padding:12px 14px}
+.tab{display:none}.tab.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.k{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;cursor:pointer}
+.k h4{margin:0;color:var(--b);font-size:12px;font-weight:500}.k .v{font-size:28px;font-weight:500;color:var(--d)}
+.k .y{font-size:11px;color:var(--g);display:flex;justify-content:space-between}
+.k.bad .v{color:#7D0041}.k .meta{font-size:11px;font-weight:500}.k.bad .meta{color:#7D0041}.k.good .meta{color:#2e8b57}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.c{border:1px solid var(--bd);border-radius:8px;padding:10px;min-height:300px;position:relative;overflow:hidden}
+.c h3{margin:0 0 6px;color:var(--b);font-size:13px;font-weight:500;padding-right:120px}.c .h{height:262px}
+.c small{color:var(--g);font-size:10px;position:absolute;right:10px;top:10px}
+.copt{position:absolute;right:10px;top:8px;font-size:11px;z-index:2}.copt select{font:11px "Segoe UI",Arial;border:1px solid var(--bd);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{background:#E8F3FA;color:#003C64;position:sticky;top:0;cursor:pointer;text-align:left;padding:5px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:4px 5px;border-bottom:1px solid #eee}tr:nth-child(even) td{background:#fafafa}
+tbody tr:hover td{background:#eef6fc;cursor:pointer}
+.tw{max-height:300px;overflow:auto}#tPanPpl td,#tPanCes td,#tToPpl td,#tRvPpl td{white-space:nowrap}.k h4[contenteditable]{cursor:text;outline:none;border-bottom:1px dashed transparent}.k h4[contenteditable]:hover,.k h4[contenteditable]:focus{border-bottom-color:#6EB4DC}
+td input{width:100%;min-width:90px;border:1px solid #ddd;font:12px "Segoe UI",Arial;padding:2px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:40}
+.modal.on{display:flex}.mb{background:#fff;width:min(1200px,95vw);max-height:88vh;border-radius:8px;display:flex;flex-direction:column}
+.mh{background:var(--b);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;border-radius:8px 8px 0 0}
+.mh b{flex:1}.mc{overflow:auto;padding:10px}
+.note{font-size:11px;color:var(--g);margin:6px 0}
+footer{text-align:center;font-size:11px;color:var(--g);padding:14px}
+.empty{padding:40px;text-align:center;color:var(--g)}
+.err{background:#7D0041;color:#fff;padding:10px 18px;font-weight:500}
+.ms{position:relative;min-width:170px}.ms>button{width:100%;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:4px;padding:5px 24px 5px 8px;font:12px "Segoe UI",Arial;color:#333;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;position:relative}
+.ms>button:after{content:"▾";position:absolute;right:8px;color:#0083CA}.ms.act>button{border-color:#0083CA;background:#E8F3FA;font-weight:500;color:#003C64}
+.mp{display:none;position:absolute;top:100%;left:0;z-index:30;background:#fff;border:1px solid var(--bd);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.15);width:320px;padding:8px}
+.ms.open .mp{display:block}.mp input[type=search]{width:100%;padding:5px;border:1px solid var(--bd);border-radius:4px;margin-bottom:6px;font:12px "Segoe UI",Arial}
+.mp .ml{max-height:260px;overflow:auto}.mp label{display:flex;gap:6px;align-items:center;padding:3px 4px;font-size:12px;color:#333;cursor:pointer;border-radius:3px}.mp label:hover{background:#EEF3F7}
+.mp .mb2{display:flex;gap:6px;margin-bottom:6px}.mp .mb2 button{flex:1;border:1px solid var(--bd);background:#fff;border-radius:4px;padding:4px;cursor:pointer;font:11px "Segoe UI",Arial;color:#0083CA}
+#xfBar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px;align-items:center}#xfBar:empty{display:none}
+.chip{background:#0083CA;color:#fff;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer}.chip:hover{background:#7D0041}
+svg [data-i],svg [data-leg]{cursor:pointer}svg [data-leg].off{opacity:.35;text-decoration:line-through}
+.cpy{position:absolute;right:10px;top:26px;z-index:2;border:1px solid #0083CA;background:#fff;color:#0083CA;border-radius:4px;font:500 11px "Segoe UI",Arial;padding:2px 8px;cursor:pointer}.cpy:hover{background:#0083CA;color:#fff}.cpi{position:absolute;right:10px;top:26px;z-index:2;border:1px solid #CCCCCC;background:#fff;color:#003C64;border-radius:4px;font:500 11px 'Segoe UI',Arial;padding:2px 8px;cursor:pointer}.cpi:hover{background:#0083CA;color:#fff;border-color:#0083CA}.c.hc h3{margin-bottom:20px}
+.c.wt h3{padding-right:170px;margin-bottom:20px}td.f{color:#0083CA;text-decoration:underline dotted;cursor:pointer}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#003C64;color:#fff;padding:8px 16px;border-radius:6px;z-index:60;font-size:12px;display:none}
+.tm{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:430px;margin:4px auto}.tm div{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 14px Rufina,Georgia,serif;border:1px solid #e3e3e3;background:#F3F4F6;color:#B0B6BD;cursor:default;user-select:none}
+.tm div.on{cursor:pointer;border-color:transparent}.tm div small{position:static;font:400 10px Roboto,"Segoe UI",Arial;color:inherit;opacity:.95}.tm div.dim{opacity:.3}.tm div.sel{outline:3px solid #7D0041}
+.leg{display:flex;align-items:center;gap:6px;justify-content:center;font-size:10px;color:#646464;margin-top:6px}.leg i{display:inline-block;width:120px;height:9px;border-radius:4px;background:linear-gradient(90deg,#D6EAF6,#0083CA,#003C64)}svg rect[data-i]:hover,svg path[data-i]:hover{opacity:.8}
+</style></head><body>
+<div id="errBox"></div>
+<header><h1>Cockpit RH · Sonova Brasil</h1>
+<label class="up">⬆ Base FTE (CSV/XLSX)<input type="file" id="fFTE" accept=".csv,.txt,.xlsx,.xlsm"></label>
+<label class="up">⬆ Vagas / Talent<input type="file" id="fVag" accept=".csv,.xlsx,.xlsm"></label>
+<label class="up">⬆ Entrevistas Deslig.<input type="file" id="fEnt" accept=".csv,.xlsx,.xlsm"></label>
+<label class="up">⬆ Remuneração Fonos/ACs<input type="file" id="fRem" accept=".xlsx,.xlsm,.csv"></label>
+<button class="btn" id="bBk" type="button">Backup JSON</button><label class="up">Importar JSON<input type="file" id="fBk" accept=".json"></label>
+<button class="btn" id="bClr" type="button">Limpar</button>
+<span class="st" id="st"></span></header>
+<nav id="nav"><button data-t="pan" class="on">Panorama</button><button data-t="hc">Headcount & Movimentações</button><button data-t="to">Turnover & Retenção</button><button data-t="vg">Vagas & Contratações</button><button data-t="en">Entrevistas de Desligamento</button><button data-t="rv">Remuneração Variável – Mapa</button></nav>
+<div class="flt" id="flt">
+<div>Ano Fiscal (abr–mar)<select id="sFY"></select></div>
+<div>Mês<select id="sMes"></select></div>
+<div>Negócio<div class="ms" id="sNeg"></div></div>
+<div>Centro de Resultado<div class="ms" id="sCR"></div></div>
+<div>Função<div class="ms" id="sFun"></div></div>
+<div>Regional (UF)<div class="ms" id="sUF"></div></div>
+<div>Vínculo<div class="ms" id="sVin"></div></div>
+<div>Meta Turnover (% a.a.)<input id="iMeta" type="number" step="0.1" min="0" style="min-width:90px;width:90px"></div>
+<div><label><input type="checkbox" id="cCes" checked> Excluir Cessão (transferência)</label><button class="btn g" id="bRst" type="button">Limpar filtros</button></div>
+</div>
+<div id="xfBar"></div><div id="negInfo" class="note" style="padding:0 14px"></div>
+<main>
+<section class="tab on" id="t-pan"><div class="kpis" id="kPan"></div><div class="grid">
+<div class="c"><h3># FTE's – Headcount ativo no fim de cada Ano Fiscal</h3><small>duplo clique = drill</small><div class="h" id="cPanFY"></div></div>
+<div class="c"><h3>HC por Gestor <span id="gesCnt" class="note"></span></h3><small>clique filtra · duplo clique = drill</small><div class="h" style="overflow-y:auto" id="cPanGes"></div></div>
+<div class="c"><h3>Tendência Headcount (vs ano anterior)</h3><small>duplo clique = drill</small><div class="h" id="cPanTr"></div></div>
+<div class="c"><h3>Headcount por Gênero</h3><small>duplo clique = drill</small><div class="h" id="cPanGen"></div></div>
+<div class="c"><h3>Headcount por Região (UF)</h3><small>duplo clique = drill</small><div class="h" id="cPanUF"></div></div>
+<div class="c"><h3>Headcount por Idade</h3><small>duplo clique = drill</small><div class="h" id="cPanId"></div></div>
+<div class="c wt"><h3>Quem são – Ativos no fim do período <span id="pplCnt" class="note"></span></h3><small>clique na célula filtra · duplo = ficha</small><button class="cpy" type="button" data-cp="tPanPpl">⧉ Copiar relação</button><div class="tw" style="max-height:262px" id="tPanPpl"></div></div>
+<div class="c wt"><h3>Cessões por AF – empresa de origem (aquisições) <span id="cesCnt" class="note"></span></h3><button class="cpy" type="button" data-cp="tPanCes">⧉ Copiar relação</button><div class="tw" style="max-height:262px" id="tPanCes"></div></div>
+</div></section>
+<section class="tab" id="t-hc"><div class="kpis" id="kHC"></div><div class="grid">
+<div class="c"><h3>Adm x Dem por Mês</h3><small>duplo clique = drill</small><div class="h" id="cHcMes"></div></div>
+<div class="c"><h3>Admissões por Cargo</h3><small>duplo clique = drill</small><div class="h" id="cHcCargo"></div></div>
+<div class="c"><h3>Detalhamento por Negócio (Filtro)</h3><small>clique filtra · duplo = drill</small><div class="tw" id="tHcNeg"></div></div>
+<div class="c"><h3>Headcount por Tempo de Casa</h3><small>duplo clique = drill</small><div class="h" id="cHcTc"></div></div>
+</div></section>
+<section class="tab" id="t-to"><div class="kpis" id="kTO"></div><div class="grid">
+<div class="c"><h3>Turnover por Mês (anualizado, mesma base do KPI)</h3><small>duplo clique = drill</small><div class="h" id="cToMes"></div></div>
+<div class="c"><h3>Curva de Retenção – Turnover por Tempo de Casa</h3><small>duplo clique = drill</small><div class="h" id="cToTc"></div></div>
+<div class="c"><h3>Turnover por Regional (UF)</h3><span class="copt"><select id="sUFm"><option value="c">Contribuição no turnover total (p.p.)</option><option value="a">Taxa ajustada por porte (credibilidade)</option><option value="b">Taxa bruta</option></select></span><div class="h" id="cToUF"></div></div>
+<div class="c"><h3>Voluntário x Involuntário</h3><small>duplo clique = drill</small><div class="h" id="cToVI"></div></div>
+<div class="c wt"><h3>Desligamento – Motivos</h3><small>clique filtra · duplo = drill</small><button class="cpy" type="button" data-cp="tToMot">⧉ Copiar</button><div class="tw" id="tToMot"></div></div>
+<div class="c wt"><h3>Quem são – Desligados no período <span id="deCnt" class="note"></span></h3><small>clique na célula filtra · duplo = ficha</small><button class="cpy" type="button" data-cp="tToPpl">⧉ Copiar relação</button><div class="tw" id="tToPpl"></div></div>
+</div></section>
+<section class="tab" id="t-vg"><div class="kpis" id="kVG"></div><div class="grid">
+<div class="c"><h3>Vagas em Aberto por Cargo</h3><small>duplo clique = drill</small><div class="h" id="cVgCargo"></div></div>
+<div class="c"><h3>Tempo Médio em Aberto (dias) por Cargo</h3><small>duplo clique = drill</small><div class="h" id="cVgTempo"></div></div>
+<div class="c"><h3>Vagas em Aberto por Status</h3><small>duplo clique = drill</small><div class="h" id="cVgSt"></div></div>
+<div class="c"><h3>Vagas em Aberto por Gestor</h3><small>duplo clique = drill</small><div class="h" id="cVgGes"></div></div>
+<div class="c"><h3>Vagas em Aberto – Perfil</h3><small>clique filtra · duplo = drill</small><div class="tw" id="tVgPerf"></div></div>
+</div>
+<div class="c" style="margin-top:12px"><h3>Base de Vagas – editável em tela</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn v" id="vgAdd" type="button">+ Nova vaga</button><button class="btn s" id="vgCsv" type="button">Exportar CSV</button><button class="btn" id="vgXls" type="button">Exportar Excel</button>
+<span class="note">Status considerados <b>fechados</b> (editável, separado por vírgula): <input id="vgClosed" style="width:380px"></span></div>
+<div class="tw" style="max-height:480px" id="tVgEd"></div></div>
+</section>
+<section class="tab" id="t-en">
+<div class="flt" style="border:0;padding:0 0 10px"><div>Estrutura<select id="sEst"></select></div></div>
+<div class="kpis" id="kEN"></div><div class="grid">
+<div class="c"><h3>Motivo do Desligamento</h3><small>duplo clique = drill</small><div class="h" id="cEnMot"></div></div>
+<div class="c"><h3>Decisão do Desligamento</h3><small>duplo clique = drill</small><div class="h" id="cEnDec"></div></div>
+<div class="c"><h3>Formulários por Estrutura</h3><small>duplo clique = drill</small><div class="h" id="cEnEst"></div></div>
+<div class="c"><h3>Avaliação dos Fatores (% Ótimo+Bom)</h3><small>duplo clique = Ruim/Regular</small><div class="h" id="cEnFat"></div></div>
+<div class="c"><h3>Salário adequado? / Recomendaria?</h3><small>duplo clique = drill</small><div class="h" id="cEnSal"></div></div>
+<div class="c"><h3>Formulários por Mês (data de resposta)</h3><small>duplo clique = drill</small><div class="h" id="cEnMes"></div></div>
+</div><p class="note">Entrevistas filtradas pelo Ano Fiscal/Mês (data de conclusão do formulário) e pela Estrutura. Coluna "Na base FTE" = cruzamento por nome normalizado.</p></section>
+<section class="tab" id="t-rv">
+<div class="flt" style="border:0;padding:0 0 10px"><div>Indicador<select id="rInd"><option value="at">% Atingimento (venda ÷ meta)</option><option value="pc">% de Comissão – faixa (col. P)</option><option value="gr">% Metas entregues (Q Metas ÷ Participação)</option><option value="mb">% que bateram a meta</option><option value="sv">% s/ Vendas (Comissão + Greens ÷ Venda)</option></select></div>
+<div>De<select id="rDe"></select></div><div>Até<select id="rAte"></select></div><div>Cargo<select id="rCg"><option value="">Todos</option><option value="F">Fonoaudiólogo(a)</option><option value="A">Assistente Comercial</option></select></div>
+<div>Regional<div class="ms" id="rReg"></div></div><div>UF<div class="ms" id="rUF"></div></div><div>Cidade / Loja<div class="ms" id="rCid"></div></div><div>Gestor<div class="ms" id="rGes"></div></div>
+<div>Nome ou ID Sonova<input id="rQ" type="search" placeholder="pesquisar..."></div>
+<div style="font-weight:300;gap:1px"><label><input type="checkbox" id="xSid"> Excluir sem ID Sonova</label><label><input type="checkbox" id="xGes"> Excluir sem gestor</label><label><input type="checkbox" id="xUF"> Excluir UF não identificada</label><label><input type="checkbox" id="xZero" checked> Excluir lançamentos zerados (meta e venda = 0)</label></div>
+<div><button class="btn g" id="rRst" type="button">Limpar filtros da aba</button></div></div>
+<div id="rInfo" class="note"></div>
+<div class="kpis" id="kRV"></div><div class="grid">
+<div class="c"><h3>Mapa do Brasil por UF <span id="rMapT" class="note"></span></h3><small>clique filtra · duplo = drill</small><div id="cRvMap"></div></div>
+<div class="c"><h3>Por Regional</h3><small>clique filtra · duplo = drill</small><div class="h" id="cRvReg"></div></div>
+<div class="c"><h3>Greens (Incentivo R$) por Regional <span class="note">– rótulo: % s/ vendas</span></h3><small>clique filtra · duplo = drill</small><div class="h" id="cRvGr"></div></div>
+<div class="c"><h3>Evolução Mensal</h3><small>clique filtra mês · duplo = drill</small><div class="h" id="cRvMes"></div></div>
+<div class="c"><h3>Por Cidade / Loja <span id="rCidT" class="note"></span></h3><small>clique filtra · duplo = drill</small><div class="h" style="overflow-y:auto" id="cRvCid"></div></div>
+<div class="c"><h3>Por Gestor <span id="rGesT" class="note"></span></h3><small>clique filtra · duplo = drill</small><div class="h" style="overflow-y:auto" id="cRvGes"></div></div>
+<div class="c"><h3>Por Fono / AC <span id="rPesT" class="note"></span></h3><small>clique filtra · duplo = drill</small><div class="h" style="overflow-y:auto" id="cRvPes"></div></div>
+<div class="c"><h3>⚠ Piores – menor % de atingimento</h3><span class="copt" style="top:26px;right:120px"><select id="rWLv"><option value="ges">Gestor</option><option value="reg">Regional</option><option value="cid">Cidade / Loja</option><option value="pes">Fono / AC</option></select></span><div class="h" style="overflow-y:auto" id="cRvWorst"></div></div>
+<div class="c wt" style="grid-column:1/-1"><h3>⚠ Piores – prioridade para decisão e ajuste de metas <span id="rWT" class="note"></span></h3><small>clique filtra · duplo = drill</small><button class="cpy" type="button" data-cp="tRvWorst">⧉ Copiar relação</button><div class="tw" style="max-height:340px" id="tRvWorst"></div></div>
+<div class="c wt" style="grid-column:1/-1"><h3>Quem são – Remuneração variável no período <span id="rPplT" class="note"></span></h3><small>clique na célula filtra · duplo = ficha</small><button class="cpy" type="button" data-cp="tRvPpl">⧉ Copiar relação</button><div class="tw" style="max-height:360px" id="tRvPpl"></div></div>
+</div><p class="note">Fonte: aba Base_Atualizada. Piores: atingimento abaixo de 90% da média do período, abaixo de 80% da meta, % s/ vendas 25% acima da média ou menos de 30% batendo a meta (mín. 3 pessoas para Regional/Gestor, 2 para Cidade). Percentuais agregados = soma ÷ soma (não média de percentuais). Fonos têm meta/venda em R$ e ACs em quantidade: o % de atingimento é calculado separado por cargo e ponderado pelo nº de lançamentos; % comissão e % incentivo sobre venda consideram só Fonos. % de Comissão (col. P) = média da faixa de comissão lançada na planilha (ACs não têm faixa). Greens = coluna Incentivo. % s/ Vendas = (Comissão + Greens de Fonos e ACs) ÷ Venda das Fonos (R$) – custo variável sobre a venda. % Metas entregues = Q Metas Entregues ÷ Participação. UF/Cidade/Gestor inferidos em cascata: 1) Matrícula na base FTE; 2) mesmo CDC / UF no nome do CDC; 3) Regional de UF única. Esta aba usa seus próprios filtros.</p></section>
+</main><div class="toast" id="toast"></div>
+<p class="note" style="padding:0 14px">Clique = filtra o painel (estilo Power BI: o gráfico clicado continua inteiro e destaca a seleção; clique de novo para limpar) · Duplo clique = lista as pessoas (drill). Turnover = (Desligamentos ÷ HC Médio) ÷ nº meses × 12; HC Médio = média do headcount de fim de cada mês do período. Bases e filtros ficam salvos neste navegador (IndexedDB) e voltam sozinhos ao reabrir.</p>
+<div class="modal" id="md"><div class="mb"><div class="mh"><b id="mdT"></b><button class="btn s" id="mdCp" type="button">⧉ Copiar</button><button class="btn s" id="mdCsv" type="button">CSV</button><button class="btn" style="background:#fff;color:#0083CA" id="mdXls" type="button">Excel</button><button class="btn r" id="mdX" type="button">Fechar</button></div><div class="mc" id="mdC"></div></div></div>
+<footer>Cockpit RH v2.5 · sem bibliotecas externas · Anderson Souza</footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.addEventListener('error',e=>{$('errBox').innerHTML='<div class="err">Erro: '+esc(e.message||e)+'</div>';});
+const C={b:'#0083CA',d:'#003C64',l:'#6EB4DC',w:'#7D0041',r:'#8C321E',t:'#005A64',g:'#BBBBBB'};
+const PAL=[C.b,C.d,C.l,C.w,C.t,C.r,'#9FC9E6','#646464'];
+const fN=(n,dec=0)=>(n==null||!isFinite(n))?'--':n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const fP=n=>(n==null||!isFinite(n))?'--':(n*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+// ===== Leitor XLSX nativo =====
+async function unzip(buf){const dv=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Arquivo não é XLSX válido');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};const td=new TextDecoder();
+ for(let i=0;i<n;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  files[td.decode(new Uint8Array(buf,p+46,nl))]={m,cs,lo};p+=46+nl+xl+cl;}
+ return async name=>{const f=files[name];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),lx=dv.getUint16(f.lo+28,true);const data=new Uint8Array(buf,f.lo+30+ln+lx,f.cs);
+  if(f.m===0)return td.decode(data);return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();};}
+const xmlP=s=>new DOMParser().parseFromString(s,'application/xml');
+const colIdx=r=>{const L=r.replace(/\d+/g,'');let n=0;for(const ch of L)n=n*26+ch.charCodeAt(0)-64;return n-1;};
+const TN=(el,n)=>[...el.getElementsByTagNameNS('*',n)];
+async function readXlsx(buf){const get=await unzip(buf);const wbx=await get('xl/workbook.xml');if(!wbx)throw new Error('workbook.xml não encontrado');const wb=xmlP(wbx);const rels=xmlP(await get('xl/_rels/workbook.xml.rels'));
+ const rm={};TN(rels,'Relationship').forEach(r=>rm[r.getAttribute('Id')]=r.getAttribute('Target'));
+ const ssx=await get('xl/sharedStrings.xml');const ss=ssx?TN(xmlP(ssx),'si').map(si=>TN(si,'t').map(t=>t.textContent).join('')):[];
+ const out={SheetNames:[],Sheets:{}};
+ for(const sh of TN(wb,'sheet')){const nm=sh.getAttribute('name');const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rm[rid]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');
+  const x=await get(t);if(!x)continue;const d=xmlP(x);const grid=[];let ri=-1;
+  for(const row of TN(d,'row')){const rr=row.getAttribute('r');ri=rr?+rr-1:ri+1;const arr=[];let ci=-1;
+   for(const c of TN(row,'c')){const ty=c.getAttribute('t');const v=TN(c,'v')[0];let val='';const cr=c.getAttribute('r');ci=cr?colIdx(cr):ci+1;
+    if(ty==='s')val=v?ss[+v.textContent]??'':'';else if(ty==='inlineStr')val=TN(c,'t').map(t=>t.textContent).join('');
+    else if(ty==='str'||ty==='e')val=v?v.textContent:'';else if(ty==='b')val=v?v.textContent==='1':'';else val=v&&v.textContent!==''?+v.textContent:'';
+    arr[ci]=val;}grid[ri]=arr;}
+  out.SheetNames.push(nm);out.Sheets[nm]=grid;}
+ return out;}
+function gridToRows(grid){const g=grid.filter(Boolean);if(!g.length)return[];const h=[...g[0]].map((x,i)=>String(x??'').trim()||('Col'+(i+1)));const seen={};const H=h.map(k=>{seen[k]=(seen[k]||0)+1;return seen[k]>1?k+'_'+seen[k]:k;});
+ return g.slice(1).map(r=>{const o={};H.forEach((k,i)=>o[k]=r[i]??'');return o;}).filter(o=>Object.values(o).some(v=>v!==''));}
+function parseCSV(txt,sep){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];
+ if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+ else if(ch==='"')q=true;else if(ch===sep){row.push(f);f='';}else if(ch==='\n'){row.push(f.replace(/\r$/,''));rows.push(row);row=[];f='';}else f+=ch;}
+ if(f||row.length){row.push(f.replace(/\r$/,''));rows.push(row);}return rows;}
+function dlXLS(name,cols,rows){const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const cell=v=>{const s=String(v??'');const isN=/^-?\d+(\.\d+)?$/.test(s)&&!/^0\d/.test(s);return `<Cell><Data ss:Type="${isN?'Number':'String'}">${e(s)}</Data></Cell>`;};
+ const x=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="Default"><Font ss:FontName="Calibri Light" ss:Size="8"/></Style></Styles><Worksheet ss:Name="Dados"><Table>`+
+ [cols,...rows].map(r=>'<Row>'+r.map(cell).join('')+'</Row>').join('')+`</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane></WorksheetOptions><AutoFilter x:Range="R1C1:R${rows.length+1}C${cols.length}" xmlns="urn:schemas-microsoft-com:office:excel"/></Worksheet></Workbook>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.ms-excel'}));a.download=name+'.xls';a.click();}
+// ===== Gráficos SVG =====
+const HID={};
+function mk(id,type,labels,datasets,opt={},onDrill){const el=$(id);const hid=HID[id]||(HID[id]=new Set());const ds0=datasets;if(type!=='doughnut'&&datasets.length>1)datasets=datasets.map((d,i)=>hid.has(i)?{...d,data:d.data.map(()=>null),_off:1}:d);const W=Math.max((el.clientWidth||480)-(opt.H?14:0),300),H=opt.H||260;const pct=!!opt.pct,dec=opt.dec||0;
+ const fmt=v=>v==null||!isFinite(v)?'':(pct?fP(v):fN(v,dec));const tx=(s,n)=>{s=String(s);return s.length>n?s.slice(0,n-1)+'…':s;};let s='';
+ const leg=datasets.length>1?datasets.map((d,i)=>`<g data-leg="${i}" class="${d._off?'off':''}"><title>clique para ocultar/mostrar</title><rect x="${10+i*150}" y="0" width="140" height="14" fill="transparent"/><rect x="${10+i*150}" y="2" width="10" height="10" fill="${d.color||PAL[i]}"/><text x="${24+i*150}" y="11" font-size="11">${esc(d.label)}</text></g>`).join(''):'';
+ if(!labels.length){el.innerHTML='<div class="empty">Sem dados para os filtros</div>';return;}
+ if(type==='doughnut'){const d=datasets[0].data;const T=d.reduce((a,b)=>a+(b||0),0)||1;const cx=Math.min(W*0.35,140),cy=H/2,R=110,r=65;let a0=-Math.PI/2;
+  d.forEach((v,i)=>{if(!v)return;const a1=a0+v/T*2*Math.PI;const lg=a1-a0>Math.PI?1:0;const P=(rr,a)=>`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+   const path=(a1-a0>=2*Math.PI-1e-6)?`M${P(R,a0)}A${R},${R} 0 1 1 ${P(R,a0+Math.PI)}A${R},${R} 0 1 1 ${P(R,a0)}M${P(r,a0)}A${r},${r} 0 1 0 ${P(r,a0+Math.PI)}A${r},${r} 0 1 0 ${P(r,a0)}Z`:`M${P(R,a0)}A${R},${R} 0 ${lg} 1 ${P(R,a1)}L${P(r,a1)}A${r},${r} 0 ${lg} 0 ${P(r,a0)}Z`;
+   const am=(a0+a1)/2;s+=`<path d="${path}" fill="${PAL[i%PAL.length]}" fill-rule="evenodd" data-i="${i}" data-d="0"><title>${esc(labels[i])}: ${fN(v)}</title></path><text x="${cx+(R+r)/2*Math.cos(am)}" y="${cy+(R+r)/2*Math.sin(am)+4}" text-anchor="middle" font-size="12" fill="#fff" font-weight="600" pointer-events="none">${fN(v)}</text>`;a0=a1;});
+  labels.forEach((l,i)=>s+=`<rect x="${cx+R+25}" y="${30+i*20}" width="11" height="11" fill="${PAL[i%PAL.length]}" data-i="${i}" data-d="0"/><text x="${cx+R+42}" y="${40+i*20}" font-size="11" data-i="${i}" data-d="0">${esc(tx(l,34))}: <tspan font-weight="600">${fN(d[i]||0)} (${fP((d[i]||0)/T)})</tspan></text>`);}
+ else if(opt.h){const n=labels.length;const L=Math.min(190,W*0.38),R=50,T=datasets.length>1?20:6,B=6;const bh=(H-T-B)/Math.max(n,1);const mx=Math.max(...datasets.flatMap(d=>d.data.map(v=>v||0)),1e-9);
+  labels.forEach((lb,i)=>{s+=`<text x="${L-6}" y="${T+bh*i+bh/2+4}" text-anchor="end" font-size="11" data-i="${i}" data-d="0"><title>${esc(lb)}</title>${esc(tx(lb,30))}</text>`;
+   datasets.forEach((d,j)=>{const v=d.data[i]||0;const hh=Math.min(bh*0.75/datasets.length,26);const y=T+bh*i+(bh-hh*datasets.length)/2+hh*j;const w=(W-L-R)*v/mx;
+    s+=`<rect x="${L}" y="${y}" width="${Math.max(w,0)}" height="${hh}" fill="${d.color||PAL[j]}" data-i="${i}" data-d="${j}"><title>${esc(lb)}: ${fmt(d.data[i])}</title></rect><text x="${L+w+4}" y="${y+hh/2+4}" font-size="11" pointer-events="none">${fmt(d.data[i])}</text>`;});});
+  s+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#ccc"/>`;}
+ else{const n=labels.length;const L=10,R=10,T=datasets.length>1?34:22,rot=n>8&&W/n<60,B=rot?55:28;const pw=(W-L-R)/Math.max(n,1),ph=H-T-B;
+  const vals=datasets.flatMap(d=>d.data.filter(v=>v!=null&&isFinite(v)));if(!vals.length)vals.push(0);const mx=Math.max(...vals,1e-9),mn=type==='line'?Math.min(...vals,0):0;const Y=v=>T+ph-(ph*((v||0)-mn)/((mx-mn)||1));
+  s+=`<line x1="${L}" y1="${T+ph}" x2="${W-R}" y2="${T+ph}" stroke="#ccc"/>`;
+  labels.forEach((lb,i)=>{const x=L+pw*i+pw/2;s+=rot?`<text transform="translate(${x},${T+ph+12}) rotate(-40)" text-anchor="end" font-size="10" data-i="${i}" data-d="0">${esc(tx(lb,14))}</text>`:`<text x="${x}" y="${T+ph+16}" text-anchor="middle" font-size="11" data-i="${i}" data-d="0">${esc(tx(lb,14))}</text>`;});
+  datasets.forEach((d,j)=>{const c=d.color||PAL[j];
+   if(type==='line'){const pts=d.data.map((v,i)=>v==null?null:[L+pw*i+pw/2,Y(v)]);const pp=pts.filter(Boolean);
+    let path='';pp.forEach((p,k)=>{path+=(k?'L':'M')+p[0]+','+p[1];});
+    s+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="2.5" ${d.dash?`stroke-dasharray="${d.dash.join(',')}"`:''}/>`;
+    if(d._off)return;pts.forEach((p,i)=>{if(!p)return;if(d.nolbl){if(i===pts.length-1)s+=`<text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" font-size="11" fill="${c}">${fmt(d.data[i])}</text>`;return;}
+     s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${d.pointRadius??4}" fill="${c}" data-i="${i}" data-d="${j}"><title>${esc(labels[i])}: ${fmt(d.data[i])}</title></circle><circle cx="${p[0]}" cy="${p[1]}" r="12" fill="transparent" data-i="${i}" data-d="${j}"/><text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" font-size="11" fill="#646464" pointer-events="none">${fmt(d.data[i])}</text>`;});}
+   else{const bw=Math.min(pw*0.8/datasets.length,60);d.data.forEach((v,i)=>{if(d._off)return;const x=L+pw*i+(pw-bw*datasets.length)/2+bw*j;const y=Y(v);
+    s+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(T+ph-y,0)}" fill="${c}" data-i="${i}" data-d="${j}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect><text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="11" pointer-events="none">${fmt(v)}</text>`;if(opt.vin){s=s.replace(/<text x="[^"]+" y="[^"]+" text-anchor="middle" font-size="11" pointer-events="none">[^<]*<\/text>$/,'');const hh=T+ph-y;s+=hh>28?`<text transform="translate(${x+bw/2+4},${T+ph-6}) rotate(-90)" font-size="12" font-weight="600" fill="#fff" pointer-events="none">${fmt(v)}</text>`:`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="11" pointer-events="none">${fmt(v)}</text>`;}});}});}
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Roboto,'Segoe UI',Arial" fill="#333">${leg}${s}</svg>`;
+ if(opt.sel!=null&&opt.sel>=0)el.querySelectorAll('svg [data-i]').forEach(x=>{if(+x.dataset.i!==opt.sel)x.style.opacity='.3';});
+ let ck;el.onclick=e=>{const lg=e.target.closest('[data-leg]');if(lg){const i=+lg.dataset.leg;if(hid.has(i))hid.delete(i);else{if(hid.size>=ds0.length-1)return;hid.add(i);}mk(id,type,labels,ds0,opt,onDrill);return;}const t=e.target.closest('[data-i]');if(!t||!opt.pick)return;clearTimeout(ck);ck=setTimeout(()=>opt.pick(+t.dataset.i,+t.dataset.d),260);};
+ el.ondblclick=e=>{clearTimeout(ck);const t=e.target.closest('[data-i]');if(t&&onDrill)onDrill(+t.dataset.i,+t.dataset.d);};}
+const LS='cockpitRH_v1';
+let S={meta:11,fte:[],vagas:[],ent:[],rem:[],closed:'Fechada,Fechado,Contratado,Contratada,Admitido,Cancelada,Cancelado,Concluída'};
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+function pDate(v){if(v==null||v==='')return null;if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
+ if(typeof v==='number'){if(v<20000||v>80000)return null;const d=new Date(Math.round((v-25569)*864e5));return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());}
+ const s=String(v).trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]);
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);if(/^\d{5}(\.\d+)?$/.test(s))return pDate(+s);return null;}
+const pNum=v=>{if(typeof v==='number')return v;const s=String(v??'').trim();const n=parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isNaN(n)?0:n;};
+const fD=d=>d?d.toLocaleDateString('pt-BR'):'';
+const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
+const days=(a,b)=>Math.round((b-a)/864e5);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());};
+function pick(row,al){const ks=Object.keys(row);for(const a of al){const na=norm(a);const k=ks.find(k=>norm(k)===na);if(k!=null)return row[k];}
+ for(const a of al){const na=norm(a);if(na.length<5)continue;const k=ks.find(k=>norm(k).includes(na));if(k!=null)return row[k];}return '';}
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();const isCsv=/\.(csv|txt)$/i.test(file.name);
+ r.onerror=()=>rej(new Error('Falha na leitura do arquivo'));
+ r.onload=async e=>{try{if(isCsv){let txt;const buf=new Uint8Array(e.target.result);try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(_){txt=new TextDecoder('windows-1252').decode(buf);}
+  if(txt.charCodeAt(0)===0xFEFF)txt=txt.slice(1);const l0=txt.split('\n')[0];const sep=(l0.match(/;/g)||[]).length>=(l0.match(/,/g)||[]).length?';':',';
+  res({SheetNames:['CSV'],Sheets:{CSV:parseCSV(txt,sep)}});}
+  else if(/\.(xls|xlsb)$/i.test(file.name))rej(new Error('Formato .xls/.xlsb não suportado: salve como .xlsx ou .csv'));
+  else res(await readXlsx(e.target.result));}catch(err){rej(err);}};
+ r.readAsArrayBuffer(file);});}
+const sheetRows=(wb,name)=>gridToRows(wb.Sheets[name]);
+function mapFTE(rows){return rows.map(r=>{const adm=pDate(pick(r,['Data da Admissão','Data Admissão','Admissão']));if(!adm)return null;
+ const neg=String(pick(r,['Filtro'])).trim();
+ return{emp:String(exact(r,['Nome Comercial'])).trim(),cnpj:String(exact(r,['CNPJ'])).replace(/\D/g,''),cpf:String(exact(r,['CPF'])).replace(/\D/g,'').replace(/^0+/,''),mat:String(pick(r,['Matrícula'])),nome:String(pick(r,['Nome'])).trim(),fun:String(pick(r,['Função - Nome','Função'])).trim(),
+ adm,dem:pDate(pick(r,['Data de Desligamento'])),nasc:pDate(pick(r,['Data de Nascimento'])),sexo:String(pick(r,['Sexo'])),
+ vin:String(pick(r,['Vínculo Empregatício - Nome'])).trim(),cr:String(pick(r,['Centro de Resultado - Nome'])).trim(),negRaw:neg,neg,
+ uf:String(pick(r,['UF Municipio Estabelecimento','EmpresaEndereçoUF'])).trim(),
+ sal:pNum(pick(r,['Salário'])),mot:String(pick(r,['MotivoDesligamentoCodigo'])).trim(),chefe:String(pick(r,['Chefia Imediata - Nome'])).trim(),cid:String(exact(r,['Endereço - Município Nome','Município Estabelecimento','Municipio Estabelecimento','Cidade Estabelecimento','Cidade','Município'])).trim()};}).filter(Boolean);}
+function exact(row,al){const ks=Object.keys(row);for(const a of al){const k=ks.find(k=>norm(k)===norm(a));if(k!=null)return row[k];}return '';}
+function inferNeg(){const ok=v=>v&&!/^\d+$/.test(v)&&!/^\(sem/.test(v);const m={};
+ S.fte.forEach(r=>{if(r.negRaw==null)r.negRaw=r.neg;if(ok(r.negRaw))(m[r.cr]=m[r.cr]||{})[r.negRaw]=(m[r.cr][r.negRaw]||0)+1;});
+ let inf=0,sem=0;S.fte.forEach(r=>{if(ok(r.negRaw)){r.neg=r.negRaw;r.negSrc='Base (Filtro)';return;}const c=m[r.cr];if(c){r.neg=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];r.negSrc='Inferido pelo CDC';inf++;}else{r.neg='(sem negócio – CDC sem referência)';r.negSrc='Sem correspondência';sem++;}});
+ S.negInfo={inf,sem};}
+function drawNegInfo(){const n=S.negInfo||{inf:0,sem:0};$('negInfo').innerHTML=(n.inf||n.sem)?`ℹ Negócio em branco/numérico na base: <b>${fN(n.inf)}</b> registros preenchidos pelo CDC (Centro de Resultado) e <b>${fN(n.sem)}</b> sem CDC de referência. Coluna "Origem Negócio" no drill.`:'';}
+const isVol=m=>/pedido|inic\. ?empregado|empregado$|acordo/i.test(m)&&!/empresa/i.test(m);
+const VCOLS=['CRD','CRD NOME','Departamento','Gestor','Título da Vaga','Perfil da Vaga','Abertura','Status das Vagas','Comentarios','Data Fechamento','Candidato','Recrutador','ID Talent'];
+const VAL={'CRD':['CRD','Centro de Resultado','Código CR'],'CRD NOME':['CRD NOME','Centro de Resultado - Nome'],'Departamento':['Departamento','Unidade','Loja','Local'],'Gestor':['Gestor','Hiring Manager','Requisitante'],
+'Título da Vaga':['Título da Vaga','Titulo','Cargo','Job Title','Posição','Vaga'],'Perfil da Vaga':['Perfil da Vaga','Tipo','Motivo da Vaga','Reason'],'Abertura':['Abertura','Data Abertura','Data de Abertura','Open Date','Created'],
+'Status das Vagas':['Status das Vagas','Status','Etapa','Stage'],'Comentarios':['Comentarios','Comentários','Observação','Notes'],'Data Fechamento':['Data Fechamento','Data de Fechamento','Close Date','Data Contratação','Hired Date'],
+'Candidato':['Candidato','Candidate','Nome Candidato'],'Recrutador':['Recrutador','Recruiter'],'ID Talent':['ID Talent','Requisition ID','ID Vaga','Job ID']};
+function mapVagas(rows){return rows.map(r=>{const o={};VCOLS.forEach(c=>{let v=pick(r,VAL[c]);if(c==='Abertura'||c==='Data Fechamento')v=iso(pDate(v));o[c]=v==null?'':String(v).trim();});
+ if(o.CRD==='0')o.CRD='';return o;}).filter(o=>o['Título da Vaga']||o['Departamento']);}
+const closedSet=()=>new Set(S.closed.split(',').map(norm).filter(Boolean));
+const vgOpen=v=>!closedSet().has(norm(v['Status das Vagas']));
+const vgDays=v=>{const a=pDate(v['Abertura']);if(!a)return null;const fe=pDate(v['Data Fechamento']);const f=!vgOpen(v)&&fe?fe:today();return days(a,f);};
+const FAT=['Estrutura do ambiente de trabalho','Definição de metas','Pacote de benefícios','Remuneração variável (comissão)','Liderança','Salário','Flexibilidade de horário','Relacionamento com colegas'];
+function mapEnt(rows){return rows.map(r=>{const o={};const ks=Object.keys(r);
+ const nk=ks.filter(k=>/^NOME(_\d+)?$/.test(norm(k)));o._nome=String(nk.map(k=>r[k]).filter(Boolean).pop()||'').trim();
+ o._dt=pDate(pick(r,['Hora de conclusão','Hora de início']));o._est=String(pick(r,['De qual estrutura'])).trim();o._mes=String(pick(r,['Qual o mês do seu desligamento'])).trim();
+ o._aceita=String(pick(r,['Você aceita responder'])).trim();o._dec=String(pick(r,['Indique de que parte foi a decisão'])).trim();
+ o._mot=String(pick(r,['Qual o motivo do seu desligamento'])).trim();o._com=String(pick(r,['use esse espaço para comentar'])).trim();
+ o._sal=String(pick(r,['Você considerava seu salário adequado'])).trim();o._rec=String(pick(r,['Você recomendaria a Sonova'])).trim();
+ o._sug=String(pick(r,['Que sugestão você daria'])).trim();o._desemp=pNum(pick(r,['Como você classificaria o seu desempenho']));
+ o._fat={};FAT.forEach(f=>{const k=ks.find(k=>norm(k)===norm(f));o._fat[f]=k?String(r[k]).trim():'';});return o;});}
+// ===== Persistência: IndexedDB (bases) + localStorage (filtros) =====
+const IDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('cockpitRH',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;res(true);};q.onerror=()=>res(false);}catch(e){res(false);}});},
+ put(k,v){return new Promise(res=>{if(!this.db)return res(false);try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false);}catch(e){res(false);}});},
+ get(k){return new Promise(res=>{if(!this.db)return res(null);try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>res(null);}catch(e){res(null);}});},
+ del(k){return new Promise(res=>{if(!this.db)return res();try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res();}catch(e){res();}});}};
+const st=()=>`FTE: ${fN(S.fte.length)} · Vagas: ${S.vagas.length} · Entrevistas: ${S.ent.length} · Remuneração: ${fN((S.rem||[]).length)}`;
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400);}
+async function saveNow(){S.savedAt=new Date().toISOString();if(await IDB.put('S',S)){$('st').textContent=st()+' · 💾 salvo '+new Date(S.savedAt).toLocaleString('pt-BR');return;}
+ try{localStorage.setItem(LS,JSON.stringify(S));$('st').textContent=st()+' · 💾 salvo (localStorage)';}catch(e){$('st').textContent='⚠ Navegador não permitiu salvar (abra o arquivo no Edge/Chrome, fora da pré-visualização) – use Backup JSON. '+st();}}
+function revive(){S.fte.forEach(r=>['adm','dem','nasc'].forEach(k=>r[k]=r[k]?new Date(r[k]):null));S.ent.forEach(r=>r._dt=r._dt?new Date(r._dt):null);S.rem=S.rem||[];S.rem.forEach(r=>r.mes=r.mes?new Date(r.mes):null);}
+async function load(){let j=null;if(await IDB.open())j=await IDB.get('S');
+ if(!j){try{j=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){}}
+ if(j){S=Object.assign(S,j);revive();inferNeg();geoRem();}}
+let curTab='pan';
+function saveFlt(){try{localStorage.setItem(LS+'_flt',JSON.stringify({fy:$('sFY').value,mes:$('sMes').value,ms:Object.fromEntries(Object.keys(MS).map(k=>[k,[...MS[k].sel]])),ces:$('cCes').checked,uf:$('sUFm').value,tab:curTab,est:$('sEst').value}));}catch(e){}}
+function loadFlt(){try{return JSON.parse(localStorage.getItem(LS+'_flt')||'null');}catch(e){return null;}}
+// ===== Multi-select =====
+const MS={};
+function msInit(id){const el=$(id);MS[id]={vals:[],sel:new Set()};el.innerHTML='<button type="button">Todos</button><div class="mp"><input type="search" placeholder="Pesquisar..."><div class="mb2"><button type="button" data-a="all">Marcar visíveis</button><button type="button" data-a="none">Limpar</button></div><div class="ml"></div></div>';
+ const btn=el.querySelector('button'),inp=el.querySelector('input'),ml=el.querySelector('.ml');
+ btn.onclick=e=>{e.stopPropagation();document.querySelectorAll('.ms.open').forEach(x=>{if(x!==el)x.classList.remove('open');});el.classList.toggle('open');if(el.classList.contains('open')){inp.value='';msList(id);inp.focus();}};
+ el.querySelector('.mp').onclick=e=>e.stopPropagation();inp.oninput=()=>msList(id);
+ el.querySelectorAll('.mb2 button').forEach(b=>b.onclick=()=>{const vis=[...ml.querySelectorAll('input')].map(i=>i.value);if(b.dataset.a==='all')vis.forEach(v=>MS[id].sel.add(v));else MS[id].sel.clear();msList(id);msLbl(id);render();});
+ ml.onchange=e=>{const c=e.target;if(c.checked)MS[id].sel.add(c.value);else MS[id].sel.delete(c.value);msLbl(id);render();};}
+function msList(id){const el=$(id),q=norm(el.querySelector('input').value);const st=MS[id];
+ el.querySelector('.ml').innerHTML=st.vals.filter(v=>!q||norm(v).includes(q)).map(v=>`<label><input type="checkbox" value="${esc(v)}" ${st.sel.has(v)?'checked':''}>${esc(v)}</label>`).join('')||'<div class="note">Nada encontrado</div>';}
+function msLbl(id){const st=MS[id],el=$(id),n=st.sel.size;el.querySelector('button').textContent=n===0?'Todos':n===1?[...st.sel][0]:n+' selecionados';el.classList.toggle('act',n>0);el.querySelector('button').title=[...st.sel].join(', ');}
+function msFill(id,vals){const st=MS[id];st.vals=vals;st.sel=new Set([...st.sel].filter(v=>vals.includes(v)));msLbl(id);}
+const msV=id=>[...MS[id].sel];
+document.addEventListener('click',()=>document.querySelectorAll('.ms.open').forEach(x=>x.classList.remove('open')));
+['sNeg','sCR','sFun','sUF','sVin','rReg','rUF','rCid','rGes'].forEach(msInit);
+// ===== Cross-filter (Power BI) =====
+let XF=[];
+function addXF(sc,key,val,lblF,fn){const ex=XF.find(x=>x.key===key);XF=XF.filter(x=>x.key!==key);if(!(ex&&ex.val===val))XF.push({sc,key,val,lbl:lblF+' = '+val,fn});drawXF();render();}
+function drawXF(){$('xfBar').innerHTML=XF.length?'<span class="note" style="margin:0">Filtros por clique (clique de novo no item ou na etiqueta para remover):</span>'+XF.map((x,i)=>`<span class="chip" data-x="${i}" title="remover">${esc(x.lbl)} ✕</span>`).join('')+'<span class="chip" data-x="all" style="background:#8a8a8a">Limpar todos ✕</span>':'';}
+$('xfBar').onclick=e=>{const c=e.target.closest('[data-x]');if(!c)return;if(c.dataset.x==='all')XF=[];else XF.splice(+c.dataset.x,1);drawXF();render();};
+const xf=(sc,rows,skip)=>XF.filter(x=>x.sc===sc&&x.key!==skip).reduce((a,x)=>a.filter(x.fn),rows);
+const selOf=(key,labels)=>{const x=XF.find(x=>x.key===key);return x?labels.indexOf(x.val):-1;};
+// ===== Filtros / período =====
+const fyOf=d=>d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;
+function fillSel(id,vals){const s=$(id);const cur=s.value;s.innerHTML='<option value="">Todos</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');s.value=cur;if(s.value!==cur)s.value='';}
+function buildFilters(){const t=today();const fys=new Set([fyOf(t)]);S.fte.forEach(r=>{fys.add(fyOf(r.adm));if(r.dem)fys.add(fyOf(r.dem));});
+ const fyl=[...fys].filter(y=>y>=2015&&y<=fyOf(t)).sort((a,b)=>b-a);const cur=$('sFY').value||String(fyOf(t));
+ $('sFY').innerHTML=fyl.map(y=>`<option value="${y}">${y}/${y+1}</option>`).join('');$('sFY').value=cur;if(!$('sFY').value)$('sFY').value=String(fyOf(t));
+ fillMes();const u=k=>[...new Set(S.fte.map(r=>r[k]).filter(Boolean))].sort();
+ msFill('sNeg',u('neg'));msFill('sCR',u('cr'));msFill('sFun',u('fun'));msFill('sUF',u('uf'));msFill('sVin',u('vin'));
+ fillSel('sEst',[...new Set(S.ent.map(r=>r._est).filter(Boolean))].sort());}
+function fillMes(){const y=+$('sFY').value;const cur=$('sMes').value;let h='<option value="">Ano fiscal inteiro</option>';for(let i=0;i<12;i++){const d=new Date(y,3+i,1);h+=`<option value="${d.getFullYear()}-${d.getMonth()}">${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}</option>`;}$('sMes').innerHTML=h;$('sMes').value=cur;if($('sMes').value!==cur)$('sMes').value='';}
+function period(shift=0){const y=+$('sFY').value-shift;let a,b;const m=$('sMes').value;
+ if(m){const[yy,mm]=m.split('-').map(Number);a=new Date(yy-shift,mm,1);b=new Date(yy-shift,mm+1,0);}else{a=new Date(y,3,1);b=new Date(y+1,2,31);}
+ const t=today();const tt=new Date(t.getFullYear()-shift,t.getMonth(),t.getDate());if(b>tt)b=tt;if(b<a)b=a;return{a,b};}
+function monthsOf(a,b){const r=[];let d=new Date(a.getFullYear(),a.getMonth(),1);while(d<=b){const e=new Date(d.getFullYear(),d.getMonth()+1,0);r.push({a:new Date(d),b:e>b?b:e,lbl:String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()});d=new Date(d.getFullYear(),d.getMonth()+1,1);}return r;}
+function monthsFY(){const y=+$('sFY').value;let b=new Date(y+1,2,31);const t=today();if(b>t)b=t;return monthsOf(new Date(y,3,1),b);}
+function selMesIdx(ms){const v=$('sMes').value;return v?ms.findIndex(m=>m.a.getFullYear()+'-'+m.a.getMonth()===v):-1;}
+function pickMes(ms){return i=>{const m=ms[i].a;const v=m.getFullYear()+'-'+m.getMonth();$('sMes').value=$('sMes').value===v?'':v;render();};}
+function base(skip){const f=[['sNeg','neg'],['sVin','vin'],['sCR','cr'],['sFun','fun'],['sUF','uf']].map(([id,k])=>[new Set(msV(id)),k]).filter(x=>x[0].size);
+ return xf('fte',f.length?S.fte.filter(r=>f.every(([s,k])=>s.has(r[k]))):S.fte,skip);}
+const actAt=(rs,d)=>rs.filter(r=>r.adm<=d&&(!r.dem||r.dem>d));
+const demIn=(rs,a,b)=>{const ces=$('cCes').checked;return rs.filter(r=>r.dem&&r.dem>=a&&r.dem<=b&&!(ces&&/cess/i.test(r.mot)));};
+const admIn=(rs,a,b)=>rs.filter(r=>r.adm>=a&&r.adm<=b);
+const dayBefore=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-1);
+// HC médio = média do HC de fim de mês (agrupável por chave, em uma passada)
+function hcMedBy(rs,a,b,keyFn){const ms=monthsOf(a,b);const acc={};if(!ms.length)return acc;
+ ms.forEach(m=>{const d=m.b;for(const r of rs){if(r.adm<=d&&(!r.dem||r.dem>d)){const k=keyFn?keyFn(r,d):'_';if(k==null)continue;acc[k]=(acc[k]||0)+1;}}});
+ Object.keys(acc).forEach(k=>acc[k]/=ms.length);return acc;}
+const hcMed=(rs,a,b)=>hcMedBy(rs,a,b)._||0;
+const annual=(dem,hm,n)=>hm&&n?dem/hm/n*12:null;
+function metrics(shift){const rs=base();const{a,b}=period(shift);const hi=actAt(rs,dayBefore(a)),hf=actAt(rs,b),ad=admIn(rs,a,b),de=demIn(rs,a,b);
+ const n=monthsOf(a,b).length;const avg=hcMed(rs,a,b);const vol=de.filter(r=>isVol(r.mot));const early=de.filter(r=>days(r.adm,r.dem)<=90);
+ const perm=de.length?de.reduce((s,r)=>s+days(r.adm,r.dem),0)/de.length:null;const sal=hf.filter(r=>r.sal>0);
+ return{rs,a,b,hi,hf,ad,de,vol,inv:de.filter(r=>!isVol(r.mot)),early,avg,n,to:annual(de.length,avg,n),tov:annual(vol.length,avg,n),toi:annual(de.length-vol.length,avg,n),perm,salM:sal.length?sal.reduce((s,r)=>s+r.sal,0)/sal.length:null};}
+// ===== Drill / tabelas =====
+let MD={cols:[],rows:[],t:''};
+const FTECOLS=[['Matrícula','mat'],['Nome','nome'],['Função','fun'],['Negócio','neg'],['Origem Negócio','negSrc'],['Centro de Resultado','cr'],['UF','uf'],['Vínculo','vin'],['Gestor','chefe'],['Admissão','adm'],['Desligamento','dem'],['Motivo','mot'],['Tempo casa (dias)',r=>days(r.adm,r.dem||today())],['Salário','sal']];
+function drillFTE(t,rows){openMd(t,FTECOLS.map(c=>c[0]),rows.map(r=>FTECOLS.map(([_,k])=>{const v=typeof k==='function'?k(r):r[k];return v instanceof Date?fD(v):(k==='sal'?fN(v,2):(v??''));})));}
+function tbl(cols,rows,id){return `<table data-id="${id}"><thead><tr>${cols.map((c,i)=>`<th data-i="${i}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+function bindMdRows(){$('mdC').querySelectorAll('tbody tr').forEach((tr,i)=>tr.ondblclick=()=>openDet(MD.rows[i]));}
+function openMd(t,cols,rows){MD={t,cols,rows};$('mdT').textContent=`${t} — ${rows.length} registro(s)`;$('mdC').innerHTML=tbl(cols,rows,'md');$('md').classList.add('on');bindMdRows();}
+function openDet(r){$('mdC').innerHTML='<button class="btn g" id="bkMd" type="button">← Voltar</button><table>'+MD.cols.map((c,i)=>`<tr><th>${esc(c)}</th><td>${esc(r[i])}</td></tr>`).join('')+'</table>';$('bkMd').onclick=()=>openMd(MD.t,MD.cols,MD.rows);}
+document.addEventListener('click',e=>{const th=e.target.closest('th[data-i]');if(!th)return;const tb=th.closest('table');if(!tb||!tb.tBodies[0])return;const i=+th.dataset.i;const asc=th.dataset.s!=='a';
+ const tbody=tb.tBodies[0];const trs=[...tbody.rows];const key=v=>{v=String(v).trim();if(/^\d{2}\/\d{2}\/\d{4}$/.test(v))return pDate(v).getTime();if(/^-?[\d.]+(,\d+)?%?$/.test(v))return pNum(v.replace('%',''));return norm(v);};
+ trs.sort((x,y)=>{const a=key(x.cells[i].textContent),b=key(y.cells[i].textContent);return(a>b?1:a<b?-1:0)*(asc?1:-1);});trs.forEach(t=>tbody.appendChild(t));
+ tb.querySelectorAll('th').forEach(h=>{h.dataset.s='';h.textContent=h.textContent.replace(/ [▲▼]$/,'');});th.dataset.s=asc?'a':'d';th.textContent+=asc?' ▲':' ▼';
+ if(tb.dataset.id==='md'){MD.rows=trs.map(t=>[...t.cells].map(c=>c.textContent));bindMdRows();}});
+$('mdX').onclick=()=>$('md').classList.remove('on');$('md').onclick=e=>{if(e.target.id==='md')$('md').classList.remove('on');};
+function dlCSV(name,cols,rows){const s='\ufeff'+[cols,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=name+'.csv';a.click();}
+$('mdCp').onclick=()=>copyTSV(MD.cols,MD.rows);$('mdCsv').onclick=()=>dlCSV('drill',MD.cols,MD.rows);$('mdXls').onclick=()=>dlXLS('drill',MD.cols,MD.rows);
+function grp(rows,fn){const m=new Map();rows.forEach(r=>{const k=fn(r)||'(vazio)';if(!m.has(k))m.set(k,[]);m.get(k).push(r);});return m;}
+const topN=(m,n=15)=>[...m.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,n);
+function cargo(f){const s=norm(f);if(/FONO/.test(s))return'Fonoaudiólogo';if(/ESTAGI|TRAINEE|APRENDIZ/.test(s))return'Estagiário / Aprendiz';if(/ASSISTENTE/.test(s))return'Assistente';if(/ANALISTA/.test(s))return'Analista';if(/SUPERVIS|LIDER/.test(s))return'Supervisor / Líder';if(/COORDEN/.test(s))return'Coordenador';if(/GERENT|DIRET|HEAD/.test(s))return'Gerente / Diretor';if(/CONSULTOR/.test(s))return'Consultor';return'Outros';}
+const TC=[['< 1 ano',0,1],['1 a 3 anos',1,3],['3 a 5 anos',3,5],['5 a 10 anos',5,10],['10 a 15 anos',10,15],['15+ anos',15,99]];
+const yrs=(a,b)=>(b-a)/(365.25*864e5);
+const tcBand=y=>{for(const[l,a,b]of TC)if(y>=a&&y<b)return l;return null;};
+const IDF=[['18 a 29',18,30],['30 a 44',30,45],['45 a 59',45,60],['60 a 74',60,75],['75+',75,200]];
+const KL=()=>{try{return JSON.parse(localStorage.getItem(LS+'_kl')||'{}');}catch(e){return{};}};
+function kpi(box,items){$(box).innerHTML=items.map((k,i)=>`<div class="k ${k.cls||''}" data-i="${i}" title="duplo clique = drill"><h4 contenteditable="true" spellcheck="false" title="clique para editar o nome" data-lk="${box}_${i}">${esc(KL()[box+'_'+i]||k.t)}</h4><div class="v">${k.v}</div>${k.meta?`<div class="meta">${k.meta}</div>`:''}<div class="y"><span>YoY ${k.yoy??'--'}</span><span>Ano ant. ${k.ly??'--'}</span></div></div>`).join('');
+ $(box).querySelectorAll('h4[data-lk]').forEach(h=>{h.ondblclick=e=>e.stopPropagation();h.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();h.blur();}};h.onblur=()=>{const o=KL();const t=h.textContent.trim();if(t)o[h.dataset.lk]=t;else delete o[h.dataset.lk];try{localStorage.setItem(LS+'_kl',JSON.stringify(o));}catch(e){}if(!t)render();};});
+ $(box).querySelectorAll('.k').forEach(el=>el.ondblclick=()=>{const k=items[+el.dataset.i];k.dr&&k.dr();});}
+const yoyN=(a,b)=>(a!=null&&b)?fP(a/b-1):'--';const yoyP=(a,b)=>(a==null||b==null)?'--':((a-b)*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p.';
+const metaK=v=>{const m=S.meta/100;return v==null?{}:{cls:v>m?'bad':'good',meta:`Meta ${fP(m)} · ${v>m?'acima':'dentro'} (${yoyP(v,m)})`};};
+const hfK=(k,M)=>actAt(base(k),M.b);
+const chefeOf=r=>{const p=String(r.chefe||'').trim().split(/\s+/).filter(Boolean);if(!p.length)return'(sem gestor)';const t=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();return p.length>1?t(p[0])+' '+t(p[p.length-1]):t(p[0]);};
+// ===== Copiar / filtro por célula =====
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200);}
+async function copyTSV(cols,rows){const clean=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/ [▲▼]$/,'');const tsv=[cols,...rows].map(r=>r.map(clean).join('\t')).join('\r\n');
+ const html='<table border="1" style="border-collapse:collapse;font-family:Calibri;font-size:11pt">'+[cols,...rows].map((r,i)=>'<tr>'+r.map(v=>i?`<td>${esc(clean(v))}</td>`:`<th style="background:#E8F3FA;color:#003C64">${esc(clean(v))}</th>`).join('')+'</tr>').join('')+'</table>';
+ try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([tsv],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);}else throw 0;}
+ catch(e){const ta=document.createElement('textarea');ta.value=tsv;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}
+ toast(`✔ ${rows.length} linha(s) copiada(s) – cole no e-mail, Teams ou Excel`);}
+function copyTbl(id){const tb=$(id).querySelector('table');if(!tb)return toast('Nada para copiar');const cols=[...tb.tHead.rows[0].cells].map(c=>c.textContent.replace(/ [▲▼]$/,''));
+ const rows=[...tb.tBodies[0].rows].filter(r=>r.style.display!=='none').map(r=>[...r.cells].map(c=>c.textContent));copyTSV(cols,rows);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){e.stopPropagation();copyTbl(b.dataset.cp);}});
+function cellFilter(id,rs,sc,map){const tb=$(id).querySelector('table');if(!tb)return;const cols=[...tb.tHead.rows[0].cells].map(c=>c.textContent.replace(/ [▲▼]$/,''));
+ [...tb.tBodies[0].rows].forEach(tr=>{[...tr.cells].forEach((td,j)=>{const m=map[cols[j]];if(!m)return;td.classList.add('f');td.title='clique = filtrar por '+cols[j];
+  const sel=XF.find(x=>x.key===m[0]);if(sel&&sel.val===td.textContent)td.style.fontWeight=600;});});
+ let t;tb.tBodies[0].onclick=e=>{const td=e.target.closest('td');if(!td)return;const j=td.cellIndex;const m=map[cols[j]];if(!m)return;const v=td.textContent;clearTimeout(t);t=setTimeout(()=>addXF(sc,m[0],v,m[1],r=>String(m[2](r)??'')===v),260);};
+ tb.tBodies[0].addEventListener('dblclick',()=>clearTimeout(t));}
+const FTEMAP={'Função':['fun','Função',r=>r.fun],'Gestor':['chefe','Gestor',r=>chefeOf(r)],'UF':['uf','UF',r=>r.uf],'Negócio':['neg','Negócio',r=>r.neg],'Motivo':['mot','Motivo',r=>r.mot],'Tempo casa':['tc','Tempo de casa',r=>tcBand(yrs(r.adm,r.dem||today()))]};
+// ===== Copiar gráfico como imagem =====
+async function cardPng(card){const title=((card.querySelector('h3')||{}).textContent||'').trim();const sc=2;let W=0,H=0,draw;
+ const svg=card.querySelector('svg');const tm=card.querySelector('.tm');
+ if(svg){W=+svg.getAttribute('width');H=+svg.getAttribute('height');const cl=svg.cloneNode(true);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.querySelectorAll('[style]').forEach(x=>{const o=x.style.opacity;if(o)x.setAttribute('opacity',o);});cl.querySelectorAll('[data-leg].off').forEach(g=>g.setAttribute('opacity','.35'));
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl));await img.decode();draw=c=>c.drawImage(img,10,32,W,H);}
+ else if(tm){const b0=tm.getBoundingClientRect();W=Math.max(b0.width,300);H=b0.height+24;const leg=card.querySelector('.leg');
+  draw=c=>{tm.querySelectorAll('div').forEach(d=>{const b=d.getBoundingClientRect(),cs=getComputedStyle(d);const x=10+b.left-b0.left,yy=32+b.top-b0.top;c.globalAlpha=+cs.opacity||1;c.fillStyle=cs.backgroundColor;c.beginPath();if(c.roundRect)c.roundRect(x,yy,b.width,b.height,6);else c.rect(x,yy,b.width,b.height);c.fill();
+   c.fillStyle=cs.color;c.textAlign='center';const ls=d.innerText.split('\n').filter(Boolean);const lh=12;let ty=yy+b.height/2-(ls.length-1)*lh/2+4;ls.forEach((t,i)=>{c.font=i?'10px Segoe UI,Arial':'bold 14px Georgia,serif';c.fillText(t,x+b.width/2,ty);ty+=lh;});c.globalAlpha=1;});
+   if(leg){c.fillStyle='#646464';c.font='11px Segoe UI,Arial';c.textAlign='center';c.fillText('Escala: '+leg.innerText.trim().replace(/\s+/g,' → '),10+W/2,32+H-6);}};}
+ else return null;
+ const cv=document.createElement('canvas');cv.width=(W+20)*sc;cv.height=(H+42)*sc;const c=cv.getContext('2d');c.scale(sc,sc);c.fillStyle='#fff';c.fillRect(0,0,W+20,H+42);
+ c.fillStyle='#0083CA';c.font='600 14px Segoe UI,Arial';c.textAlign='left';c.fillText(title,10,22);draw(c);return await new Promise(r=>cv.toBlob(r,'image/png'));}
+async function copyCard(card){try{const bl=await cardPng(card);if(!bl)return toast('Nada para copiar neste gráfico');
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);toast('✔ Gráfico copiado – cole (Ctrl+V) no e-mail ou Teams');}
+  catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=((card.querySelector('h3')||{}).textContent||'grafico').trim().replace(/[\\/:*?"<>|]+/g,'').slice(0,60)+'.png';a.click();toast('Navegador bloqueou a cópia: imagem baixada em PNG');}}
+ catch(err){console.error(err);toast('Não foi possível gerar a imagem: '+err.message);}}
+function addCopyBtns(){document.querySelectorAll('.c').forEach(c=>{if(c.querySelector('.cpy,.cpi'))return;if(!c.querySelector('.h,#cRvMap'))return;const b=document.createElement('button');b.type='button';b.className='cpi';b.textContent='⧉ Copiar gráfico';b.title='Copia o gráfico como imagem para colar no e-mail ou Teams';b.onclick=e=>{e.stopPropagation();copyCard(c);};c.appendChild(b);c.classList.add('hc');});}
+addCopyBtns();
+// ===== Reordenar cards (arrastar pelo título) =====
+(function(){const key=c=>{const e=c.querySelector('[id]');return e?e.id:'';};const OK=LS+'_ord';let drag=null;
+ const ld=()=>{try{return JSON.parse(localStorage.getItem(OK)||'{}');}catch(e){return{};}};
+ document.querySelectorAll('.grid').forEach((g,gi)=>{const o=ld()[gi];if(o)o.forEach(k=>{const c=[...g.children].find(c=>key(c)===k);if(c)g.appendChild(c);});
+  [...g.children].forEach(c=>{const h=c.querySelector('h3');if(!h)return;h.style.cursor='move';h.title='arraste para reordenar';h.onmousedown=()=>c.draggable=true;
+   c.ondragstart=e=>{drag=c;c.style.opacity=.4;e.dataTransfer.effectAllowed='move';};c.ondragend=()=>{c.style.opacity='';c.draggable=false;drag=null;const a=ld();a[gi]=[...g.children].map(key);try{localStorage.setItem(OK,JSON.stringify(a));}catch(e){}render();};
+   c.ondragover=e=>{if(!drag||drag===c||drag.parentNode!==g)return;e.preventDefault();const r=c.getBoundingClientRect();g.insertBefore(drag,(e.clientX-r.left)>r.width/2?c.nextSibling:c);};});});
+ document.addEventListener('mouseup',()=>document.querySelectorAll('.c[draggable=true]').forEach(c=>{if(c!==drag)c.draggable=false;}));})();
+// ===== Telas =====
+function pplTbl(id,cntId,rows,dem){const rs=[...rows].sort((a,b)=>dem?(b.dem-a.dem):String(a.nome).localeCompare(String(b.nome)));$(cntId).textContent='('+fN(rs.length)+')';
+ const cols=dem?['Nome','Função','Gestor','UF','Negócio','Desligamento','Motivo','Tempo casa']:['Nome','Função','Gestor','UF','Negócio','Admissão'];
+ const data=rs.map(r=>dem?[r.nome,r.fun,chefeOf(r),r.uf,r.neg,fD(r.dem),r.mot,tcBand(yrs(r.adm,r.dem))]:[r.nome,r.fun,chefeOf(r),r.uf,r.neg,fD(r.adm)]);
+ $(id).innerHTML=tbl(cols,data,id);[...$(id).querySelectorAll('tbody tr')].forEach((tr,i)=>{tr._r=rs[i];tr.ondblclick=()=>drillFTE(tr._r.nome,[tr._r]);});cellFilter(id,rs,'fte',FTEMAP);}
+function destOf(r){if(!r.dem)return null;const n=norm(r.nome);return S.fte.filter(x=>x!==r&&(r.cpf?x.cpf===r.cpf:norm(x.nome)===n)&&x.adm>=new Date(r.dem.getTime()-10*864e5)).sort((a,b)=>a.adm-b.adm)[0]||null;}
+function drillCes(t,rows){openMd(t,['Nome','CPF','Data cessão','Função','Origem – Empresa','Origem – CNPJ','Origem – Matrícula','Origem – Negócio','Origem – Centro de Resultado','Origem – UF','Origem – Admissão','Destino – Empresa','Destino – Matrícula','Destino – Negócio','Destino – Centro de Resultado','Destino – UF','Destino – Admissão'],
+ [...rows].sort((a,b)=>a.dem-b.dem).map(r=>{const d=destOf(r);return[r.nome,r.cpf||'',fD(r.dem),r.fun,r.emp||'',r.cnpj||'',r.mat,r.neg,r.cr,r.uf,fD(r.adm),d?d.emp||'':'(destino não localizado)',d?d.mat:'',d?d.neg:'',d?d.cr:'',d?d.uf:'',d?fD(d.adm):''];}));}
+function rPan(M,L){const vOpen=S.vagas.filter(vgOpen);const rs=M.rs;
+ kpi('kPan',[{t:'Headcount',v:fN(M.hf.length),yoy:yoyN(M.hf.length,L.hf.length),ly:fN(L.hf.length),dr:()=>drillFTE('Headcount final',M.hf)},
+ {t:'Admissões',v:fN(M.ad.length),yoy:yoyN(M.ad.length,L.ad.length),ly:fN(L.ad.length),dr:()=>drillFTE('Admissões',M.ad)},
+ {t:'Vagas em Aberto',v:fN(vOpen.length),dr:()=>drillVg('Vagas em aberto',vOpen)},
+ {t:'Turnover (anualizado)',v:fP(M.to),yoy:yoyP(M.to,L.to),ly:fP(L.to),...metaK(M.to),dr:()=>drillFTE('Desligamentos',M.de)},
+ {t:'Salário Médio (mensal)',v:'R$ '+fN(M.salM,2),yoy:yoyN(M.salM,L.salM),ly:L.salM?'R$ '+fN(L.salM,2):'--',dr:()=>drillFTE('Ativos',M.hf)}]);
+ const ms=monthsFY(),ly=d=>new Date(d.getFullYear()-1,d.getMonth(),d.getDate());
+ const t0=today(),fy0=fyOf(t0);const fys=[];for(let y=fy0-6;y<=fy0;y++)fys.push(y);const fyD=fys.map(y=>{const e=new Date(y+1,2,31);return e>t0?t0:e;});const fyR=fyD.map(d=>actAt(rs,d));
+ mk('cPanFY','line',fys.map(y=>String(y%100).padStart(2,'0')+'|'+String((y+1)%100).padStart(2,'0')),[{label:"FTE's",data:fyR.map(x=>x.length),color:C.b}],{sel:fys.indexOf(+$('sFY').value),pick:i=>{$('sFY').value=String(fys[i]);fillMes();render();}},i=>drillFTE(`Ativos em ${fD(fyD[i])}`,fyR[i]));
+ const empOf=r=>String(r.emp||'(suba a base FTE de novo)').replace(/\s+(LTDA?|EIRELI|ME|S\/?A)(\s+(LTDA?|EIRELI|ME))*\s*$/i,'').replace(/\s+/g,' ').trim();
+ const cesI=[];fys.forEach(y=>{const a=new Date(y,3,1),b=new Date(y+1,2,31);const g=grp(rs.filter(r=>r.dem&&r.dem>=a&&r.dem<=b&&/cess/i.test(r.mot)&&!String(r.cnpj||'').padStart(14,'0').startsWith('92792530')),empOf);[...g.entries()].forEach(([k,v])=>cesI.push({y,k,v}));});
+ cesI.sort((p,q)=>q.y-p.y||q.v.length-p.v.length);
+ const fyL=y=>y+'/'+(y+1);const fyT=y=>cesI.filter(x=>x.y===y).reduce((s,x)=>s+x.v.length,0);
+ $('cesCnt').textContent='('+cesI.reduce((s,x)=>s+x.v.length,0)+' cessões · cabeçalho ordena ▲▼ · duplo = pessoas)';
+ const cesRows=cesI.map(x=>{const t=fyT(x.y);const ds=grp(x.v,r=>{const d=destOf(r);return d?empOf(d):'(não localizado)';});const dt=x.v.map(r=>r.dem).sort((p,q)=>p-q);
+  return[fyL(x.y),x.k,x.v.length,fP(t?x.v.length/t:null),t,fD(dt[0]),fD(dt[dt.length-1]),[...ds.entries()].sort((p,q)=>q[1].length-p[1].length).map(([k,v])=>k+' ('+v.length+')').join(' · ')];});
+ $('tPanCes').innerHTML=cesRows.length?tbl(['Ano Fiscal','Empresa de origem','Cessões','% do AF','Total AF','Primeira cessão','Última cessão','Destino (empresa)'],cesRows,'ces'):'<div class="empty">Sem cessões de aquisições</div>';
+ [...$('tPanCes').querySelectorAll('tbody tr')].forEach((tr,i)=>{tr._c=cesI[i];tr.title='duplo clique = pessoas';tr.ondblclick=()=>drillCes('Cessões AF '+fyL(tr._c.y)+' – origem '+tr._c.k,tr._c.v);});
+ const gs=topN(grp(hfK('chefe',M),chefeOf),500);const gsl=gs.map(x=>x[0]);$('gesCnt').textContent='('+gsl.length+' gestores)';
+ mk('cPanGes','bar',gsl,[{label:'HC',data:gs.map(x=>x[1].length)}],{h:1,H:Math.max(250,gsl.length*22+12),sel:selOf('chefe',gsl),pick:i=>addXF('fte','chefe',gsl[i],'Gestor',r=>chefeOf(r)===gsl[i])},i=>drillFTE('Gestor '+gsl[i],gs[i][1]));
+ const hm=ms.map(m=>actAt(rs,m.b)),hl=ms.map(m=>actAt(rs,ly(m.b)));
+ mk('cPanTr','bar',ms.map(m=>m.lbl),[{label:'Headcount',data:hm.map(x=>x.length),color:C.b},{label:'Headcount AA',data:hl.map(x=>x.length),color:C.g}],{vin:1,sel:selMesIdx(ms),pick:pickMes(ms)},(i,d)=>drillFTE(`HC ${ms[i].lbl}${d?' (AA)':''}`,(d?hl:hm)[i]));
+ const g=topN(grp(hfK('sexo',M),r=>r.sexo));const gl=g.map(x=>x[0]);mk('cPanGen','doughnut',gl,[{label:'HC',data:g.map(x=>x[1].length)}],{sel:selOf('sexo',gl),pick:i=>addXF('fte','sexo',gl[i],'Gênero',r=>(r.sexo||'(vazio)')===gl[i])},i=>drillFTE('Gênero '+gl[i],g[i][1]));
+ const u=topN(grp(hfK('uf',M),r=>r.uf),30);const ul=u.map(x=>x[0]);mk('cPanUF','bar',ul,[{label:'HC',data:u.map(x=>x[1].length)}],{sel:selOf('uf',ul),pick:i=>addXF('fte','uf',ul[i],'UF',r=>(r.uf||'(vazio)')===ul[i])},i=>drillFTE('UF '+ul[i],u[i][1]));
+ const hI=hfK('idade',M);const idb=IDF.map(([l,a,b])=>hI.filter(r=>r.nasc&&yrs(r.nasc,M.b)>=a&&yrs(r.nasc,M.b)<b));const il=IDF.map(x=>x[0]+' anos');
+ mk('cPanId','bar',il,[{label:'HC',data:idb.map(x=>x.length)}],{h:1,sel:selOf('idade',il),pick:i=>{const[,a,b]=IDF[i];addXF('fte','idade',il[i],'Idade',r=>r.nasc&&yrs(r.nasc,today())>=a&&yrs(r.nasc,today())<b);}},i=>drillFTE('Idade '+il[i],idb[i]));pplTbl('tPanPpl','pplCnt',M.hf,0);}
+function rHC(M,L){kpi('kHC',[{t:'Headcount Inicial',v:fN(M.hi.length),yoy:yoyN(M.hi.length,L.hi.length),ly:fN(L.hi.length),dr:()=>drillFTE('HC inicial',M.hi)},
+ {t:'Admissões',v:fN(M.ad.length),yoy:yoyN(M.ad.length,L.ad.length),ly:fN(L.ad.length),dr:()=>drillFTE('Admissões',M.ad)},
+ {t:'Desligamentos',v:fN(M.de.length),yoy:yoyN(M.de.length,L.de.length),ly:fN(L.de.length),dr:()=>drillFTE('Desligamentos',M.de)},
+ {t:'Saldo',v:fN(M.ad.length-M.de.length),ly:fN(L.ad.length-L.de.length),dr:()=>drillFTE('Admissões + Desligamentos',[...M.ad,...M.de])},
+ {t:'Headcount Final',v:fN(M.hf.length),yoy:yoyN(M.hf.length,L.hf.length),ly:fN(L.hf.length),dr:()=>drillFTE('HC final',M.hf)}]);
+ const ms=monthsFY(),rs=M.rs;const A=ms.map(m=>admIn(rs,m.a,m.b)),D=ms.map(m=>demIn(rs,m.a,m.b));
+ mk('cHcMes','bar',ms.map(m=>m.lbl),[{label:'Admissões',data:A.map(x=>x.length),color:C.b},{label:'Desligamentos',data:D.map(x=>x.length),color:C.g}],{sel:selMesIdx(ms),pick:pickMes(ms)},(i,d)=>drillFTE((d?'Desligamentos ':'Admissões ')+ms[i].lbl,d?D[i]:A[i]));
+ const cg=topN(grp(admIn(base('cargo'),M.a,M.b),r=>cargo(r.fun)));const cl=cg.map(x=>x[0]);mk('cHcCargo','bar',cl,[{label:'Admissões',data:cg.map(x=>x[1].length)}],{h:1,sel:selOf('cargo',cl),pick:i=>addXF('fte','cargo',cl[i],'Cargo',r=>cargo(r.fun)===cl[i])},i=>drillFTE('Admissões – '+cl[i],cg[i][1]));
+ const hT=hfK('tc',M);const tc=TC.map(([l,a,b])=>hT.filter(r=>yrs(r.adm,M.b)>=a&&yrs(r.adm,M.b)<b));const tl=TC.map(x=>x[0]);
+ mk('cHcTc','bar',tl,[{label:'HC',data:tc.map(x=>x.length)}],{h:1,sel:selOf('tc',tl),pick:i=>addXF('fte','tc',tl[i],'Tempo de casa',r=>tcBand(yrs(r.adm,r.dem||today()))===tl[i])},i=>drillFTE('Tempo de casa '+tl[i],tc[i]));
+ const rN=base('neg');const hfN=actAt(rN,M.b),adN=admIn(rN,M.a,M.b),deN=demIn(rN,M.a,M.b);const selN=(XF.find(x=>x.key==='neg')||{}).val;
+ const ks=[...new Set([...hfN,...adN,...deN].map(r=>r.neg))];const rows=ks.map(k=>{const f=x=>x.filter(r=>r.neg===k).length;return[k,f(hfN),f(adN),f(deN),f(adN)-f(deN)];}).sort((a,b)=>b[1]-a[1]);
+ rows.push(['Total',hfN.length,adN.length,deN.length,adN.length-deN.length]);
+ $('tHcNeg').innerHTML=tbl(['Negócio','Headcount','Admissões','Desligamentos','Saldo'],rows,'neg');
+ $('tHcNeg').querySelectorAll('tbody tr').forEach(tr=>{const k=tr.cells[0].textContent;if(selN&&k!==selN&&k!=='Total')tr.style.opacity=.35;if(k===selN)tr.style.fontWeight=600;let t;
+  tr.onclick=()=>{if(k==='Total')return;clearTimeout(t);t=setTimeout(()=>addXF('fte','neg',k,'Negócio',r=>r.neg===k),260);};
+  tr.ondblclick=()=>{clearTimeout(t);const f=k==='Total'?()=>true:r=>r.neg===k;drillFTE('Negócio '+k,[...new Set([...hfN.filter(f),...adN.filter(f),...deN.filter(f)])]);};});}
+function rTO(M,L){const n=M.n;
+ kpi('kTO',[{t:'Turnover Total (anualizado)',v:fP(M.to),yoy:yoyP(M.to,L.to),ly:fP(L.to),...metaK(M.to),dr:()=>drillFTE('Desligamentos',M.de)},
+ {t:'HC Médio',v:fN(M.avg,1),yoy:yoyN(M.avg,L.avg),ly:fN(L.avg,1),meta:`${fN(M.de.length)} deslig. · ${n} ${n>1?'meses':'mês'}`,dr:()=>drillFTE('HC final',M.hf)},
+ {t:'Turnover Voluntário',v:fP(M.tov),yoy:yoyP(M.tov,L.tov),ly:fP(L.tov),dr:()=>drillFTE('Voluntários',M.vol)},
+ {t:'Turnover Involuntário',v:fP(M.toi),yoy:yoyP(M.toi,L.toi),ly:fP(L.toi),dr:()=>drillFTE('Involuntários',M.inv)},
+ {t:'Early Turnover (≤90d)',v:fN(M.early.length),yoy:yoyN(M.early.length,L.early.length),ly:fN(L.early.length),dr:()=>drillFTE('Early turnover',M.early)},
+ {t:'Permanência média (dias)',v:fN(M.perm),yoy:yoyN(M.perm,L.perm),ly:fN(L.perm),dr:()=>drillFTE('Desligados',M.de)}]);
+ const ms=monthsFY(),rs=M.rs;const D=ms.map(m=>demIn(rs,m.a,m.b));const hm=ms.map(m=>actAt(rs,m.b).length);const tv=ms.map((m,i)=>{let d=0,h=0;for(let k=0;k<=i;k++){d+=D[k].length;h+=hm[k];}const av=h/(i+1);return av?d/av/(i+1)*12:null;});const tm=ms.map((m,i)=>hm[i]?D[i].length/hm[i]*12:null);
+ mk('cToMes','line',ms.map(m=>m.lbl),[{label:'Acumulado anualizado',data:tv,color:C.b,pointRadius:5},{label:'Mês anualizado',data:tm,color:C.l,dash:[5,4],pointRadius:3},{label:'Meta '+fP(S.meta/100)+' a.a.',data:ms.map(()=>S.meta/100),color:C.w,dash:[2,3],nolbl:1}],{pct:1,sel:selMesIdx(ms),pick:pickMes(ms)},i=>drillFTE('Desligamentos '+ms[i].lbl,D[i]));
+ const rT=base('tc'),deT=demIn(rT,M.a,M.b);const tl=TC.map(x=>x[0]);const hmT=hcMedBy(rT,M.a,M.b,(r,d)=>tcBand(yrs(r.adm,d)));
+ const tcD=tl.map(l=>deT.filter(r=>tcBand(yrs(r.adm,r.dem))===l));const tcV=tl.map((l,i)=>annual(tcD[i].length,hmT[l]||0,n));
+ mk('cToTc','line',tl,[{label:'Turnover anualizado',data:tcV,color:C.b,dash:[6,4],pointRadius:5}],{pct:1,sel:selOf('tc',tl),pick:i=>addXF('fte','tc',tl[i],'Tempo de casa',r=>tcBand(yrs(r.adm,r.dem||today()))===tl[i])},i=>drillFTE('Desligados tempo de casa '+tl[i],tcD[i]));
+ const rU=base('uf'),deU=demIn(rU,M.a,M.b),hmU=hcMedBy(rU,M.a,M.b,r=>r.uf||'(vazio)');const avgU=Object.values(hmU).reduce((a,b)=>a+b,0),TU=annual(deU.length,avgU,n)||0;const mode=$('sUFm').value,K=30;
+ const uf=[...new Set([...deU.map(r=>r.uf||'(vazio)'),...Object.keys(hmU)])].map(u=>{const hm=hmU[u]||0;const d=deU.filter(r=>(r.uf||'(vazio)')===u);const dA=n?d.length/n*12:0;
+  return{u,hm,d,v:mode==='c'?(avgU?dA/avgU:0):mode==='a'?(dA+K*TU)/(hm+K):(hm?dA/hm:0)};}).filter(x=>x.d.length||mode!=='b').sort((a,b)=>b.v-a.v);
+ const ul=uf.map(x=>x.u);
+ mk('cToUF','bar',uf.map(x=>`${x.u} (HC ${fN(x.hm,0)} · ${x.d.length} desl.)`),[{label:'Turnover',data:uf.map(x=>x.v)}],{h:1,pct:1,sel:selOf('uf',ul),pick:i=>addXF('fte','uf',ul[i],'UF',r=>(r.uf||'(vazio)')===ul[i])},i=>drillFTE('Desligados UF '+ul[i],uf[i].d));
+ mk('cToVI','doughnut',['Voluntário','Involuntário'],[{label:'Desl.',data:[M.vol.length,M.inv.length]}],{},i=>drillFTE(i?'Involuntários':'Voluntários',i?M.inv:M.vol));
+ const mt=topN(grp(demIn(base('mot'),M.a,M.b),r=>r.mot),30);const rows=mt.map(x=>[x[0],isVol(x[0])?'Voluntário':'Involuntário',x[1].length,fP(M.avg&&n?x[1].length/M.avg/n*12:null)]);rows.push(['Total','',M.de.length,fP(M.to)]);
+ pplTbl('tToPpl','deCnt',M.de,1);$('tToMot').innerHTML=tbl(['Motivo','Tipo','Qtd','Turnover a.a.'],rows,'mot');const selM=(XF.find(x=>x.key==='mot')||{}).val;$('tToMot').querySelectorAll('tbody tr').forEach(tr=>{const k=tr.cells[0].textContent;if(selM&&k!==selM&&k!=='Total')tr.style.opacity=.35;if(k===selM)tr.style.fontWeight=600;let t;
+  tr.onclick=()=>{if(k==='Total')return;clearTimeout(t);t=setTimeout(()=>addXF('fte','mot',k,'Motivo',r=>(r.mot||'(vazio)')===k),260);};
+  tr.ondblclick=()=>{clearTimeout(t);drillFTE('Motivo '+k,k==='Total'?M.de:M.de.filter(r=>(r.mot||'(vazio)')===k));};});}
+function drillVg(t,rows){openMd(t,[...VCOLS,'Dias em aberto'],rows.map(v=>[...VCOLS.map(c=>c==='Abertura'||c==='Data Fechamento'?fD(pDate(v[c])):v[c]),vgDays(v)??'']));}
+function rVG(){const{a,b}=period();const all=xf('vg',S.vagas);const open=all.filter(vgOpen);const avg=x=>x.length?x.reduce((s,y)=>s+y,0)/x.length:null;
+ const clIn=p=>all.filter(v=>{if(vgOpen(v))return false;const d=pDate(v['Data Fechamento']);return d&&d>=p.a&&d<=p.b;});
+ const closedP=clIn({a,b}),closedL=clIn(period(1));
+ const ttf=closedP.map(vgDays).filter(x=>x!=null),ttfL=closedL.map(vgDays).filter(x=>x!=null),aging=open.map(vgDays).filter(x=>x!=null);
+ const opened=all.filter(v=>{const d=pDate(v.Abertura);return d&&d>=a&&d<=b;});
+ kpi('kVG',[{t:'Vagas Abertas',v:fN(open.length),dr:()=>drillVg('Vagas abertas',open)},
+ {t:'Vagas Fechadas (período)',v:fN(closedP.length),yoy:yoyN(closedP.length,closedL.length),ly:fN(closedL.length),dr:()=>drillVg('Fechadas no período',closedP)},
+ {t:'Time to Fill (dias)',v:fN(avg(ttf),1),yoy:yoyN(avg(ttf),avg(ttfL)),ly:fN(avg(ttfL),1),dr:()=>drillVg('Fechadas no período',closedP)},
+ {t:'Aging médio abertas (dias)',v:fN(avg(aging),1),dr:()=>drillVg('Abertas',open)},
+ {t:'Taxa de Conversão',v:opened.length?fP(opened.filter(v=>!vgOpen(v)).length/opened.length):'--',dr:()=>drillVg('Abertas no período',opened)}]);
+ const oK=k=>xf('vg',S.vagas,k).filter(vgOpen);
+ const vchart=(id,key,lblF,field,f2)=>{const g=topN(grp(oK(key),v=>v[field]));const l=g.map(x=>x[0]);mk(id,'bar',l,[{label:f2?'Dias':'Vagas',data:g.map(x=>f2?avg(x[1].map(vgDays).filter(y=>y!=null)):x[1].length)}],{h:1,dec:f2?1:0,sel:selOf(key,l),pick:i=>addXF('vg',key,l[i],lblF,v=>(v[field]||'(vazio)')===l[i])},i=>drillVg(lblF+' '+l[i],g[i][1]));};
+ vchart('cVgCargo','vcargo','Vaga','Título da Vaga');vchart('cVgTempo','vcargo','Vaga','Título da Vaga',1);vchart('cVgSt','vst','Status','Status das Vagas');vchart('cVgGes','vges','Gestor','Gestor');
+ const p=topN(grp(oK('vperf'),v=>v['Perfil da Vaga']),50);const rows=p.map(x=>[x[0],x[1].length]);rows.push(['Total',p.reduce((s,x)=>s+x[1].length,0)]);const selP=(XF.find(x=>x.key==='vperf')||{}).val;
+ $('tVgPerf').innerHTML=tbl(['Perfil da Vaga','Vagas'],rows,'perf');
+ $('tVgPerf').querySelectorAll('tbody tr').forEach(tr=>{const k=tr.cells[0].textContent;if(selP&&k!==selP&&k!=='Total')tr.style.opacity=.35;let t;
+  tr.onclick=()=>{if(k==='Total')return;clearTimeout(t);t=setTimeout(()=>addXF('vg','vperf',k,'Perfil',v=>(v['Perfil da Vaga']||'(vazio)')===k),260);};
+  tr.ondblclick=()=>{clearTimeout(t);drillVg('Perfil '+k,k==='Total'?open:open.filter(v=>(v['Perfil da Vaga']||'(vazio)')===k));};});
+ rVgEd();}
+function rVgEd(){const sts=[...new Set(S.vagas.map(v=>v['Status das Vagas']).filter(Boolean).concat(['Triagem','Retriagem','Entrevista com RH','Entrevista com Gestor','Carta Oferta','Fechada','Cancelada']))];
+ let h='<table data-id="ed"><thead><tr><th>#</th>'+VCOLS.map(c=>`<th>${c}</th>`).join('')+'<th>Dias</th><th></th></tr></thead><tbody>';
+ S.vagas.forEach((v,i)=>{h+=`<tr><td>${i+1}</td>`+VCOLS.map(c=>{const val=esc(v[c]);if(c==='Abertura'||c==='Data Fechamento')return`<td><input type="date" data-r="${i}" data-c="${c}" value="${val}"></td>`;
+  if(c==='Status das Vagas')return`<td><input list="dlSt" data-r="${i}" data-c="${c}" value="${val}"></td>`;return`<td><input data-r="${i}" data-c="${c}" value="${val}"></td>`;}).join('')+`<td>${vgDays(v)??''}</td><td><button class="btn r" data-del="${i}" type="button">✕</button></td></tr>`;});
+ h+='</tbody></table><datalist id="dlSt">'+sts.map(s=>`<option value="${esc(s)}">`).join('')+'</datalist>';$('tVgEd').innerHTML=h;}
+$('tVgEd').addEventListener('change',e=>{const t=e.target;if(t.dataset.r==null)return;S.vagas[+t.dataset.r][t.dataset.c]=t.value;save();render();});
+$('tVgEd').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;if(!confirm('Excluir esta vaga?'))return;S.vagas.splice(+d,1);save();render();});
+$('vgAdd').onclick=()=>{const o={};VCOLS.forEach(c=>o[c]='');o.Abertura=iso(today());o['Status das Vagas']='Triagem';S.vagas.unshift(o);save();render();};
+const vgAoa=()=>S.vagas.map(v=>[...VCOLS.map(c=>v[c]),vgDays(v)??'']);
+$('vgCsv').onclick=()=>dlCSV('Vagas',[...VCOLS,'Dias'],vgAoa());$('vgXls').onclick=()=>dlXLS('Vagas',[...VCOLS,'Dias'],vgAoa());
+$('vgClosed').onchange=e=>{S.closed=e.target.value;save();render();};
+function rEN(){const{a,b}=period();const est=$('sEst').value;const ftN=new Set(S.fte.map(r=>norm(r.nome)));const b1=new Date(b.getTime()+864e5);
+ const eK=k=>xf('en',S.ent,k).filter(r=>r._dt&&r._dt>=a&&r._dt<b1&&(!est||r._est===est));
+ const all=eK(),ok=all.filter(r=>/^sim/i.test(r._aceita));const okK=k=>eK(k).filter(r=>/^sim/i.test(r._aceita));
+ const cols=['Data','Nome','Estrutura','Mês deslig.','Decisão','Motivo','Comentário motivo','Salário adequado?','Recomendaria?','Desempenho','Sugestão','Na base FTE'];
+ const row=r=>[fD(r._dt),r._nome,r._est,r._mes,r._dec,r._mot,r._com,r._sal,r._rec,r._desemp||'',r._sug,ftN.has(norm(r._nome))?'Sim':'Não'];
+ const dr=(t,rs)=>openMd(t,cols,rs.map(row));
+ const vol=ok.filter(r=>/eu solicitei/i.test(r._dec)),rec=ok.filter(r=>/^sim/i.test(r._rec)),sal=ok.filter(r=>/^n/i.test(r._sal)),de=ok.filter(r=>r._desemp);
+ kpi('kEN',[{t:'Formulários',v:fN(all.length),dr:()=>dr('Formulários',all)},{t:'Responderam',v:fN(ok.length),ly:'adesão '+fP(all.length?ok.length/all.length:null),dr:()=>dr('Responderam',ok)},
+ {t:'% Pedido do colaborador',v:fP(ok.length?vol.length/ok.length:null),dr:()=>dr('Pediram desligamento',vol)},
+ {t:'Recomendaria a Sonova',v:fP(ok.length?rec.length/ok.length:null),dr:()=>dr('Recomendariam',rec)},
+ {t:'Salário NÃO adequado',v:fP(ok.length?sal.length/ok.length:null),dr:()=>dr('Salário não adequado',sal)},
+ {t:'Autoavaliação média (1–5)',v:fN(de.length?de.reduce((s,r)=>s+r._desemp,0)/de.length:null,2),dr:()=>dr('Autoavaliação',de)}]);
+ const motF=r=>(r._mot||'(desligado pela empresa)').replace(/\s*\(.*$/,'');
+ const m=topN(grp(okK('emot'),motF));const ml=m.map(x=>x[0]);mk('cEnMot','bar',ml,[{label:'Respostas',data:m.map(x=>x[1].length)}],{h:1,sel:selOf('emot',ml),pick:i=>addXF('en','emot',ml[i],'Motivo',r=>motF(r)===ml[i])},i=>dr('Motivo '+ml[i],m[i][1]));
+ const d=topN(grp(okK('edec'),r=>r._dec));const dl=d.map(x=>x[0]);mk('cEnDec','doughnut',dl,[{label:'Resp.',data:d.map(x=>x[1].length)}],{sel:selOf('edec',dl),pick:i=>addXF('en','edec',dl[i],'Decisão',r=>(r._dec||'(vazio)')===dl[i])},i=>dr(dl[i],d[i][1]));
+ const e=topN(grp(eK('eest'),r=>r._est));const el=e.map(x=>x[0]);mk('cEnEst','bar',el,[{label:'Formulários',data:e.map(x=>x[1].length)}],{h:1,sel:selOf('eest',el),pick:i=>addXF('en','eest',el[i],'Estrutura',r=>(r._est||'(vazio)')===el[i])},i=>dr('Estrutura '+el[i],e[i][1]));
+ const fv=FAT.map(f=>{const vs=ok.map(r=>(r._fat&&r._fat[f])||'').filter(v=>v&&!/aplica/i.test(v));return vs.length?vs.filter(v=>/timo|bom/i.test(v)).length/vs.length:null;});
+ mk('cEnFat','bar',FAT,[{label:'% Ótimo+Bom',data:fv}],{h:1,pct:1},i=>dr(FAT[i]+' – Ruim/Regular',ok.filter(r=>/ruim|regular/i.test((r._fat&&r._fat[FAT[i]])||''))));
+ const sg=r=>/^sim/i.test(r._sal)?0:/^n/i.test(r._sal)?1:-1,rg=r=>/^sim/i.test(r._rec)?0:/^n/i.test(r._rec)?1:-1;
+ mk('cEnSal','bar',['Salário adequado','Recomendaria'],[{label:'Sim',data:[ok.filter(r=>sg(r)===0).length,ok.filter(r=>rg(r)===0).length],color:C.b},{label:'Não',data:[ok.filter(r=>sg(r)===1).length,ok.filter(r=>rg(r)===1).length],color:C.w}],{},(i,ds)=>{const f=i?rg:sg;dr((i?'Recomendaria':'Salário adequado')+(ds?' – Não':' – Sim'),ok.filter(r=>f(r)===ds));});
+ const ms=monthsFY();const allY=xf('en',S.ent).filter(r=>r._dt&&(!est||r._est===est));const mm=ms.map(x=>allY.filter(r=>r._dt>=x.a&&r._dt<new Date(x.b.getTime()+864e5)));
+ mk('cEnMes','bar',ms.map(x=>x.lbl),[{label:'Formulários',data:mm.map(x=>x.length),color:C.b},{label:'Responderam',data:mm.map(x=>x.filter(r=>/^sim/i.test(r._aceita)).length),color:C.l}],{sel:selMesIdx(ms),pick:pickMes(ms)},(i,ds)=>dr('Mês '+ms[i].lbl,ds?mm[i].filter(r=>/^sim/i.test(r._aceita)):mm[i]));}
+// ===== Remuneração Variável =====
+const UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const REGUF={'RJ':'RJ','SPI':'SP','SPC1':'SP','SPC2':'SP','PR':'PR','MG1':'MG','MG2':'MG','MG':'MG','SP':'SP'};
+const pPct=v=>{if(v==null||v==='')return null;const s=String(v).trim();if(s==='-'||s==='')return null;let n=pNum(s.replace('%',''));if(/%/.test(s))n/=100;return isFinite(n)?n:null;};
+function mapRem(rows){return rows.map(r=>{const mes=pDate(pick(r,['Mês','Mes']));if(!mes)return null;const tp=norm(pick(r,['Fono/AC']));
+ return{reg:String(pick(r,['REGIONAL'])).trim()||'(sem regional)',sid:String(pick(r,['Sonova ID'])).trim().replace(/\.0$/,''),mat:String(pick(r,['Matricula','Matrícula'])).trim().replace(/\.0$/,''),nome:String(pick(r,['Nome'])).replace(/\u00a0/g,' ').trim(),
+ tp:/FONO/.test(tp)?'F':'A',cdc:String(pick(r,['CDC'])).replace(/\u00a0/g,' ').trim(),mes,meta:pNum(pick(r,['Meta'])),venda:pNum(pick(r,['Valor de Venda'])),
+ inc:pNum(pick(r,['Incentivo'])),com:pNum(pick(r,['Comissão','Comissao'])),pc:pPct(exact(r,['% de comissão','% de comissao'])),
+ part:pNum(exact(r,['Participação','Participacao'])),qm:pNum(exact(r,['Q Metas Entregues'])),bat:/^SIM/i.test(String(pick(r,['Meta batida?','Meta batida'])))};}).filter(r=>r&&r.nome);}
+const tc1=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+const shortN=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return p.length>1?tc1(p[0])+' '+tc1(p[p.length-1]):p.map(tc1).join('');};
+const sidOf=r=>r.sid&&r.sid!=='0'&&r.sid!=='-'?r.sid:'s/ ID';
+const pLbl=r=>shortN(r.nome)+' · '+sidOf(r);
+const cdcCod=c=>(String(c).match(/^\d+/)||[''])[0];
+const lojaOf=c=>String(c).replace(/^\d+\s*/,'').replace(/^(LOJA|REGIONAL)\s+/i,'').replace(/\s+(SEEMED|OUVIRBEM|OUVIR BEM)$/i,'').trim()||'(sem CDC)';
+function geoRem(){if(!S.rem||!S.rem.length)return;const byMat={};S.fte.forEach(r=>{const m=String(r.mat).replace(/^0+/,'');if(m)byMat[m]=r;});
+ const cnt={uf:{},cid:{}};const vote=(o,k,v)=>{if(!k||!v)return;(o[k]=o[k]||{})[v]=(o[k][v]||0)+1;};const best=o=>o?Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]:'';
+ const okUF=u=>UFS.includes(String(u).toUpperCase())?String(u).toUpperCase():'';
+ S.rem.forEach(r=>{const f=byMat[String(r.mat).replace(/^0+/,'')];r.ges=f?chefeOf(f):'(sem gestor – matrícula fora da FTE)';r.uf='';r.ufSrc='';r.cid='';
+  if(f&&okUF(f.uf)){r.uf=okUF(f.uf);r.ufSrc='1 Matrícula (FTE)';}if(f&&f.cid)r.cid=f.cid;
+  if(r.uf)vote(cnt.uf,cdcCod(r.cdc),r.uf);if(r.cid)vote(cnt.cid,cdcCod(r.cdc),r.cid);});
+ S.rem.forEach(r=>{if(!r.uf){const v=best(cnt.uf[cdcCod(r.cdc)]);const m=r.cdc.match(/\s([A-Z]{2})$/);
+   if(v){r.uf=v;r.ufSrc='2 Mesmo CDC';}else if(m&&okUF(m[1])){r.uf=m[1];r.ufSrc='2 UF no nome do CDC';}else if(REGUF[r.reg]){r.uf=REGUF[r.reg];r.ufSrc='3 Regional';}else{r.uf='(não identificada)';r.ufSrc='Não identificada';}}
+  if(!r.cid){const v=best(cnt.cid[cdcCod(r.cdc)]);r.cid=v||lojaOf(r.cdc);}});}
+function rvInd(rs,ind){
+ if(ind==='at'){let n=0,acc=0;['F','A'].forEach(t=>{const m=rs.filter(r=>r.tp===t&&r.meta>0);const mt=m.reduce((s,r)=>s+r.meta,0);if(mt){acc+=m.reduce((s,r)=>s+r.venda,0)/mt*m.length;n+=m.length;}});return n?acc/n:null;}
+ if(ind==='pc'){const p=rs.filter(r=>r.pc!=null);return p.length?p.reduce((s,r)=>s+r.pc,0)/p.length:null;}
+ if(ind==='gr'){const pt=rs.reduce((s,r)=>s+(r.part||0),0);return pt?rs.reduce((s,r)=>s+(r.qm||0),0)/pt:null;}
+ if(ind==='mb')return rs.length?rs.filter(r=>r.bat).length/rs.length:null;if(ind==='sv')return svOf(rs);const f=rs.filter(r=>r.tp==='F');const v=f.reduce((s,r)=>s+r.venda,0);return v?f.reduce((s,r)=>s+(r[ind==='co'?'com':'inc']||0),0)/v:null;}
+const svOf=rs=>{const v=rs.filter(r=>r.tp==='F').reduce((s,r)=>s+r.venda,0);return v?rs.reduce((s,r)=>s+(r.com||0)+(r.inc||0),0)/v:null;};
+const mKey=d=>d.getFullYear()*100+d.getMonth()+1,mLbl=k=>String(k%100).padStart(2,'0')+'/'+Math.floor(k/100);
+function fillRvPer(){const ks=[...new Set(S.rem.map(r=>mKey(r.mes)))].sort((a,b)=>a-b);const o=ks.map(k=>`<option value="${k}">${mLbl(k)}</option>`).join('');
+ const de=$('rDe').value,at=$('rAte').value;$('rDe').innerHTML=o;$('rAte').innerHTML=o;$('rAte').value=at&&ks.includes(+at)?at:String(ks[ks.length-1]||'');$('rDe').value=de&&ks.includes(+de)?de:String(ks[Math.max(0,ks.length-12)]||'');}
+function fillRvFlt(){const u=k=>[...new Set(S.rem.map(r=>r[k]).filter(Boolean))].sort();msFill('rReg',u('reg'));msFill('rUF',u('uf'));msFill('rCid',u('cid'));msFill('rGes',u('ges'));}
+function rvBase(skip){const de=+$('rDe').value,at=+$('rAte').value,cg=$('rCg').value;const q=norm($('rQ').value);const f=[['rReg','reg'],['rUF','uf'],['rCid','cid'],['rGes','ges']].map(([id,k])=>[new Set(msV(id)),k]).filter(x=>x[0].size);
+ const xs=$('xSid').checked,xg=$('xGes').checked,xu=$('xUF').checked,xz=$('xZero').checked;
+ return xf('rv',S.rem.filter(r=>{const k=mKey(r.mes);return k>=de&&k<=at&&(!cg||r.tp===cg)&&f.every(([s,k])=>s.has(r[k]))&&(!xs||sidOf(r)!=='s/ ID')&&(!xg||!/^\(sem gestor/.test(r.ges))&&(!xu||r.uf!=='(não identificada)')&&(!xz||r.meta||r.venda)&&(!q||norm(r.nome).includes(q)||String(r.sid).includes(q)||String(r.mat).includes(q));}),skip);}
+const RVC=['Mês','Nome','ID Sonova','Matrícula','Nome completo','Cargo','Regional','UF','Origem UF','Cidade / Loja','Gestor','CDC','Meta','Venda','% Ating.','% Comissão (col. P)','% Metas entregues','Bateu meta','Comissão','Greens (Incentivo)','% s/ Vendas'];
+const rvRow=r=>[mLbl(mKey(r.mes)),shortN(r.nome),sidOf(r),r.mat,r.nome,r.tp==='F'?'Fono':'AC',r.reg,r.uf,r.ufSrc,r.cid,r.ges,r.cdc,fN(r.meta,2),fN(r.venda,2),r.meta>0?fP(r.venda/r.meta):'--',r.pc!=null?fP(r.pc):'--',r.part?fP(r.qm/r.part):'--',r.bat?'SIM':'NÃO',fN(r.com,2),fN(r.inc,2),r.tp==='F'&&r.venda?fP(((r.com||0)+(r.inc||0))/r.venda):'--'];
+const rvDrill=(t,rs)=>openMd(t,RVC,rs.map(rvRow));
+const TILE=[['RR',0,1],['AP',0,3],['AM',1,0],['PA',1,1],['MA',1,2],['CE',1,3],['RN',1,4],['AC',2,0],['RO',2,1],['TO',2,2],['PI',2,3],['PE',2,4],['PB',2,5],['MT',3,1],['GO',3,2],['BA',3,3],['SE',3,4],['AL',3,5],['MS',4,1],['DF',4,2],['MG',4,3],['ES',4,4],['PR',5,1],['SP',5,2],['RJ',5,3],['SC',6,1],['RS',7,1]];
+function heat(t){const a=[[214,234,246],[0,131,202],[0,60,100]];const p=t<.5?[a[0],a[1],t*2]:[a[1],a[2],(t-.5)*2];return 'rgb('+p[0].map((c,i)=>Math.round(c+(p[1][i]-c)*p[2])).join(',')+')';}
+function rRV(){if(!S.rem.length){$('kRV').innerHTML='<div class="empty">Suba a planilha de Remuneração (ex.: Base_RemFonos.xlsx – aba Base_Atualizada).</div>';['cRvMap','cRvReg','cRvMes','cRvCid','cRvGes','cRvPes','tRvPpl'].forEach(i=>$(i).innerHTML='');return;}
+ if(!$('rInd').selectedOptions.length)$('rInd').value='at';const ind=$('rInd').value,iL=$('rInd').selectedOptions[0].text;const rs=rvBase();const pk=r=>r.mat||r.nome;const pp=new Set(rs.map(pk)).size;
+ const sm=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0);const src={};rs.forEach(r=>src[r.ufSrc]=(src[r.ufSrc]||0)+1);
+ $('rInfo').innerHTML=(S.rem.some(r=>!('part' in r))?'<b style="color:#7D0041">⚠ A base de remuneração salva foi carregada por uma versão anterior (sem ID Sonova, col. P e metas). Clique em ⬆ Remuneração Fonos/ACs e suba a planilha de novo.</b><br>':'')+'ℹ Origem da UF no período: '+Object.entries(src).sort().map(([k,v])=>`<b>${esc(k)}</b> ${fN(v)}`).join(' · ')+(S.fte.length?'':' · <b>Suba a base FTE</b> para cruzar por matrícula (UF, cidade e gestor).');
+ kpi('kRV',[{t:'Pessoas',v:fN(pp),meta:fN(rs.length)+' lançamentos',dr:()=>rvDrill('Lançamentos',rs)},
+ {t:'Venda Fonos (R$)',v:'R$ '+fN(sm(rs.filter(r=>r.tp==='F'),'venda')),ly:'Meta R$ '+fN(sm(rs.filter(r=>r.tp==='F'&&r.meta>0),'meta')),dr:()=>rvDrill('Fonos',rs.filter(r=>r.tp==='F'))},
+ {t:'% Atingimento',v:fP(rvInd(rs,'at')),dr:()=>rvDrill('Com meta',rs.filter(r=>r.meta>0))},
+ {t:'% Comissão média (col. P)',v:fP(rvInd(rs,'pc')),meta:fN(rs.filter(r=>r.pc!=null).length)+' lançamentos com faixa',dr:()=>rvDrill('Com faixa de comissão',rs.filter(r=>r.pc!=null))},
+ {t:'% Metas entregues',v:fP(rvInd(rs,'gr')),meta:fN(sm(rs,'qm'))+' de '+fN(sm(rs,'part'))+' metas',dr:()=>rvDrill('Greens',rs)},
+ {t:'% Bateram a meta',v:fP(rvInd(rs,'mb')),meta:fN(rs.filter(r=>r.bat).length)+' de '+fN(rs.length),dr:()=>rvDrill('Bateram a meta',rs.filter(r=>r.bat))},
+ {t:'Comissão total',v:'R$ '+fN(sm(rs,'com')),dr:()=>rvDrill('Com comissão',rs.filter(r=>r.com))},
+ {t:'% s/ Vendas',v:fP(svOf(rs)),meta:'(Comissão + Greens) ÷ Venda Fonos',dr:()=>rvDrill('Lançamentos',rs)},
+ {t:'Greens (Incentivo) total',v:'R$ '+fN(sm(rs,'inc')),dr:()=>rvDrill('Com greens',rs.filter(r=>r.inc))}]);
+ const rU=rvBase('ruf');const gU=grp(rU,r=>r.uf);const vU={};gU.forEach((a,k)=>vU[k]=rvInd(a,ind));const vs=Object.values(vU).filter(v=>v!=null);const mn=vs.length?Math.min(...vs):0,mx=vs.length?Math.max(...vs):0;const selU=(XF.find(x=>x.key==='ruf')||{}).val;
+ let h='<div class="tm">';for(let y=0;y<8;y++)for(let x=0;x<6;x++){const t=TILE.find(t=>t[1]===y&&t[2]===x);if(!t){h+='<span></span>';continue;}const u=t[0],v=vU[u],a=gU.get(u);
+  if(v==null){h+=`<div title="${u}: sem dados">${u}</div>`;continue;}const k=mx>mn?(v-mn)/(mx-mn):.6;const bg=heat(.15+k*.85);const fg=k>.35?'#fff':'#003C64';const np=new Set(a.map(pk)).size;
+  h+=`<div class="on ${selU?(selU===u?'sel':'dim'):''}" data-u="${u}" style="background:${bg};color:${fg}" title="${u}: ${fP(v)} · % s/ vendas ${fP(svOf(a))} · ${np} pessoas">${u}<small>${fP(v)}</small><small>${fP(svOf(a))} s/ venda</small><small>${np} pess.</small></div>`;}
+ h+='</div><div class="leg">'+fP(mn)+' <i></i> '+fP(mx)+'</div>';const nU=gU.get('(não identificada)');if(nU)h+=`<div class="note" style="text-align:center;cursor:pointer" id="rvNU">UF não identificada: ${nU.length} lançamentos (${fP(rvInd(nU,ind))}) – duplo clique para ver</div>`;
+ $('cRvMap').innerHTML=h;$('rMapT').textContent='– '+iL;let ct;$('cRvMap').onclick=e=>{const d=e.target.closest('[data-u]');if(!d)return;clearTimeout(ct);const u=d.dataset.u;ct=setTimeout(()=>addXF('rv','ruf',u,'UF',r=>r.uf===u),260);};
+ $('cRvMap').ondblclick=e=>{clearTimeout(ct);const d=e.target.closest('[data-u]');if(d)return rvDrill('UF '+d.dataset.u,gU.get(d.dataset.u));if(e.target.id==='rvNU')rvDrill('UF não identificada',nU);};
+ const bar=(id,key,lbl,fn,cntId,all,noCnt,sv)=>{const g=[...grp(rvBase(key),fn).entries()].map(([k,a])=>[k,a,rvInd(a,ind)]).filter(x=>x[2]!=null).sort((a,b)=>b[2]-a[2]);const l=g.map(x=>x[0]);if(cntId)$(cntId).textContent='('+l.length+')';
+  const two=sv&&ind!=='sv';const ds=[{label:iL.replace(/\s*\(.*$/,''),data:g.map(x=>x[2]),color:C.b}];if(two)ds.push({label:'% s/ Vendas',data:g.map(x=>svOf(x[1])),color:C.w});
+  mk(id,'bar',l.map((k,i)=>noCnt?k:k+' ('+new Set(g[i][1].map(pk)).size+')'),ds,{h:1,pct:1,H:all?Math.max(250,l.length*(two?34:22)+30):(two?Math.max(260,l.length*30+30):undefined),sel:selOf(key,l),pick:i=>addXF('rv',key,l[i],lbl,r=>fn(r)===l[i])},i=>rvDrill(lbl+' '+l[i],g[i][1]));};
+ bar('cRvReg','rreg','Regional',r=>r.reg,0,0,0,1);bar('cRvCid','rcid','Cidade',r=>r.cid,'rCidT',1,0,1);bar('cRvGes','rges','Gestor',r=>r.ges,'rGesT',1,0,1);
+ const gg=[...grp(rvBase('rreg'),r=>r.reg).entries()].map(([k,a])=>[k,a,sm(a,'inc')]).sort((a,b)=>b[2]-a[2]);const gl=gg.map(x=>x[0]);
+ mk('cRvGr','bar',gg.map(x=>x[0]+' · '+fP(rvInd(x[1],'in'))),[{label:'Greens R$',data:gg.map(x=>x[2]),color:'#2e8b57'}],{h:1,H:Math.max(260,gl.length*24+12),sel:selOf('rreg',gl),pick:i=>addXF('rv','rreg',gl[i],'Regional',r=>r.reg===gl[i])},i=>rvDrill('Greens '+gl[i],gg[i][1].filter(r=>r.inc)));bar('cRvPes','rpes','Pessoa',pLbl,'rPesT',1,1);
+ const rM=rvBase('rmes');const ks=[...new Set(rM.map(r=>mKey(r.mes)))].sort((a,b)=>a-b);const gm=ks.map(k=>rM.filter(r=>mKey(r.mes)===k));const ml=ks.map(mLbl);
+ mk('cRvMes','line',ml,[{label:iL,data:gm.map(a=>rvInd(a,ind)),color:C.b,pointRadius:5}],{pct:1,sel:selOf('rmes',ml),pick:i=>addXF('rv','rmes',ml[i],'Mês',r=>mLbl(mKey(r.mes))===ml[i])},i=>rvDrill('Mês '+ml[i],gm[i]));
+ const byP=[...grp(rs,pk).values()].map(a=>{const r=a[a.length-1];const fm=a.filter(x=>x.meta>0);return{r,a,meta:sm(fm,'meta'),vm:sm(fm,'venda'),venda:sm(a,'venda'),com:sm(a,'com'),inc:sm(a,'inc'),bat:a.filter(x=>x.bat).length,part:sm(a,'part'),qm:sm(a,'qm'),pc:rvInd(a,'pc'),pcU:[...a].sort((x,y)=>y.mes-x.mes).find(x=>x.pc!=null)};}).sort((x,y)=>(rvInd(y.a,ind)??-1)-(rvInd(x.a,ind)??-1));
+   // ---- Piores ----
+   const atT=rvInd(rs,'at'),svT=svOf(rs);const W=[];const LV={reg:['Regional','rreg',r=>r.reg,3],ges:['Gestor','rges',r=>r.ges,3],cid:['Cidade / Loja','rcid',r=>r.cid,2],pes:['Pessoa','rpes',pLbl,1]};
+   Object.entries(LV).forEach(([lk,[nome,key,fn,min]])=>[...grp(rs,fn).entries()].forEach(([k,a])=>{const np=new Set(a.map(pk)).size;if(np<min)return;const at=rvInd(a,'at'),sv=svOf(a),mb=rvInd(a,'mb'),me=rvInd(a,'gr');
+    const mot=[];let sc=0;if(at!=null&&atT&&at<atT*0.9){mot.push('Atingimento '+fP(at)+' abaixo da média '+fP(atT));sc+=(atT-at)/atT*100;}if(at!=null&&at<0.8){mot.push('Abaixo de 80% da meta');sc+=10;}
+    if(sv!=null&&svT&&sv>svT*1.25){mot.push('% s/ vendas '+fP(sv)+' acima da média '+fP(svT));sc+=(sv-svT)/svT*50;}if(mb!=null&&mb<0.3){mot.push('Só '+fP(mb)+' bateu a meta');sc+=5;}
+    W.push({lk,nome,key,fn,k,a,np,at,sv,mb,me,mot:mot.join(' · '),sc,acao:!mot.length?'':at!=null&&at<0.8&&sv!=null&&svT&&sv>svT*1.25?'Revisar meta e custo variável':at!=null&&at<0.8?(mb!=null&&mb<0.15?'Meta possivelmente irreal – revisar meta':'Plano de ação com o gestor'):at!=null&&atT&&at<atT*0.9?'Acompanhar – abaixo da média':'Revisar custo variável x venda'});}));
+   const lv=$('rWLv').value;const wl=W.filter(w=>w.lk===lv&&w.at!=null).sort((a,b)=>a.at-b.at).slice(0,lv==='pes'?30:20);const wlb=wl.map(w=>w.k);
+   mk('cRvWorst','bar',wl.map(w=>w.k+' ('+w.np+')'),[{label:'% Atingimento',data:wl.map(w=>w.at),color:C.w},{label:'% s/ Vendas',data:wl.map(w=>w.sv),color:C.l}],{h:1,pct:1,H:Math.max(260,wl.length*34+30),sel:selOf(LV[lv][1],wlb),pick:i=>addXF('rv',LV[lv][1],wlb[i],LV[lv][0],r=>LV[lv][2](r)===wlb[i])},i=>rvDrill(LV[lv][0]+' '+wlb[i],wl[i].a));
+   const top=['Regional','Gestor','Cidade / Loja','Pessoa'].flatMap(n=>W.filter(w=>w.nome===n&&w.mot).sort((a,b)=>b.sc-a.sc).slice(0,n==='Pessoa'?15:8));
+   $('rWT').textContent='– média do período: atingimento '+fP(atT)+' · % s/ vendas '+fP(svT)+' · '+top.length+' itens';
+   $('tRvWorst').innerHTML=top.length?tbl(['Nível','Quem','Pessoas','% Ating.','% s/ Vendas','% Bateram meta','% Metas entregues','Por que está aqui','Ação sugerida'],top.map(w=>[w.nome,w.k,w.np,fP(w.at),fP(w.sv),fP(w.mb),fP(w.me),w.mot,w.acao]),'rvw'):'<div class="empty">Nenhum item abaixo dos critérios no período 👍</div>';
+   [...$('tRvWorst').querySelectorAll('tbody tr')].forEach((tr,i)=>{const w=top[i];if(/80%/.test(w.mot))tr.cells[3].style.color='#7D0041';if(/s\/ vendas/.test(w.mot))tr.cells[4].style.color='#7D0041';tr.cells[8].style.fontWeight=600;
+    let t;tr.onclick=()=>{clearTimeout(t);t=setTimeout(()=>addXF('rv',w.key,w.k,w.nome,r=>w.fn(r)===w.k),260);};tr.ondblclick=()=>{clearTimeout(t);rvDrill(w.nome+' '+w.k,w.a);};});
+   $('rPplT').textContent='('+byP.length+' pessoas)';
+ $('tRvPpl').innerHTML=tbl(['Nome','ID Sonova','Cargo','Regional','UF','Cidade / Loja','Gestor','Meses','Meta','Venda','% Ating.','% Comissão (col. P)','% Metas entregues','Bateu meta (meses)','Comissão','Greens (Incentivo)','% s/ Vendas'],
+  byP.map(p=>[shortN(p.r.nome),sidOf(p.r),p.r.tp==='F'?'Fono':'AC',p.r.reg,p.r.uf,p.r.cid,p.r.ges,p.a.length,fN(p.meta,2),fN(p.venda,2),p.meta?fP(p.vm/p.meta):'--',p.pc!=null?fP(p.pc):'--',p.part?fP(p.qm/p.part):'--',p.bat+'/'+p.a.length,fN(p.com,2),fN(p.inc,2),p.r.tp==='F'&&p.venda?fP((p.com+p.inc)/p.venda):'--']),'rvp');
+ [...$('tRvPpl').querySelectorAll('tbody tr')].forEach((tr,i)=>{tr._r=byP[i];tr.ondblclick=()=>rvDrill(pLbl(tr._r.r),tr._r.a);});
+ cellFilter('tRvPpl',rs,'rv',{'Nome':['rnome','Nome',r=>shortN(r.nome)],'ID Sonova':['rsid','ID Sonova',r=>sidOf(r)],'Regional':['rreg','Regional',r=>r.reg],'UF':['ruf','UF',r=>r.uf],'Cidade / Loja':['rcid','Cidade',r=>r.cid],'Gestor':['rges','Gestor',r=>r.ges]});}
+['rInd','rDe','rAte','rCg','xSid','xGes','xUF','xZero','rWLv'].forEach(id=>$(id).onchange=()=>{saveRv();render();});let rqT;$('rQ').oninput=()=>{clearTimeout(rqT);rqT=setTimeout(render,300);};
+$('rRst').onclick=()=>{XF=XF.filter(x=>x.sc!=='rv');$('rCg').value='';$('rQ').value='';['xSid','xGes','xUF'].forEach(i=>$(i).checked=false);$('xZero').checked=true;['rReg','rUF','rCid','rGes'].forEach(id=>{MS[id].sel.clear();msLbl(id);});fillRvPer();drawXF();render();};
+function saveRv(){try{localStorage.setItem(LS+'_rv',JSON.stringify({i:$('rInd').value,d:$('rDe').value,a:$('rAte').value,c:$('rCg').value,xs:$('xSid').checked,xg:$('xGes').checked,xu:$('xUF').checked,xz:$('xZero').checked}));}catch(e){}}
+function loadRv(){fillRvPer();fillRvFlt();try{const o=JSON.parse(localStorage.getItem(LS+'_rv')||'null');if(o){$('rInd').value=o.i||'at';if(!$('rInd').selectedOptions.length)$('rInd').value='at';$('xSid').checked=!!o.xs;$('xGes').checked=!!o.xg;$('xUF').checked=!!o.xu;$('xZero').checked=o.xz!==false;$('rCg').value=o.c||'';if([...$('rDe').options].some(x=>x.value===o.d))$('rDe').value=o.d;if([...$('rAte').options].some(x=>x.value===o.a))$('rAte').value=o.a;}}catch(e){}}
+$('fRem').onchange=e=>up(e,wb=>{const sh=wb.SheetNames.find(n=>/base_atualizada/i.test(n))||wb.SheetNames.find(n=>{const g=(wb.Sheets[n]||[]).filter(Boolean)[0]||[];return g.some(c=>/valor de venda/i.test(String(c)))&&g.some(c=>/^m[eê]s$/i.test(String(c).trim()));})||wb.SheetNames[0];
+ S.rem=mapRem(sheetRows(wb,sh));if(!S.rem.length)throw new Error('nenhuma linha reconhecida na aba '+sh);geoRem();fillRvFlt();$('rDe').innerHTML='';$('rAte').innerHTML='';fillRvPer();saveRv();alert(`Remuneração carregada: ${S.rem.length} lançamentos (aba "${sh}").`);});
+let rT_;function render(){cancelAnimationFrame(rT_);rT_=requestAnimationFrame(renderNow);}
+function renderNow(){try{drawNegInfo();saveFlt();$('vgClosed').value=S.closed;$('iMeta').value=S.meta;
+ $('errBox').innerHTML='';if(curTab==='vg'){rVG();if(!S.vagas.length)$('kVG').innerHTML='<div class="empty">Suba a planilha de Vagas / Talent ou clique em "+ Nova vaga".</div>';return;}
+ $('flt').style.display=curTab==='rv'?'none':'';$('negInfo').style.display=curTab==='rv'?'none':'';
+ if(curTab==='rv'){rRV();$('errBox').innerHTML='';addCopyBtns();return;}
+ if(curTab==='en'){if(!S.ent.length){$('kEN').innerHTML='<div class="empty">Suba o Excel de Entrevistas de Desligamento.</div>';return;}rEN();return;}
+ if(!S.fte.length){['kPan','kHC','kTO'].forEach(k=>$(k).innerHTML='<div class="empty">Suba a base FTE (CSV ; exportado da folha) para iniciar.</div>');return;}
+ const M=metrics(0),L=metrics(1);({pan:rPan,hc:rHC,to:rTO})[curTab](M,L);$('errBox').innerHTML='';addCopyBtns();}
+ catch(err){console.error(err);$('errBox').innerHTML='<div class="err">Erro ao montar a tela: '+esc(err.message)+'</div>';}}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;curTab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+curTab));render();};
+['sMes','cCes','sEst','sUFm'].forEach(id=>$(id).onchange=render);$('sFY').onchange=()=>{fillMes();render();};
+$('iMeta').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));S.meta=isFinite(v)&&v>=0?v:11;save();render();};
+$('bRst').onclick=()=>{['sNeg','sCR','sFun','sUF','sVin'].forEach(id=>{MS[id].sel.clear();msLbl(id);});['sMes','sEst'].forEach(id=>$(id).value='');XF=[];drawXF();render();};
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,250);});
+async function up(e,fn){const f=e.target.files[0];e.target.value='';if(!f)return;$('st').textContent='Lendo '+f.name+'...';try{const wb=await readFile(f);fn(wb,f);buildFilters();render();await saveNow();}catch(err){console.error(err);alert('Erro ao ler '+f.name+': '+err.message);$('st').textContent=st();}}
+$('fFTE').onchange=e=>up(e,wb=>{S.fte=mapFTE(sheetRows(wb,wb.SheetNames[0]));inferNeg();geoRem();fillRvFlt();alert(`Base FTE carregada: ${S.fte.length} registros válidos.`);});
+$('fVag').onchange=e=>up(e,wb=>{const sh=wb.SheetNames.find(n=>/vaga|job|requisi/i.test(n))||wb.SheetNames[0];const nv=mapVagas(sheetRows(wb,sh));
+ const rep=!S.vagas.length||confirm(`${nv.length} vagas lidas da aba "${sh}".\nOK = SUBSTITUIR a base atual\nCancelar = ACRESCENTAR`);S.vagas=rep?nv:[...S.vagas,...nv];});
+$('fEnt').onchange=e=>up(e,wb=>{S.ent=mapEnt(sheetRows(wb,wb.SheetNames[0])).filter(r=>r._nome||r._dt);if(!S.ent.length)throw new Error('nenhuma linha reconhecida');alert(`Entrevistas carregadas: ${S.ent.length}.`);});
+$('bBk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cockpit_rh_backup_'+iso(today())+'.json';a.click();};
+$('fBk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S=Object.assign(S,JSON.parse(await f.text()));revive();inferNeg();geoRem();loadRv();buildFilters();render();await saveNow();}catch(err){alert('JSON inválido');}};
+$('bClr').onclick=async()=>{if(confirm('Apagar todas as bases salvas neste navegador?')){await IDB.del('S');try{localStorage.removeItem(LS);localStorage.removeItem(LS+'_flt');}catch(e){}location.reload();}};
+(async()=>{$('st').textContent='Restaurando base salva...';await load();buildFilters();loadRv();const f=loadFlt();
+ if(f){if(f.fy&&[...$('sFY').options].some(o=>o.value===f.fy)){$('sFY').value=f.fy;fillMes();}if(f.mes)$('sMes').value=f.mes;$('cCes').checked=f.ces!==false;if(f.uf)$('sUFm').value=f.uf;if(f.est)$('sEst').value=f.est;
+  Object.entries(f.ms||{}).forEach(([k,v])=>{if(MS[k]){MS[k].sel=new Set(v.filter(x=>MS[k].vals.includes(x)));msLbl(k);}});
+  if(f.tab&&f.tab!=='pan'){const b=document.querySelector(`nav button[data-t="${f.tab}"]`);if(b)curTab=f.tab,document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b)),document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+f.tab));}}
+ renderNow();$('st').textContent=st()+(S.savedAt?' · 💾 base restaurada de '+new Date(S.savedAt).toLocaleString('pt-BR'):'');})();
+})();
+</script></body></html>
